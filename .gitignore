@@ -1,0 +1,2 @@
+# Local file:// offline preview bundle (online hosting fetches latest.json + history.json directly)
+data/bundle.js
