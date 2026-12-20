@@ -378,6 +378,114 @@
     .tag.bargain { background: var(--price-bg); color: #047857; font-weight: 600; }
     .tag.stock { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
     .tag.sold { background: #fef3c7; color: #b45309; }
+    .eq-pill {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      color: #5b21b6;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .mobile-eq { display: block; margin-top: 3px; font-size: 11px; padding: 2px 6px; }
+    @media (min-width: 640px) {
+      .mobile-eq { display: none; }
+    }
+
+    /* Equipment Attribute Filter Panel */
+    .eq-toggle-btn {
+      border: 1px solid #c4b5fd;
+      background: #f5f3ff;
+      color: #5b21b6;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .eq-toggle-btn:hover { background: #ede9fe; }
+    .eq-toggle-btn.active {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      color: #ffffff;
+    }
+    .eq-panel {
+      display: none;
+      background: #faf8ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 11px;
+      padding: 9px 11px;
+      gap: 7px;
+      flex-direction: column;
+    }
+    .eq-panel.open { display: flex; }
+    .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .eq-num {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px solid #ddd6fe;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 12px;
+      color: #4c1d95;
+      font-weight: 600;
+    }
+    .eq-num input {
+      width: 46px;
+      border: none;
+      outline: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+      text-align: center;
+    }
+    .eq-num input::placeholder { color: #cbd5e1; font-weight: 400; }
+    .eq-reset-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .eq-reset-btn:hover { background: #f1f5f9; color: var(--ink); }
+    .eq-hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #6d28d9;
+    }
+    .eq-link-btn {
+      border: none;
+      background: #ede9fe;
+      color: #5b21b6;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .eq-link-btn:hover { background: #ddd6fe; }
+    .stall-table tr.eq-match-row { background: #f5f3ff; }
 
     .ic-price-box {
       text-align: right;
@@ -839,7 +947,12 @@
           <option value="min_desc">排序：最低价从高到低</option>
           <option value="stk_desc">排序：剩余总库存最多</option>
           <option value="chg_asc">排序：近期跌幅最大</option>
+          <option value="atk_desc">排序：攻击力从高到低</option>
+          <option value="matk_desc">排序：魔法攻击力从高到低</option>
+          <option value="up_desc">排序：强化等级从高到低</option>
+          <option value="stat_desc">排序：主属性(力敏智运)最高</option>
         </select>
+        <button class="eq-toggle-btn" id="eqToggleBtn" type="button">⚔️ 装备属性筛选</button>
         <select class="sel" id="roomSelect" aria-label="洞口筛选" style="display:none">
           <option value="">全部洞口</option>
         </select>
@@ -850,6 +963,55 @@
           <option value="3层">3层（最上层）</option>
         </select>
         <span class="result-meta" id="resultMeta"></span>
+      </div>
+
+      <div class="eq-panel" id="eqFilterPanel">
+        <div class="eq-row">
+          <select class="sel" id="eqSubSelect" aria-label="装备部位">
+            <option value="">全部装备部位</option>
+          </select>
+          <select class="sel" id="eqUpSelect" aria-label="强化等级">
+            <option value="">不限强化等级</option>
+            <option value="any">已强化 (≥ +1)</option>
+            <option value="3">强化 ≥ +3</option>
+            <option value="5">强化 ≥ +5</option>
+            <option value="7">强化 ≥ +7</option>
+            <option value="0">白板 (+0)</option>
+          </select>
+          <select class="sel" id="eqSlotSelect" aria-label="剩余可升级次数">
+            <option value="">不限剩余卷数</option>
+            <option value="1">还可砸卷 (≥ 1次)</option>
+            <option value="5">剩余 ≥ 5次</option>
+            <option value="7">剩余 ≥ 7次</option>
+            <option value="0">已砸满 (0次)</option>
+          </select>
+          <button class="eq-reset-btn" id="eqResetBtn" type="button">重置属性</button>
+        </div>
+        <div class="eq-row">
+          <label class="eq-num">攻击 ≥ <input id="eqAtk" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+          <label class="eq-num">魔攻 ≥ <input id="eqMatk" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+          <label class="eq-num">力量 ≥ <input id="eqStr" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+          <label class="eq-num">敏捷 ≥ <input id="eqDex" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+          <label class="eq-num">智力 ≥ <input id="eqInt" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+          <label class="eq-num">运气 ≥ <input id="eqLuk" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+          <label class="eq-num">
+            <select id="eqExtraKey" style="border:none;outline:none;background:transparent;color:#4c1d95;font-size:12px;font-weight:600;cursor:pointer">
+              <option value="wdef">防御 ≥</option>
+              <option value="mdef">魔防 ≥</option>
+              <option value="hp">HP ≥</option>
+              <option value="mp">MP ≥</option>
+              <option value="acc">命中 ≥</option>
+              <option value="avo">回避 ≥</option>
+              <option value="spd">移速 ≥</option>
+              <option value="jmp">跳跃 ≥</option>
+            </select>
+            <input id="eqExtraVal" type="number" min="0" inputmode="numeric" placeholder="0" />
+          </label>
+        </div>
+        <div class="eq-hint-bar" id="eqHintBar" style="display:none">
+          <span id="eqHintText"></span>
+          <button class="eq-link-btn" id="eqGoListingsBtn" type="button">切到「在售明细」逐件对比 ›</button>
+        </div>
       </div>
     </div>
   </section>
@@ -898,6 +1060,20 @@
         limit: 60,
         chartSeries: { min: true, med: true, avg: false, stk: true },
         activeItem: null,
+        eqOpen: false,
+        eq: {
+          sub: "",
+          up: "",
+          slot: "",
+          atk: null,
+          matk: null,
+          str: null,
+          dex: null,
+          int: null,
+          luk: null,
+          extraKey: "wdef",
+          extraVal: null,
+        },
       };
 
       const CACHE_KEY_LATEST = "ms_market_latest_v1";
@@ -1086,6 +1262,9 @@
             state.cat = btn.dataset.cat;
             state.limit = 60;
             catStrip.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b === btn));
+            if (state.cat && state.cat.includes("装备")) {
+              state.eqOpen = true;
+            }
             render();
           });
         });
@@ -1096,16 +1275,146 @@
         roomSel.innerHTML =
           '<option value="">全部洞口</option>' +
           rooms.map((rm) => `<option value="${esc(rm)}">${esc(rm)}</option>`).join("");
+
+        // Equipment sub-category options (e.g. 双手斧/手套/盾牌/鞋子/套服...)
+        const subSel = $("eqSubSelect");
+        const subs = Array.from(
+          new Set(
+            state.latest.listings
+              .map((r) => (r[10] && r[10].sub ? String(r[10].sub) : ""))
+              .filter(Boolean)
+          )
+        ).sort((a, b) => a.localeCompare(b, "zh-CN"));
+        const prevSub = state.eq.sub;
+        subSel.innerHTML =
+          '<option value="">全部装备部位</option>' +
+          subs.map((sb) => `<option value="${esc(sb)}">${esc(sb)}</option>`).join("");
+        if (prevSub && subs.includes(prevSub)) subSel.value = prevSub;
+      }
+
+      function countActiveEquipFilters() {
+        const e = state.eq;
+        let c = 0;
+        if (e.sub) c++;
+        if (e.up) c++;
+        if (e.slot) c++;
+        if (e.atk != null) c++;
+        if (e.matk != null) c++;
+        if (e.str != null) c++;
+        if (e.dex != null) c++;
+        if (e.int != null) c++;
+        if (e.luk != null) c++;
+        if (e.extraVal != null) c++;
+        return c;
+      }
+
+      function listingEquipData(r) {
+        return r && r[10] && typeof r[10] === "object" ? r[10] : null;
+      }
+
+      function matchesEquipFilter(r) {
+        const cnt = countActiveEquipFilters();
+        if (cnt === 0) return true;
+        const d = listingEquipData(r);
+        if (!d) return false;
+        const e = state.eq;
+        if (e.sub && d.sub !== e.sub) return false;
+        const up = Number(d.up || 0);
+        if (e.up === "any" && up < 1) return false;
+        if (e.up === "0" && up !== 0) return false;
+        if (e.up && e.up !== "any" && e.up !== "0" && up < Number(e.up)) return false;
+        if (e.slot !== "") {
+          if (d.sl === undefined || d.sl === null) return false;
+          const sl = Number(d.sl);
+          if (e.slot === "0" && sl !== 0) return false;
+          if (e.slot !== "0" && sl < Number(e.slot)) return false;
+        }
+        if (e.atk != null && Number(d.atk || 0) < e.atk) return false;
+        if (e.matk != null && Number(d.matk || 0) < e.matk) return false;
+        if (e.str != null && Number(d.str || 0) < e.str) return false;
+        if (e.dex != null && Number(d.dex || 0) < e.dex) return false;
+        if (e.int != null && Number(d.int || 0) < e.int) return false;
+        if (e.luk != null && Number(d.luk || 0) < e.luk) return false;
+        if (e.extraVal != null && Number(d[e.extraKey] || 0) < e.extraVal) return false;
+        return true;
+      }
+
+      function equipSortScore(d, sortKey) {
+        if (!d) return -1;
+        if (sortKey === "atk_desc") return Number(d.atk || 0);
+        if (sortKey === "matk_desc") return Number(d.matk || 0);
+        if (sortKey === "up_desc") return Number(d.up || 0);
+        if (sortKey === "stat_desc") return Math.max(Number(d.str || 0), Number(d.dex || 0), Number(d.int || 0), Number(d.luk || 0));
+        return -1;
+      }
+
+      function isEquipSort(sortKey) {
+        return sortKey === "atk_desc" || sortKey === "matk_desc" || sortKey === "up_desc" || sortKey === "stat_desc";
+      }
+
+      function updateEquipFilterUI() {
+        const cnt = countActiveEquipFilters();
+        const btn = $("eqToggleBtn");
+        const panel = $("eqFilterPanel");
+        panel.classList.toggle("open", state.eqOpen);
+        btn.classList.toggle("active", state.eqOpen || cnt > 0);
+        btn.textContent = cnt > 0 ? `⚔️ 装备属性筛选 (${cnt})` : "⚔️ 装备属性筛选";
+
+        const hintBar = $("eqHintBar");
+        if (cnt > 0 && state.latest) {
+          const matchedListings = state.latest.listings.filter((r) => matchesEquipFilter(r)).length;
+          hintBar.style.display = "flex";
+          $("eqHintText").textContent = `✨ 已启用 ${cnt} 项装备属性筛选，全服共匹配 ${matchedListings} 件在售装备`;
+          $("eqGoListingsBtn").style.display = state.tab === "listings" ? "none" : "inline-block";
+        } else {
+          hintBar.style.display = "none";
+        }
+      }
+
+      function equipSearchAliases(txt) {
+        if (!txt) return "";
+        let extra = "";
+        if (txt.includes("攻击")) extra += " 攻击力 物理攻击力 物攻";
+        if (txt.includes("魔攻")) extra += " 魔法攻击力 魔法力 魔力";
+        if (txt.includes("防御")) extra += " 防御力 物理防御力";
+        if (txt.includes("魔防")) extra += " 魔法防御力";
+        if (txt.includes("移速")) extra += " 移动速度";
+        if (txt.includes("+")) extra += " 强化";
+        return txt + extra;
       }
 
       function getFilteredSummary() {
         let list = state.latest.summary;
         if (state.cat) list = list.filter((x) => x.c === state.cat);
         if (state.query.trim()) {
-          list = list.filter((x) => matchTokens(`${x.n} ${x.c} ${x.best}`, state.query));
+          list = list.filter((x) => matchTokens(`${x.n} ${x.c} ${x.best} ${equipSearchAliases(x.eqs || x.eq || "")}`, state.query));
         }
+
+        const hasEqFilter = countActiveEquipFilters() > 0;
+        const needEqScore = hasEqFilter || isEquipSort(state.sort);
+        let itemMaxScore = null;
+        let itemMatchCount = null;
+        if (needEqScore) {
+          itemMaxScore = new Map();
+          itemMatchCount = new Map();
+          for (const r of state.latest.listings) {
+            if (!matchesEquipFilter(r)) continue;
+            const nm = r[3];
+            itemMatchCount.set(nm, (itemMatchCount.get(nm) || 0) + 1);
+            const sc = equipSortScore(listingEquipData(r), state.sort);
+            if (!itemMaxScore.has(nm) || sc > itemMaxScore.get(nm)) {
+              itemMaxScore.set(nm, sc);
+            }
+          }
+          if (hasEqFilter) {
+            list = list.filter((x) => itemMatchCount.has(x.n));
+          }
+        }
+
         const sorted = list.slice();
-        if (state.sort === "cnt_desc") sorted.sort((a, b) => b.cnt - a.cnt || a.min - b.min);
+        if (isEquipSort(state.sort) && itemMaxScore) {
+          sorted.sort((a, b) => (itemMaxScore.get(b.n) ?? -1) - (itemMaxScore.get(a.n) ?? -1) || a.min - b.min);
+        } else if (state.sort === "cnt_desc") sorted.sort((a, b) => b.cnt - a.cnt || a.min - b.min);
         else if (state.sort === "min_asc") sorted.sort((a, b) => a.min - b.min);
         else if (state.sort === "min_desc") sorted.sort((a, b) => b.min - a.min);
         else if (state.sort === "stk_desc") sorted.sort((a, b) => (b.stk || 0) - (a.stk || 0) || a.min - b.min);
@@ -1119,11 +1428,20 @@
         if (state.cat) list = list.filter((r) => r[4] === state.cat);
         if (state.room) list = list.filter((r) => r[0] === state.room);
         if (state.floor) list = list.filter((r) => r[1] === state.floor);
+        if (countActiveEquipFilters() > 0) {
+          list = list.filter((r) => matchesEquipFilter(r));
+        }
         if (state.query.trim()) {
-          list = list.filter((r) => matchTokens(`${r[3]} ${r[2]} ${r[0]} ${r[1]} ${r[4]} ${r[8]}`, state.query));
+          list = list.filter((r) => matchTokens(`${r[3]} ${r[2]} ${r[0]} ${r[1]} ${r[4]} ${r[8]} ${equipSearchAliases(r[9] || r[7] || "")}`, state.query));
         }
         const sorted = list.slice();
-        if (state.sort === "min_desc") sorted.sort((a, b) => (b[5] || 0) - (a[5] || 0));
+        if (isEquipSort(state.sort)) {
+          sorted.sort(
+            (a, b) =>
+              equipSortScore(listingEquipData(b), state.sort) - equipSortScore(listingEquipData(a), state.sort) ||
+              (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5])
+          );
+        } else if (state.sort === "min_desc") sorted.sort((a, b) => (b[5] || 0) - (a[5] || 0));
         else if (state.sort === "stk_desc") sorted.sort((a, b) => (b[6] || 0) - (a[6] || 0) || (a[5] || 0) - (b[5] || 0));
         else sorted.sort((a, b) => (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5]));
         return sorted;
@@ -1131,7 +1449,7 @@
 
       function renderKPIs(items, isListings) {
         const kpi = $("kpiGrid");
-        const hasFilter = Boolean(state.query.trim() || state.cat || state.room || state.floor);
+        const hasFilter = Boolean(state.query.trim() || state.cat || state.room || state.floor || countActiveEquipFilters() > 0);
         if (state.tab === "movers" || !hasFilter) {
           kpi.innerHTML = "";
           kpi.style.display = "none";
@@ -1195,6 +1513,7 @@
                     <span class="tag stock">在售 ${x.cnt} 摊${x.stk != null ? " · 剩 " + fmtExact(x.stk) : ""}</span>
                     ${x.so > 0 ? `<span class="tag sold">已售空 ${x.so}</span>` : ""}
                   </div>
+                  ${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}
                 </div>
                 <div class="ic-price-box">
                   <div class="ic-min">${fmtMeso(x.min)}</div>
@@ -1244,7 +1563,7 @@
                 <span class="tag">${esc(r[4])}</span>
               </div>
               <div class="lr-loc">🧭 ${esc(r[0])} ${esc(r[1])} · ${esc(r[2])}${r[8] ? ` <span style="color:#64748b;font-weight:400">(${esc(r[8])})</span>` : ""}</div>
-              <div class="lr-note">${esc(r[7])}</div>
+              ${r[9] ? `<div class="eq-pill">✨ ${esc(r[9])}</div>` : `<div class="lr-note">${esc(r[7])}</div>`}
             </div>
             <div class="lr-right">
               <div class="lr-price">${fmtMeso(r[5])}</div>
@@ -1357,8 +1676,10 @@
         const isListings = state.tab === "listings";
         const isMovers = state.tab === "movers";
         $("sortSelect").style.display = isMovers ? "none" : "inline-block";
+        $("eqToggleBtn").style.display = isMovers ? "none" : "inline-block";
         $("roomSelect").style.display = isListings ? "inline-block" : "none";
         $("floorSelect").style.display = isListings ? "inline-block" : "none";
+        updateEquipFilterUI();
 
         document.querySelectorAll(".dtab, .mnav-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === state.tab);
@@ -1582,15 +1903,15 @@
             ${
               stalls.length
                 ? `<div style="overflow-x:auto"><table class="stall-table">
-                    <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">说明</th></tr></thead>
+                    <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">装备属性 / 说明</th></tr></thead>
                     <tbody>${stalls
                       .map(
-                        (r) => `<tr>
+                        (r) => `<tr class="${countActiveEquipFilters() > 0 && matchesEquipFilter(r) ? "eq-match-row" : ""}">
                           <td style="white-space:nowrap"><b>${esc(r[0])} ${esc(r[1])}</b></td>
-                          <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#64748b">${esc(r[8])}</div>` : ""}</td>
+                          <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#64748b">${esc(r[8])}</div>` : ""}${r[9] ? `<div class="eq-pill mobile-eq">✨ ${esc(r[9])}</div>` : ""}</td>
                           <td class="num" style="white-space:nowrap"><b style="color:#0f766e">${fmtMeso(r[5])}</b><div style="font-size:10.5px;color:#64748b">${fmtExact(r[5])}</div></td>
                           <td class="ctr"><span class="tag stock">${r[6] != null ? fmtExact(r[6]) : "-"}</span></td>
-                          <td class="col-note" style="font-size:11.5px;color:#475569">${esc(r[7])}</td>
+                          <td class="col-note" style="font-size:11.5px;color:#475569">${r[9] ? `<span class="eq-pill" style="margin-top:0">✨ ${esc(r[9])}</span>` : esc(r[7])}</td>
                         </tr>`
                       )
                       .join("")}</tbody>
@@ -1691,6 +2012,86 @@
         });
         $("floorSelect").addEventListener("change", (e) => {
           state.floor = e.target.value;
+          state.limit = 60;
+          render();
+        });
+
+        // Equipment attribute filter controls
+        $("eqToggleBtn").addEventListener("click", () => {
+          state.eqOpen = !state.eqOpen;
+          updateEquipFilterUI();
+        });
+        $("eqGoListingsBtn").addEventListener("click", () => {
+          state.tab = "listings";
+          state.limit = 80;
+          render();
+        });
+
+        function onEquipFilterChanged() {
+          if (state.tab === "movers") state.tab = "listings";
+          state.limit = 80;
+          render();
+        }
+        $("eqSubSelect").addEventListener("change", (e) => {
+          state.eq.sub = e.target.value;
+          onEquipFilterChanged();
+        });
+        $("eqUpSelect").addEventListener("change", (e) => {
+          state.eq.up = e.target.value;
+          onEquipFilterChanged();
+        });
+        $("eqSlotSelect").addEventListener("change", (e) => {
+          state.eq.slot = e.target.value;
+          onEquipFilterChanged();
+        });
+        $("eqExtraKey").addEventListener("change", (e) => {
+          state.eq.extraKey = e.target.value;
+          if (state.eq.extraVal != null) onEquipFilterChanged();
+        });
+
+        let eqTimer = null;
+        function bindEqNum(id, field) {
+          $(id).addEventListener("input", (e) => {
+            const raw = String(e.target.value || "").trim();
+            const n = raw === "" ? null : Number(raw);
+            state.eq[field] = n !== null && !isNaN(n) && n > 0 ? n : null;
+            clearTimeout(eqTimer);
+            eqTimer = setTimeout(onEquipFilterChanged, 120);
+          });
+        }
+        bindEqNum("eqAtk", "atk");
+        bindEqNum("eqMatk", "matk");
+        bindEqNum("eqStr", "str");
+        bindEqNum("eqDex", "dex");
+        bindEqNum("eqInt", "int");
+        bindEqNum("eqLuk", "luk");
+        bindEqNum("eqExtraVal", "extraVal");
+
+        $("eqResetBtn").addEventListener("click", () => {
+          state.eq = {
+            sub: "",
+            up: "",
+            slot: "",
+            atk: null,
+            matk: null,
+            str: null,
+            dex: null,
+            int: null,
+            luk: null,
+            extraKey: "wdef",
+            extraVal: null,
+          };
+          $("eqSubSelect").value = "";
+          $("eqUpSelect").value = "";
+          $("eqSlotSelect").value = "";
+          $("eqExtraKey").value = "wdef";
+          for (const id of ["eqAtk", "eqMatk", "eqStr", "eqDex", "eqInt", "eqLuk", "eqExtraVal"]) {
+            $(id).value = "";
+          }
+          if (isEquipSort(state.sort)) {
+            state.sort = "cnt_desc";
+            $("sortSelect").value = "cnt_desc";
+          }
           state.limit = 60;
           render();
         });
