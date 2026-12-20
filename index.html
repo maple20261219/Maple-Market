@@ -378,6 +378,18 @@
     .tag.bargain { background: var(--price-bg); color: #047857; font-weight: 600; }
     .tag.stock { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
     .tag.sold { background: #fef3c7; color: #b45309; }
+    .tag.job { background: #eef2ff; color: #4338ca; font-weight: 600; }
+    .eq-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #4c1d95;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      padding: 2px 6px;
+    }
     .eq-pill {
       display: inline-block;
       margin-top: 5px;
@@ -967,6 +979,18 @@
 
       <div class="eq-panel" id="eqFilterPanel">
         <div class="eq-row">
+          <select class="sel" id="eqJobSelect" aria-label="适用职业">
+            <option value="">全部职业</option>
+            <option value="战士">⚔️ 战士</option>
+            <option value="魔法师">🪄 魔法师</option>
+            <option value="弓箭手">🏹 弓箭手</option>
+            <option value="飞侠">🗡️ 飞侠</option>
+            <option value="海盗">🏴‍☠️ 海盗</option>
+            <option value="全职业">🌟 仅全职业通用</option>
+          </select>
+          <label class="eq-chk" id="eqJobOnlyWrap" style="display:none" title="勾选后仅显示该职业专属装备，不包含全职业通用装备">
+            <input type="checkbox" id="eqJobOnly" />仅专属
+          </label>
           <select class="sel" id="eqSubSelect" aria-label="装备部位">
             <option value="">全部装备部位</option>
           </select>
@@ -1062,6 +1086,8 @@
         activeItem: null,
         eqOpen: false,
         eq: {
+          job: "",
+          jobOnly: false,
           sub: "",
           up: "",
           slot: "",
@@ -1295,6 +1321,7 @@
       function countActiveEquipFilters() {
         const e = state.eq;
         let c = 0;
+        if (e.job) c++;
         if (e.sub) c++;
         if (e.up) c++;
         if (e.slot) c++;
@@ -1318,6 +1345,17 @@
         const d = listingEquipData(r);
         if (!d) return false;
         const e = state.eq;
+        if (e.job) {
+          const jobs = Array.isArray(d.jobs) ? d.jobs : [];
+          if (!jobs.length) return false;
+          if (e.job === "全职业") {
+            if (!jobs.includes("全职业")) return false;
+          } else if (e.jobOnly) {
+            if (!jobs.includes(e.job)) return false;
+          } else {
+            if (!jobs.includes(e.job) && !jobs.includes("全职业")) return false;
+          }
+        }
         if (e.sub && d.sub !== e.sub) return false;
         const up = Number(d.up || 0);
         if (e.up === "any" && up < 1) return false;
@@ -1359,6 +1397,7 @@
         panel.classList.toggle("open", state.eqOpen);
         btn.classList.toggle("active", state.eqOpen || cnt > 0);
         btn.textContent = cnt > 0 ? `⚔️ 装备属性筛选 (${cnt})` : "⚔️ 装备属性筛选";
+        $("eqJobOnlyWrap").style.display = state.eq.job && state.eq.job !== "全职业" ? "inline-flex" : "none";
 
         const hintBar = $("eqHintBar");
         if (cnt > 0 && state.latest) {
@@ -1432,7 +1471,11 @@
           list = list.filter((r) => matchesEquipFilter(r));
         }
         if (state.query.trim()) {
-          list = list.filter((r) => matchTokens(`${r[3]} ${r[2]} ${r[0]} ${r[1]} ${r[4]} ${r[8]} ${equipSearchAliases(r[9] || r[7] || "")}`, state.query));
+          list = list.filter((r) => {
+            const d = listingEquipData(r);
+            const jtxt = d && Array.isArray(d.jobs) ? d.jobs.join(" ") : "";
+            return matchTokens(`${r[3]} ${r[2]} ${r[0]} ${r[1]} ${r[4]} ${r[8]} ${jtxt} ${equipSearchAliases(r[9] || r[7] || "")}`, state.query);
+          });
         }
         const sorted = list.slice();
         if (isEquipSort(state.sort)) {
@@ -1509,6 +1552,7 @@
                   <div class="ic-name">${esc(x.n)}</div>
                   <div class="ic-tags">
                     <span class="tag">${esc(x.c)}</span>
+                    ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
                     ${chgBadge(x.chg)}
                     <span class="tag stock">在售 ${x.cnt} 摊${x.stk != null ? " · 剩 " + fmtExact(x.stk) : ""}</span>
                     ${x.so > 0 ? `<span class="tag sold">已售空 ${x.so}</span>` : ""}
@@ -1561,6 +1605,7 @@
               <div class="lr-name">
                 <span>${esc(r[3])}</span>
                 <span class="tag">${esc(r[4])}</span>
+                ${r[10] && Array.isArray(r[10].jobs) && r[10].jobs.length ? `<span class="tag job">${esc(r[10].jobs.join("/"))}</span>` : ""}
               </div>
               <div class="lr-loc">🧭 ${esc(r[0])} ${esc(r[1])} · ${esc(r[2])}${r[8] ? ` <span style="color:#64748b;font-weight:400">(${esc(r[8])})</span>` : ""}</div>
               ${r[9] ? `<div class="eq-pill">✨ ${esc(r[9])}</div>` : `<div class="lr-note">${esc(r[7])}</div>`}
@@ -2032,6 +2077,18 @@
           state.limit = 80;
           render();
         }
+        $("eqJobSelect").addEventListener("change", (e) => {
+          state.eq.job = e.target.value;
+          if (!state.eq.job || state.eq.job === "全职业") {
+            state.eq.jobOnly = false;
+            $("eqJobOnly").checked = false;
+          }
+          onEquipFilterChanged();
+        });
+        $("eqJobOnly").addEventListener("change", (e) => {
+          state.eq.jobOnly = Boolean(e.target.checked);
+          onEquipFilterChanged();
+        });
         $("eqSubSelect").addEventListener("change", (e) => {
           state.eq.sub = e.target.value;
           onEquipFilterChanged();
@@ -2069,6 +2126,8 @@
 
         $("eqResetBtn").addEventListener("click", () => {
           state.eq = {
+            job: "",
+            jobOnly: false,
             sub: "",
             up: "",
             slot: "",
@@ -2081,6 +2140,8 @@
             extraKey: "wdef",
             extraVal: null,
           };
+          $("eqJobSelect").value = "";
+          $("eqJobOnly").checked = false;
           $("eqSubSelect").value = "";
           $("eqUpSelect").value = "";
           $("eqSlotSelect").value = "";
