@@ -111,6 +111,18 @@
       gap: 4px;
     }
     .hbadge strong { color: #fde68a; font-weight: 700; }
+    .hbadge-btn {
+      cursor: pointer;
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: rgba(241, 245, 249, 0.92);
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .hbadge-btn:hover {
+      background: rgba(255, 255, 255, 0.20);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
     .notice-bar {
       margin-top: 8px;
       padding: 6px 11px;
@@ -1784,6 +1796,55 @@
         }
       }
 
+      function purgeLegacyLocalCache() {
+        try {
+          const toDel = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("ms_market_") && k !== CACHE_KEY_LATEST && k !== CACHE_KEY_HIST) {
+              toDel.push(k);
+            }
+          }
+          for (const k of toDel) localStorage.removeItem(k);
+        } catch (_e) {
+          /* ignore */
+        }
+      }
+
+      function clearAllSiteCache() {
+        if (!window.confirm("确认清除本站本地缓存（约 0.8MB 行情与图标缓存）并重新加载最新数据吗？")) {
+          return;
+        }
+        try {
+          const toDel = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("ms_market_")) toDel.push(k);
+          }
+          for (const k of toDel) localStorage.removeItem(k);
+        } catch (_e) {
+          /* ignore */
+        }
+        const finish = () => {
+          loadedSheetVars.clear();
+          inflightSheetUrls.clear();
+          location.reload();
+        };
+        if (typeof indexedDB !== "undefined") {
+          try {
+            const req = indexedDB.deleteDatabase(ICON_DB_NAME);
+            req.onsuccess = finish;
+            req.onerror = finish;
+            req.onblocked = finish;
+            setTimeout(finish, 800);
+            return;
+          } catch (_e) {
+            /* fall through */
+          }
+        }
+        finish();
+      }
+
       function initMeta() {
         initIconSheets();
         const m = state.latest.meta;
@@ -1794,8 +1855,11 @@
           m.total_stock != null
             ? `<span class="hbadge">🔢 总库存 <strong>${fmtExact(m.total_stock)}</strong> 件</span>`
             : "",
+          `<button type="button" class="hbadge hbadge-btn" id="clearCacheBtn" title="清除本站约 0.8MB 本地行情与图标缓存并重新加载">🧹 清理缓存</button>`,
           `<span class="hbadge" id="syncNotice" style="display:none;background:rgba(251,191,36,0.22);border-color:rgba(251,191,36,0.45)"></span>`,
         ].join("");
+        const ccBtn = $("clearCacheBtn");
+        if (ccBtn) ccBtn.addEventListener("click", clearAllSiteCache);
 
         // Category pills
         const cats = Array.from(new Set(state.latest.summary.map((x) => x.c)));
@@ -2748,6 +2812,7 @@
       }
 
       wireEvents();
+      purgeLegacyLocalCache();
       if (location.protocol === "file:") {
         loadLocalBundle()
           .then(([latest, history]) => {
