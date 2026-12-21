@@ -1232,7 +1232,7 @@
         },
       };
 
-      const CACHE_KEY_LATEST = "ms_market_latest_v4";
+      const CACHE_KEY_LATEST = "ms_market_latest_v5";
       const CACHE_KEY_HIST = "ms_market_history_v1";
       const $ = (id) => document.getElementById(id);
 
@@ -1296,9 +1296,18 @@
         return out.length ? out : ["str", "dex", "int", "luk"];
       }
 
+      function isFixedBaseEquip(meta) {
+        if (!meta || meta.make) return false;
+        if (meta.fixed) return true;
+        const hasDrops = Array.isArray(meta.drops) && meta.drops.length > 0;
+        const lv = meta.lv != null ? Number(meta.lv) : 0;
+        return !hasDrops && lv < 70;
+      }
+
       function formatBaseStatRanges(meta) {
         const base = meta && meta.base;
         if (!base || typeof base !== "object") return "";
+        const fixed = isFixedBaseEquip(meta);
         const canCraft = Boolean(meta && meta.make);
         // mode: "atk" (+5 drop / +3 craft), "main" (+5 drop / +5 craft), "other" (standard roll)
         const labels = [
@@ -1320,7 +1329,9 @@
         const parts = [];
         for (const [k, lbl, mode] of labels) {
           if (base[k] != null && base[k] > 0) {
-            if (mode === "atk" || mode === "main") {
+            if (fixed) {
+              parts.push(`${lbl} ${base[k]}`);
+            } else if (mode === "atk" || mode === "main") {
               const b = statRollBounds(base[k], canCraft, mode === "atk" ? 3 : 5);
               parts.push(
                 canCraft
@@ -1339,7 +1350,7 @@
       function renderCleanDeltaBadge(itemName, eqd) {
         if (!eqd || eqd.up) return "";
         const meta = getItemMeta(itemName);
-        if (!meta || !meta.base) return "";
+        if (!meta || !meta.base || isFixedBaseEquip(meta)) return "";
         // Only compare un-scrolled equipment (allow hammered/forged extra slots sl >= tuc)
         if (meta.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(meta.tuc)) return "";
         const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖";
@@ -1467,10 +1478,11 @@
           if (rParts.length) chips.push(`<span class="info-chip">佩戴要求 <b>${esc(rParts.join(" · "))}</b></span>`);
         }
         const baseStr = formatBaseStatRanges(meta);
+        const baseLbl = isFixedBaseEquip(meta) ? "常规基础属性：" : "白板参考范围：";
         const cardLine = meta.card ? `<div class="info-desc">🃏 <b>怪物档案：</b>${esc(meta.card)}</div>` : "";
         const descLine = meta.desc ? `<div class="info-desc">${renderItemDescHtml(meta.desc)}</div>` : "";
         const baseLine = baseStr
-          ? `<div class="info-desc">📐 <b>白板参考范围：</b>${esc(baseStr)}</div>`
+          ? `<div class="info-desc">📐 <b>${baseLbl}</b>${esc(baseStr)}</div>`
           : "";
         let makeLine = "";
         if (meta.make && Array.isArray(meta.make.mats) && meta.make.mats.length) {
