@@ -480,6 +480,21 @@
       font-weight: 600;
       font-size: 11px;
     }
+    .info-mat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #fed7aa;
+      background: #fff7ed;
+      color: #c2410c;
+      font-weight: 600;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .info-mat-btn:hover { background: #ffedd5; border-color: #fdba74; }
+    .tag.delta-god { background: #fef3c7; color: #b45309; font-weight: 700; }
     .modal-head-left {
       display: flex;
       align-items: center;
@@ -1216,7 +1231,7 @@
         },
       };
 
-      const CACHE_KEY_LATEST = "ms_market_latest_v3";
+      const CACHE_KEY_LATEST = "ms_market_latest_v4";
       const CACHE_KEY_HIST = "ms_market_history_v1";
       const $ = (id) => document.getElementById(id);
 
@@ -1246,36 +1261,50 @@
         return `<span class="${cls}" aria-hidden="true"><span class="ico-fallback">${esc(categoryEmoji(cat))}</span></span>`;
       }
 
-      function statRollRange(v) {
+      function statRollBounds(v, canCraft) {
         const n = Number(v);
-        if (!isFinite(n) || n <= 0) return [n, n];
+        if (!isFinite(n) || n <= 0) return { base: n, lo: n, stdHi: n, dropHi: n, craftHi: n, maxHi: n };
         const delta = Math.min(5, Math.max(1, Math.ceil(n / 10)));
-        return [Math.max(1, n - delta), n + delta];
+        const lo = Math.max(1, n - delta);
+        const stdHi = n + delta;
+        const dropHi = stdHi + 5;
+        const craftHi = canCraft ? dropHi + 3 : dropHi;
+        return { base: n, lo, stdHi, dropHi, craftHi, maxHi: craftHi };
       }
 
-      function formatBaseStatRanges(base) {
+      function formatBaseStatRanges(meta) {
+        const base = meta && meta.base;
         if (!base || typeof base !== "object") return "";
+        const canCraft = Boolean(meta && meta.make);
         const labels = [
-          ["atk", "攻击"],
-          ["matk", "魔攻"],
-          ["str", "力量"],
-          ["dex", "敏捷"],
-          ["int", "智力"],
-          ["luk", "运气"],
-          ["hp", "HP"],
-          ["mp", "MP"],
-          ["wdef", "防御"],
-          ["mdef", "魔防"],
-          ["acc", "命中"],
-          ["avo", "回避"],
-          ["spd", "移速"],
-          ["jmp", "跳跃"],
+          ["atk", "攻击", true],
+          ["matk", "魔攻", true],
+          ["str", "力量", false],
+          ["dex", "敏捷", false],
+          ["int", "智力", false],
+          ["luk", "运气", false],
+          ["hp", "HP", false],
+          ["mp", "MP", false],
+          ["wdef", "防御", false],
+          ["mdef", "魔防", false],
+          ["acc", "命中", false],
+          ["avo", "回避", false],
+          ["spd", "移速", false],
+          ["jmp", "跳跃", false],
         ];
         const parts = [];
-        for (const [k, lbl] of labels) {
+        for (const [k, lbl, isPrimaryAtk] of labels) {
           if (base[k] != null && base[k] > 0) {
-            const [lo, hi] = statRollRange(base[k]);
-            parts.push(`${lbl} ${lo}~${hi}`);
+            const b = statRollBounds(base[k], canCraft);
+            if (isPrimaryAtk) {
+              parts.push(
+                canCraft
+                  ? `${lbl} 掉落 ${b.lo}~${b.dropHi} / 锻造上限 ${b.craftHi}`
+                  : `${lbl} ${b.lo}~${b.dropHi}`
+              );
+            } else {
+              parts.push(`${lbl} ${b.lo}~${b.stdHi}`);
+            }
           }
         }
         return parts.join(" · ");
@@ -1287,29 +1316,43 @@
         if (!meta || !meta.base) return "";
         // Only compare un-scrolled equipment (allow hammered/forged extra slots sl >= tuc)
         if (meta.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(meta.tuc)) return "";
+        const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖";
+        const canCraft = Boolean(meta.make);
+        let kindLbl = "";
         let stdVal = null;
         let curVal = null;
-        if (meta.base.atk != null && eqd.atk != null) {
+        if (isMageWeapon && meta.base.matk != null && eqd.matk != null) {
+          kindLbl = "魔";
+          stdVal = Number(meta.base.matk);
+          curVal = Number(eqd.matk);
+        } else if (meta.base.atk != null && eqd.atk != null) {
+          kindLbl = "攻";
           stdVal = Number(meta.base.atk);
           curVal = Number(eqd.atk);
         } else if (meta.base.matk != null && eqd.matk != null) {
+          kindLbl = "魔";
           stdVal = Number(meta.base.matk);
           curVal = Number(eqd.matk);
         } else {
           return "";
         }
-        const [lo, hi] = statRollRange(stdVal);
-        const rngTxt = `${lo}~${hi}`;
-        if (curVal > hi) {
-          return `<span class="tag delta-hi" title="白板高于常规浮动区间（含锻造等加成）">高出常规 (${rngTxt})</span>`;
+        const b = statRollBounds(stdVal, canCraft);
+        const capTip = canCraft
+          ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
+          : `掉落白板参考 ${b.lo}~${b.dropHi}`;
+        if (canCraft && curVal > b.dropHi) {
+          return `<span class="tag delta-god" title="${capTip}">锻造极品 (上限${b.craftHi})</span>`;
         }
-        if (curVal > stdVal) {
-          return `<span class="tag delta-hi" title="处于常规浮动区间偏高段">偏高 (${rngTxt})</span>`;
+        if (curVal >= b.stdHi) {
+          return `<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${b.maxHi})</span>`;
         }
-        if (curVal >= lo) {
-          return `<span class="tag delta-eq" title="处于常规浮动区间">常规 (${rngTxt})</span>`;
+        if (curVal > b.base) {
+          return `<span class="tag delta-hi" title="${capTip}">偏高 (${b.lo}~${b.maxHi})</span>`;
         }
-        return `<span class="tag delta-lo" title="低于常规浮动区间">偏低 (${rngTxt})</span>`;
+        if (curVal >= b.lo) {
+          return `<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${b.maxHi})</span>`;
+        }
+        return `<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${b.maxHi})</span>`;
       }
 
       function renderItemDescHtml(desc) {
@@ -1327,26 +1370,43 @@
         if (Array.isArray(meta.jobs) && meta.jobs.length) chips.push(`<span class="info-chip">职业 <b>${esc(meta.jobs.join("/"))}</b></span>`);
         if (meta.spd) chips.push(`<span class="info-chip">攻速 <b>${esc(meta.spd)}</b></span>`);
         if (meta.tuc != null) chips.push(`<span class="info-chip">默认可砸 <b>${meta.tuc}次</b></span>`);
+        if (meta.make) {
+          chips.push(
+            `<span class="info-chip" style="background:#fff7ed;border-color:#fed7aa;color:#c2410c">🔨 <b>可锻造${meta.make.gems ? `（${meta.make.gems}宝石槽）` : ""}</b></span>`
+          );
+        }
         if (meta.req && typeof meta.req === "object") {
           const rMap = [["str", "力量"], ["dex", "敏捷"], ["int", "智力"], ["luk", "运气"]];
           const rParts = rMap.filter(([k]) => meta.req[k] > 0).map(([k, lbl]) => `${lbl}${meta.req[k]}`);
           if (rParts.length) chips.push(`<span class="info-chip">佩戴要求 <b>${esc(rParts.join(" · "))}</b></span>`);
         }
-        const baseStr = formatBaseStatRanges(meta.base);
+        const baseStr = formatBaseStatRanges(meta);
         const cardLine = meta.card ? `<div class="info-desc">🃏 <b>怪物档案：</b>${esc(meta.card)}</div>` : "";
         const descLine = meta.desc ? `<div class="info-desc">${renderItemDescHtml(meta.desc)}</div>` : "";
         const baseLine = baseStr
-          ? `<div class="info-desc">📐 <b>常规白板参考区间：</b>${esc(baseStr)} <span style="font-size:11px;color:#64748b">（本服锻造可突破常规上限，实际以游戏内属性为准）</span></div>`
+          ? `<div class="info-desc">📐 <b>白板参考范围：</b>${esc(baseStr)}</div>`
           : "";
+        let makeLine = "";
+        if (meta.make && Array.isArray(meta.make.mats) && meta.make.mats.length) {
+          const matBtns = meta.make.mats
+            .map(([mName, mCnt]) => `<button type="button" class="info-mat-btn" data-mat="${esc(mName)}" title="点击搜索该锻造材料行情">${esc(mName)}×${mCnt}</button>`)
+            .join("");
+          const catBtn = meta.make.cat
+            ? `<button type="button" class="info-mat-btn" data-mat="${esc(meta.make.cat)}" title="点击搜索辅助剂行情">可选：${esc(meta.make.cat)}</button>`
+            : "";
+          const feeTxt = meta.make.meso ? `（手续费 ${fmtMeso(meta.make.meso)}）` : "";
+          makeLine = `<div class="info-drops"><span>🔨 锻造材料${feeTxt}：</span>${matBtns}${catBtn}</div>`;
+        }
         const dropsLine =
           Array.isArray(meta.drops) && meta.drops.length
             ? `<div class="info-drops"><span>👾 图鉴掉落：</span>${meta.drops.map((m) => `<span class="info-drop-tag">${esc(m)}</span>`).join("")}</div>`
             : "";
-        if (!chips.length && !cardLine && !descLine && !baseLine && !dropsLine) return "";
+        if (!chips.length && !cardLine && !descLine && !baseLine && !makeLine && !dropsLine) return "";
         return `
           <div class="info-box">
             ${chips.length ? `<div class="info-meta-row">${chips.join("")}</div>` : ""}
             ${baseLine}
+            ${makeLine}
             ${cardLine}
             ${descLine}
             ${dropsLine}
@@ -2266,6 +2326,22 @@
 
         const infoSection = renderItemEncyclopediaBox(itemName);
         $("modalBody").innerHTML = statsHtml + infoSection + chartSection + stallsSection + soldSection;
+        $("modalBody").querySelectorAll(".info-mat-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mat = btn.dataset.mat || "";
+            if (!mat) return;
+            closeModal();
+            $("searchInput").value = mat;
+            state.query = mat;
+            state.cat = "";
+            $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
+            $("clearBtn").classList.add("show");
+            state.tab = "summary";
+            state.limit = 60;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
         const chartArea = $("chartArea");
         buildTrendChart(chartArea, itemName);
 
