@@ -1275,26 +1275,26 @@
         if (!eqd || eqd.up) return "";
         const wz = getWzInfo(itemName);
         if (!wz || !wz.base) return "";
-        // Only compare clean un-scrolled equipment (slots_left == default tuc, or tuc unknown and up == 0)
-        if (wz.tuc != null && eqd.sl != null && Number(eqd.sl) !== Number(wz.tuc)) return "";
+        // Only compare un-scrolled equipment (allow hammered/forged extra slots sl >= tuc)
+        if (wz.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(wz.tuc)) return "";
         let label = "";
         let stdVal = null;
         let curVal = null;
         if (wz.base.atk != null && eqd.atk != null) {
-          label = "标准攻";
+          label = "基准攻";
           stdVal = Number(wz.base.atk);
           curVal = Number(eqd.atk);
         } else if (wz.base.matk != null && eqd.matk != null) {
-          label = "标准魔";
+          label = "基准魔";
           stdVal = Number(wz.base.matk);
           curVal = Number(eqd.matk);
         } else {
           return "";
         }
         const diff = curVal - stdVal;
-        if (diff > 0) return `<span class="tag delta-hi" title="白板高于官方解包标准值">${label}${stdVal} +${diff}</span>`;
-        if (diff === 0) return `<span class="tag delta-eq" title="等于官方解包标准值">${label}${stdVal}</span>`;
-        return `<span class="tag delta-lo" title="低于官方解包标准值">${label}${stdVal} ${diff}</span>`;
+        if (diff > 0) return `<span class="tag delta-hi" title="高于原始WZ基础值（含掉落浮动 / 本服锻造加成）">${label}${stdVal} +${diff}</span>`;
+        if (diff === 0) return `<span class="tag delta-eq" title="等于原始WZ基础值">${label}${stdVal}</span>`;
+        return `<span class="tag delta-lo" title="低于原始WZ基础值">${label}${stdVal} ${diff}</span>`;
       }
 
       function renderWzDescHtml(desc) {
@@ -1321,7 +1321,9 @@
         const baseStr = formatWzBaseStats(wz.base);
         const cardLine = wz.card ? `<div class="wz-desc">🃏 <b>怪物档案：</b>${esc(wz.card)}</div>` : "";
         const descLine = wz.desc ? `<div class="wz-desc">${renderWzDescHtml(wz.desc)}</div>` : "";
-        const baseLine = baseStr ? `<div class="wz-desc">📐 <b>官方白板标准属性：</b>${esc(baseStr)}</div>` : "";
+        const baseLine = baseStr
+          ? `<div class="wz-desc">📐 <b>WZ原始基础参考：</b>${esc(baseStr)} <span style="font-size:11px;color:#64748b">（本服锻造系统可突破白板上限，实际以游戏内属性为准）</span></div>`
+          : "";
         const dropsLine =
           Array.isArray(wz.drops) && wz.drops.length
             ? `<div class="wz-drops"><span>👾 图鉴掉落：</span>${wz.drops.map((m) => `<span class="wz-drop-tag">${esc(m)}</span>`).join("")}</div>`
