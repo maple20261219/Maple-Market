@@ -1262,48 +1262,73 @@
         return `<span class="${cls}" aria-hidden="true"><span class="ico-fallback">${esc(categoryEmoji(cat))}</span></span>`;
       }
 
-      function statRollBounds(v, canCraft) {
+      function statRollBounds(v, canCraft, craftBonus) {
         const n = Number(v);
+        const cb = craftBonus != null ? Number(craftBonus) : 3;
         if (!isFinite(n) || n <= 0) return { base: n, lo: n, stdHi: n, dropHi: n, craftHi: n, maxHi: n };
         const delta = Math.min(5, Math.max(1, Math.ceil(n / 10)));
         const lo = Math.max(1, n - delta);
         const stdHi = n + delta;
         const dropHi = stdHi + 5;
-        const craftHi = canCraft ? dropHi + 3 : dropHi;
+        const craftHi = canCraft ? dropHi + cb : dropHi;
         return { base: n, lo, stdHi, dropHi, craftHi, maxHi: craftHi };
+      }
+
+      const JOB_PRIMARY_STATS = {
+        战士: ["str", "dex"],
+        魔法师: ["int", "luk"],
+        弓箭手: ["dex", "str"],
+        飞侠: ["luk", "dex"],
+        海盗: ["str", "dex"],
+      };
+      const STAT_SHORT_CN = { str: "力", dex: "敏", int: "智", luk: "运" };
+
+      function getRelevantMainStats(meta, eqd) {
+        const jobs = (meta && Array.isArray(meta.jobs) && meta.jobs.length ? meta.jobs : null) ||
+          (eqd && Array.isArray(eqd.jobs) && eqd.jobs.length ? eqd.jobs : []);
+        if (!jobs.length || jobs.includes("全职业")) return ["str", "dex", "int", "luk"];
+        const out = [];
+        for (const j of jobs) {
+          for (const k of JOB_PRIMARY_STATS[j] || []) {
+            if (!out.includes(k)) out.push(k);
+          }
+        }
+        return out.length ? out : ["str", "dex", "int", "luk"];
       }
 
       function formatBaseStatRanges(meta) {
         const base = meta && meta.base;
         if (!base || typeof base !== "object") return "";
         const canCraft = Boolean(meta && meta.make);
+        // mode: "atk" (+5 drop / +3 craft), "main" (+5 drop / +5 craft), "other" (standard roll)
         const labels = [
-          ["atk", "攻击", true],
-          ["matk", "魔攻", true],
-          ["str", "力量", false],
-          ["dex", "敏捷", false],
-          ["int", "智力", false],
-          ["luk", "运气", false],
-          ["hp", "HP", false],
-          ["mp", "MP", false],
-          ["wdef", "防御", false],
-          ["mdef", "魔防", false],
-          ["acc", "命中", false],
-          ["avo", "回避", false],
-          ["spd", "移速", false],
-          ["jmp", "跳跃", false],
+          ["atk", "攻击", "atk"],
+          ["matk", "魔攻", "atk"],
+          ["str", "力量", "main"],
+          ["dex", "敏捷", "main"],
+          ["int", "智力", "main"],
+          ["luk", "运气", "main"],
+          ["hp", "HP", "other"],
+          ["mp", "MP", "other"],
+          ["wdef", "防御", "other"],
+          ["mdef", "魔防", "other"],
+          ["acc", "命中", "other"],
+          ["avo", "回避", "other"],
+          ["spd", "移速", "other"],
+          ["jmp", "跳跃", "other"],
         ];
         const parts = [];
-        for (const [k, lbl, isPrimaryAtk] of labels) {
+        for (const [k, lbl, mode] of labels) {
           if (base[k] != null && base[k] > 0) {
-            const b = statRollBounds(base[k], canCraft);
-            if (isPrimaryAtk) {
+            if (mode === "atk" || mode === "main") {
+              const b = statRollBounds(base[k], canCraft, mode === "atk" ? 3 : 5);
               parts.push(
                 canCraft
                   ? `${lbl} 掉落 ${b.lo}~${b.dropHi} / 锻造上限 ${b.craftHi}`
                   : `${lbl} ${b.lo}~${b.dropHi}`
               );
             } else {
+              const b = statRollBounds(base[k], false, 0);
               parts.push(`${lbl} ${b.lo}~${b.stdHi}`);
             }
           }
@@ -1319,6 +1344,12 @@
         if (meta.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(meta.tuc)) return "";
         const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖";
         const canCraft = Boolean(meta.make);
+        const isWeapon =
+          (meta.id != null && Number(meta.id) >= 1300000 && Number(meta.id) < 1500000) ||
+          Boolean(meta.spd);
+        const badges = [];
+
+        // 1. ATK / MATK roll evaluation
         let kindLbl = "";
         let stdVal = null;
         let curVal = null;
@@ -1334,44 +1365,80 @@
           kindLbl = "魔";
           stdVal = Number(meta.base.matk);
           curVal = Number(eqd.matk);
-        } else {
-          return "";
         }
-        const b = statRollBounds(stdVal, canCraft);
-        const cap = b.maxHi;
-        const gap = cap - curVal;
-        const capTip = canCraft
-          ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
-          : `掉落白板参考 ${b.lo}~${b.dropHi}`;
-        const isWeapon =
-          (meta.id != null && Number(meta.id) >= 1300000 && Number(meta.id) < 1500000) ||
-          Boolean(meta.spd);
-        if (!isWeapon) {
-          // Non-weapon equips (earrings, shoes, shields, accessories, etc.): max=极品, within 3=高攻/高魔
-          if (gap <= 0) {
-            return `<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`;
+
+        if (stdVal != null && curVal != null) {
+          const b = statRollBounds(stdVal, canCraft, 3);
+          const cap = b.maxHi;
+          const gap = cap - curVal;
+          const capTip = canCraft
+            ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
+            : `掉落白板参考 ${b.lo}~${b.dropHi}`;
+          if (!isWeapon) {
+            if (gap <= 0) badges.push(`<span class="tag delta-god" title="${capTip}">极品${kindLbl} (上限${cap})</span>`);
+            else if (gap <= 3) badges.push(`<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`);
+            else if (curVal >= b.lo) badges.push(`<span class="tag delta-eq" title="${capTip}">常规${kindLbl} (${b.lo}~${cap})</span>`);
+            else badges.push(`<span class="tag delta-lo" title="${capTip}">偏低${kindLbl} (${b.lo}~${cap})</span>`);
+          } else {
+            if (gap <= 3) badges.push(`<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`);
+            else if (gap <= 5) badges.push(`<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`);
+            else if (curVal > b.base) badges.push(`<span class="tag delta-mid" title="${capTip}">偏高 (${b.lo}~${cap})</span>`);
+            else if (curVal >= b.lo) badges.push(`<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`);
+            else badges.push(`<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`);
           }
-          if (gap <= 3) {
-            return `<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`;
+        }
+
+        // 2. Job-aware STR / DEX / INT / LUK evaluation (2 tiers: max=极品, within 3=高力/敏/智/运)
+        const candStats = getRelevantMainStats(meta, eqd);
+        const jobs = (meta.jobs && meta.jobs.length ? meta.jobs : (eqd.jobs || []));
+        const isAllJob = !jobs.length || jobs.includes("全职业");
+        let bestStat = null;
+        for (let idx = 0; idx < candStats.length; idx++) {
+          const k = candStats[idx];
+          if (meta.base[k] != null && meta.base[k] > 0 && eqd[k] != null) {
+            // For job-specific equips (e.g. Mage/Thief/Warrior/Archer), prioritize job's #1 primary stat
+            // unless it isn't present in base stats; Pirates have both STR & DEX as primary.
+            const isPrimarySlot = isAllJob || idx === 0 || jobs.includes("海盗");
+            const b = statRollBounds(meta.base[k], canCraft, 5);
+            const cur = Number(eqd[k]);
+            const cap = b.maxHi;
+            const gap = cap - cur;
+            const rank = gap <= 0 ? 0 : gap <= 3 ? 1 : cur >= b.lo ? 2 : 3;
+            const cand = { k, cur, b, cap, gap, rank, prio: isPrimarySlot ? 0 : 1, idx };
+            if (
+              !bestStat ||
+              cand.prio < bestStat.prio ||
+              (cand.prio === bestStat.prio &&
+                (cand.rank < bestStat.rank ||
+                  (cand.rank === bestStat.rank && (cand.gap < bestStat.gap || (cand.gap === bestStat.gap && cand.idx < bestStat.idx)))))
+            ) {
+              bestStat = cand;
+            }
           }
-          if (curVal >= b.lo) {
-            return `<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`;
+        }
+
+        if (bestStat) {
+          const lbl = STAT_SHORT_CN[bestStat.k];
+          const b = bestStat.b;
+          const cap = bestStat.cap;
+          const statTip = canCraft
+            ? `主属性掉落参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
+            : `主属性掉落参考 ${b.lo}~${b.dropHi}`;
+          if (bestStat.rank === 0) {
+            badges.push(`<span class="tag delta-god" title="${statTip}">极品${lbl} (上限${cap})</span>`);
+          } else if (bestStat.rank === 1) {
+            badges.push(`<span class="tag delta-hi" title="${statTip}">高${lbl} (上限${cap})</span>`);
+          } else if (badges.length === 0) {
+            // Only show neutral 常规/偏低 stat tag when no ATK/MATK badge already exists (e.g. armors/shields/earrings)
+            if (bestStat.rank === 2) {
+              badges.push(`<span class="tag delta-eq" title="${statTip}">常规${lbl} (${b.lo}~${cap})</span>`);
+            } else {
+              badges.push(`<span class="tag delta-lo" title="${statTip}">偏低${lbl} (${b.lo}~${cap})</span>`);
+            }
           }
-          return `<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`;
         }
-        if (gap <= 3) {
-          return `<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`;
-        }
-        if (gap <= 5) {
-          return `<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`;
-        }
-        if (curVal > b.base) {
-          return `<span class="tag delta-mid" title="${capTip}">偏高 (${b.lo}~${cap})</span>`;
-        }
-        if (curVal >= b.lo) {
-          return `<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`;
-        }
-        return `<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`;
+
+        return badges.join(" ");
       }
 
       function renderItemDescHtml(desc) {
