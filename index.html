@@ -377,6 +377,7 @@
     .tag.job { background: #eef2ff; color: #4338ca; font-weight: 600; }
     .tag.lv { background: #fff7ed; color: #c2410c; font-weight: 700; }
     .tag.delta-hi { background: #dcfce7; color: #15803d; font-weight: 700; }
+    .tag.delta-mid { background: #ecfeff; color: #0e7490; font-weight: 600; }
     .tag.delta-eq { background: #f1f5f9; color: #475569; font-weight: 600; }
     .tag.delta-lo { background: #f8fafc; color: #94a3b8; font-weight: 500; }
 
@@ -1337,22 +1338,24 @@
           return "";
         }
         const b = statRollBounds(stdVal, canCraft);
+        const cap = b.maxHi;
+        const gap = cap - curVal;
         const capTip = canCraft
           ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
           : `掉落白板参考 ${b.lo}~${b.dropHi}`;
-        if (canCraft && curVal > b.dropHi) {
-          return `<span class="tag delta-god" title="${capTip}">锻造极品 (上限${b.craftHi})</span>`;
+        if (gap <= 3) {
+          return `<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`;
         }
-        if (curVal >= b.stdHi) {
-          return `<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${b.maxHi})</span>`;
+        if (gap <= 5) {
+          return `<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`;
         }
         if (curVal > b.base) {
-          return `<span class="tag delta-hi" title="${capTip}">偏高 (${b.lo}~${b.maxHi})</span>`;
+          return `<span class="tag delta-mid" title="${capTip}">偏高 (${b.lo}~${cap})</span>`;
         }
         if (curVal >= b.lo) {
-          return `<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${b.maxHi})</span>`;
+          return `<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`;
         }
-        return `<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${b.maxHi})</span>`;
+        return `<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`;
       }
 
       function renderItemDescHtml(desc) {
