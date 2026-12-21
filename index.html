@@ -1232,8 +1232,8 @@
         },
       };
 
-      const CACHE_KEY_LATEST = "ms_market_latest_v5";
-      const CACHE_KEY_HIST = "ms_market_history_v1";
+      const CACHE_KEY_LATEST = "ms_market_latest_v6";
+      const CACHE_KEY_HIST = "ms_market_history_v2";
       const $ = (id) => document.getElementById(id);
 
       function getItemMeta(itemName) {
@@ -1638,9 +1638,6 @@
             if (state.activeItem && $("modalMask").classList.contains("open")) {
               const ca = $("chartArea");
               if (ca) buildTrendChart(ca, state.activeItem);
-              const hp = (hist.items && hist.items[state.activeItem]) || [];
-              const cntSpan = $("mHistCount");
-              if (cntSpan) cntSpan.textContent = `历史记录 ${hp.length} 期`;
             }
             return hist;
           })
@@ -1678,7 +1675,6 @@
           m.total_stock != null
             ? `<span class="hbadge">🔢 总库存 <strong>${fmtExact(m.total_stock)}</strong> 件</span>`
             : "",
-          `<span class="hbadge">📈 已沉淀 <strong>${m.history_count}</strong> 期历史快照</span>`,
           `<span class="hbadge" id="syncNotice" style="display:none;background:rgba(251,191,36,0.22);border-color:rgba(251,191,36,0.45)"></span>`,
         ].join("");
 
@@ -2061,7 +2057,6 @@
       function renderMovers() {
         renderKPIs([], false);
         const m = state.latest.movers;
-        const prevTs = state.latest.meta.prev_scanned_at || "上期";
         const sub = state.moverTab;
         const tabsHtml = `
           <div class="subtabs" id="moverSubtabs">
@@ -2074,7 +2069,7 @@
         let arr = m[sub] || [];
         if (state.cat) arr = arr.filter((x) => x.c === state.cat);
         if (state.query.trim()) arr = arr.filter((x) => matchTokens(`${x.n} ${x.c} ${x.best || x.sample || ""}`, state.query));
-        $("resultMeta").textContent = `对比基准：${prevTs}`;
+        $("resultMeta").textContent = "对比基准：上个时段";
 
         let bodyHtml = "";
         if (!arr.length) {
@@ -2180,7 +2175,7 @@
         }
         const pts = (H.items && H.items[itemName]) || [];
         if (!pts.length) {
-          container.innerHTML = '<div class="empty" style="padding:18px">该物品暂无历史快照记录。</div>';
+          container.innerHTML = '<div class="empty" style="padding:18px">该物品暂无近期价格趋势。</div>';
           return;
         }
         const tsLabels = H.timestamps;
@@ -2351,7 +2346,6 @@
         $("mSub").innerHTML = `
           ${sum ? `<span class="tag">${esc(sum.c)}</span> ${chgBadge(sum.chg)}` : ""}
           ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
-          <span id="mHistCount">${state.history ? `历史记录 ${histPts.length} 期` : "历史载入中..."}</span>
           ${sum ? `<span>最便宜：<b>${esc(sum.best)}</b></span>` : ""}`;
 
         const statsHtml = sum
@@ -2366,7 +2360,7 @@
         const chartSection = `
           <div class="section-box">
             <div class="sec-head">
-              <div class="sec-title">📈 历史价格与库存走势（点击/滑动图表查看各期详情）</div>
+              <div class="sec-title">📈 近期价格与库存走势（点击/滑动查看各时段）</div>
               <div class="legend" id="chartLegend">
                 <button class="leg-btn ${state.chartSeries.min ? "on" : ""}" data-s="min"><span class="dot" style="background:#0f766e"></span>最低价</button>
                 <button class="leg-btn ${state.chartSeries.med ? "on" : ""}" data-s="med"><span class="dot" style="background:#d97706"></span>中位价</button>
@@ -2662,12 +2656,13 @@
         const bust = "?v=" + Math.floor(Date.now() / 60000);
         fetchJsonWithRetry("./data/latest.json" + bust, 10000, 2)
           .then((freshLatest) => {
-            const prevAt = state.latest && state.latest.meta ? state.latest.meta.scanned_at : null;
+            const prevRev = state.latest && state.latest.meta ? (state.latest.meta.rev || state.latest.meta.scanned_at) : null;
+            const freshRev = freshLatest && freshLatest.meta ? (freshLatest.meta.rev || freshLatest.meta.scanned_at) : null;
             const prevIcons = state.latest && Array.isArray(state.latest.icon_sheets) ? state.latest.icon_sheets.length : 0;
             const freshIcons = Array.isArray(freshLatest.icon_sheets) ? freshLatest.icon_sheets.length : 0;
             state.latest = freshLatest;
             writeCache(CACHE_KEY_LATEST, freshLatest);
-            if (!prevAt || prevAt !== freshLatest.meta.scanned_at || prevIcons !== freshIcons) {
+            if (!prevRev || prevRev !== freshRev || prevIcons !== freshIcons) {
               initMeta();
               render();
             }
@@ -2681,9 +2676,6 @@
                 if (state.activeItem && $("modalMask").classList.contains("open")) {
                   const ca = $("chartArea");
                   if (ca) buildTrendChart(ca, state.activeItem);
-                  const hp = (freshHist.items && freshHist.items[state.activeItem]) || [];
-                  const cntSpan = $("mHistCount");
-                  if (cntSpan) cntSpan.textContent = `历史记录 ${hp.length} 期`;
                 }
               })
               .catch(() => { /* keep cached history if background refresh times out */ });
