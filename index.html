@@ -1343,6 +1343,22 @@
         const capTip = canCraft
           ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
           : `掉落白板参考 ${b.lo}~${b.dropHi}`;
+        const isWeapon =
+          (meta.id != null && Number(meta.id) >= 1300000 && Number(meta.id) < 1500000) ||
+          Boolean(meta.spd);
+        if (!isWeapon) {
+          // Non-weapon equips (earrings, shoes, shields, accessories, etc.): max=极品, within 3=高攻/高魔
+          if (gap <= 0) {
+            return `<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`;
+          }
+          if (gap <= 3) {
+            return `<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`;
+          }
+          if (curVal >= b.lo) {
+            return `<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`;
+          }
+          return `<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`;
+        }
         if (gap <= 3) {
           return `<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`;
         }
