@@ -380,7 +380,7 @@
     .tag.delta-eq { background: #f1f5f9; color: #475569; font-weight: 600; }
     .tag.delta-lo { background: #f8fafc; color: #94a3b8; font-weight: 500; }
 
-    /* Crisp Official MapleStory Item Icon Tile (WebP Sprite Atlas) */
+    /* Crisp Item Icon Tile (WebP Sprite Atlas) */
     .item-ico {
       flex-shrink: 0;
       width: 42px;
@@ -423,8 +423,8 @@
     .item-ico.sm .ico-fallback { font-size: 18px; }
     .item-ico.lg .ico-fallback { font-size: 24px; }
 
-    /* Modal Unpacked Item Encyclopedia Card */
-    .wz-box {
+    /* Modal Item Encyclopedia Card */
+    .info-box {
       background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
       border: 1px solid #dbe4f0;
       border-radius: 12px;
@@ -435,13 +435,13 @@
       font-size: 12.5px;
       color: var(--ink-2);
     }
-    .wz-meta-row {
+    .info-meta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 5px 7px;
       align-items: center;
     }
-    .wz-chip {
+    .info-chip {
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -452,18 +452,18 @@
       font-size: 11.5px;
       color: var(--ink-2);
     }
-    .wz-chip b { color: var(--navy); }
-    .wz-desc {
+    .info-chip b { color: var(--navy); }
+    .info-desc {
       line-height: 1.55;
       color: #334155;
       white-space: pre-line;
       word-break: break-word;
     }
-    .wz-hl {
+    .info-hl {
       color: #b45309;
       font-weight: 700;
     }
-    .wz-drops {
+    .info-drops {
       font-size: 11.5px;
       color: #475569;
       display: flex;
@@ -471,7 +471,7 @@
       align-items: center;
       gap: 4px;
     }
-    .wz-drop-tag {
+    .info-drop-tag {
       display: inline-block;
       padding: 1px 7px;
       border-radius: 999px;
@@ -1117,7 +1117,7 @@
             <option value="7">剩余 ≥ 7次</option>
             <option value="0">已砸满 (0次)</option>
           </select>
-          <label class="eq-num" title="按官方解包装备等级筛选">等级 <input id="eqLvMin" type="number" min="0" max="250" inputmode="numeric" placeholder="0" style="width:38px" />~<input id="eqLvMax" type="number" min="0" max="250" inputmode="numeric" placeholder="200" style="width:38px" /></label>
+          <label class="eq-num" title="按装备等级筛选">等级 <input id="eqLvMin" type="number" min="0" max="250" inputmode="numeric" placeholder="0" style="width:38px" />~<input id="eqLvMax" type="number" min="0" max="250" inputmode="numeric" placeholder="200" style="width:38px" /></label>
           <button class="eq-reset-btn" id="eqResetBtn" type="button">重置属性</button>
         </div>
         <div class="eq-row">
@@ -1216,12 +1216,12 @@
         },
       };
 
-      const CACHE_KEY_LATEST = "ms_market_latest_v2";
+      const CACHE_KEY_LATEST = "ms_market_latest_v3";
       const CACHE_KEY_HIST = "ms_market_history_v1";
       const $ = (id) => document.getElementById(id);
 
-      function getWzInfo(itemName) {
-        return (state.latest && state.latest.wz && state.latest.wz[itemName]) || null;
+      function getItemMeta(itemName) {
+        return (state.latest && state.latest.info && state.latest.info[itemName]) || null;
       }
 
       function categoryEmoji(cat) {
@@ -1231,13 +1231,13 @@
       }
 
       function renderItemIcon(itemName, cat, sizeClass) {
-        const wz = getWzInfo(itemName);
+        const meta = getItemMeta(itemName);
         const sheets = (state.latest && state.latest.icon_sheets) || [];
         const boxSize = sizeClass === "lg" ? 50 : sizeClass === "sm" ? 38 : 42;
         const maxDraw = boxSize - 6;
         const cls = sizeClass ? `item-ico ${sizeClass}` : "item-ico";
-        if (wz && Array.isArray(wz.ic) && wz.ic.length === 5 && sheets[wz.ic[0]]) {
-          const [sIdx, x, y, w, h] = wz.ic;
+        if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[meta.ic[0]]) {
+          const [sIdx, x, y, w, h] = meta.ic;
           const [url] = sheets[sIdx];
           const scale = Math.min(1, maxDraw / Math.max(w, h, 1));
           const tf = scale < 0.999 ? `transform:scale(${scale.toFixed(3)});` : "";
@@ -1246,92 +1246,106 @@
         return `<span class="${cls}" aria-hidden="true"><span class="ico-fallback">${esc(categoryEmoji(cat))}</span></span>`;
       }
 
-      function formatWzBaseStats(base) {
+      function statRollRange(v) {
+        const n = Number(v);
+        if (!isFinite(n) || n <= 0) return [n, n];
+        const delta = Math.min(5, Math.max(1, Math.ceil(n / 10)));
+        return [Math.max(1, n - delta), n + delta];
+      }
+
+      function formatBaseStatRanges(base) {
         if (!base || typeof base !== "object") return "";
         const labels = [
           ["atk", "攻击"],
           ["matk", "魔攻"],
-          ["str", "力量+"],
-          ["dex", "敏捷+"],
-          ["int", "智力+"],
-          ["luk", "运气+"],
-          ["hp", "HP+"],
-          ["mp", "MP+"],
+          ["str", "力量"],
+          ["dex", "敏捷"],
+          ["int", "智力"],
+          ["luk", "运气"],
+          ["hp", "HP"],
+          ["mp", "MP"],
           ["wdef", "防御"],
           ["mdef", "魔防"],
-          ["acc", "命中+"],
-          ["avo", "回避+"],
-          ["spd", "移速+"],
-          ["jmp", "跳跃+"],
+          ["acc", "命中"],
+          ["avo", "回避"],
+          ["spd", "移速"],
+          ["jmp", "跳跃"],
         ];
         const parts = [];
         for (const [k, lbl] of labels) {
-          if (base[k] != null && base[k] !== 0) parts.push(`${lbl}${base[k]}`);
+          if (base[k] != null && base[k] > 0) {
+            const [lo, hi] = statRollRange(base[k]);
+            parts.push(`${lbl} ${lo}~${hi}`);
+          }
         }
-        return parts.join(" ");
+        return parts.join(" · ");
       }
 
       function renderCleanDeltaBadge(itemName, eqd) {
         if (!eqd || eqd.up) return "";
-        const wz = getWzInfo(itemName);
-        if (!wz || !wz.base) return "";
+        const meta = getItemMeta(itemName);
+        if (!meta || !meta.base) return "";
         // Only compare un-scrolled equipment (allow hammered/forged extra slots sl >= tuc)
-        if (wz.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(wz.tuc)) return "";
-        let label = "";
+        if (meta.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(meta.tuc)) return "";
         let stdVal = null;
         let curVal = null;
-        if (wz.base.atk != null && eqd.atk != null) {
-          label = "基准攻";
-          stdVal = Number(wz.base.atk);
+        if (meta.base.atk != null && eqd.atk != null) {
+          stdVal = Number(meta.base.atk);
           curVal = Number(eqd.atk);
-        } else if (wz.base.matk != null && eqd.matk != null) {
-          label = "基准魔";
-          stdVal = Number(wz.base.matk);
+        } else if (meta.base.matk != null && eqd.matk != null) {
+          stdVal = Number(meta.base.matk);
           curVal = Number(eqd.matk);
         } else {
           return "";
         }
-        const diff = curVal - stdVal;
-        if (diff > 0) return `<span class="tag delta-hi" title="高于原始WZ基础值（含掉落浮动 / 本服锻造加成）">${label}${stdVal} +${diff}</span>`;
-        if (diff === 0) return `<span class="tag delta-eq" title="等于原始WZ基础值">${label}${stdVal}</span>`;
-        return `<span class="tag delta-lo" title="低于原始WZ基础值">${label}${stdVal} ${diff}</span>`;
-      }
-
-      function renderWzDescHtml(desc) {
-        if (!desc) return "";
-        // Escape HTML first, then convert MapleStory #c...# highlights into styled spans
-        const escaped = esc(desc);
-        return escaped.replace(/#c([^#\n]+)#/gi, '<span class="wz-hl">$1</span>').replace(/#c([^#\n]+)/gi, '<span class="wz-hl">$1</span>');
-      }
-
-      function renderWzEncyclopediaBox(itemName) {
-        const wz = getWzInfo(itemName);
-        if (!wz) return "";
-        const chips = [];
-        if (wz.lv != null) chips.push(`<span class="wz-chip">等级要求 <b>Lv.${wz.lv}</b></span>`);
-        if (wz.sub) chips.push(`<span class="wz-chip">部位 <b>${esc(wz.sub)}</b></span>`);
-        if (Array.isArray(wz.jobs) && wz.jobs.length) chips.push(`<span class="wz-chip">职业 <b>${esc(wz.jobs.join("/"))}</b></span>`);
-        if (wz.spd) chips.push(`<span class="wz-chip">攻速 <b>${esc(wz.spd)}</b></span>`);
-        if (wz.tuc != null) chips.push(`<span class="wz-chip">默认可砸 <b>${wz.tuc}次</b></span>`);
-        if (wz.req && typeof wz.req === "object") {
-          const rMap = [["str", "力量"], ["dex", "敏捷"], ["int", "智力"], ["luk", "运气"]];
-          const rParts = rMap.filter(([k]) => wz.req[k] > 0).map(([k, lbl]) => `${lbl}${wz.req[k]}`);
-          if (rParts.length) chips.push(`<span class="wz-chip">佩戴要求 <b>${esc(rParts.join(" · "))}</b></span>`);
+        const [lo, hi] = statRollRange(stdVal);
+        const rngTxt = `${lo}~${hi}`;
+        if (curVal > hi) {
+          return `<span class="tag delta-hi" title="白板高于常规浮动区间（含锻造等加成）">高出常规 (${rngTxt})</span>`;
         }
-        const baseStr = formatWzBaseStats(wz.base);
-        const cardLine = wz.card ? `<div class="wz-desc">🃏 <b>怪物档案：</b>${esc(wz.card)}</div>` : "";
-        const descLine = wz.desc ? `<div class="wz-desc">${renderWzDescHtml(wz.desc)}</div>` : "";
+        if (curVal > stdVal) {
+          return `<span class="tag delta-hi" title="处于常规浮动区间偏高段">偏高 (${rngTxt})</span>`;
+        }
+        if (curVal >= lo) {
+          return `<span class="tag delta-eq" title="处于常规浮动区间">常规 (${rngTxt})</span>`;
+        }
+        return `<span class="tag delta-lo" title="低于常规浮动区间">偏低 (${rngTxt})</span>`;
+      }
+
+      function renderItemDescHtml(desc) {
+        if (!desc) return "";
+        const escaped = esc(desc);
+        return escaped.replace(/#c([^#\n]+)#/gi, '<span class="info-hl">$1</span>').replace(/#c([^#\n]+)/gi, '<span class="info-hl">$1</span>');
+      }
+
+      function renderItemEncyclopediaBox(itemName) {
+        const meta = getItemMeta(itemName);
+        if (!meta) return "";
+        const chips = [];
+        if (meta.lv != null) chips.push(`<span class="info-chip">等级要求 <b>Lv.${meta.lv}</b></span>`);
+        if (meta.sub) chips.push(`<span class="info-chip">部位 <b>${esc(meta.sub)}</b></span>`);
+        if (Array.isArray(meta.jobs) && meta.jobs.length) chips.push(`<span class="info-chip">职业 <b>${esc(meta.jobs.join("/"))}</b></span>`);
+        if (meta.spd) chips.push(`<span class="info-chip">攻速 <b>${esc(meta.spd)}</b></span>`);
+        if (meta.tuc != null) chips.push(`<span class="info-chip">默认可砸 <b>${meta.tuc}次</b></span>`);
+        if (meta.req && typeof meta.req === "object") {
+          const rMap = [["str", "力量"], ["dex", "敏捷"], ["int", "智力"], ["luk", "运气"]];
+          const rParts = rMap.filter(([k]) => meta.req[k] > 0).map(([k, lbl]) => `${lbl}${meta.req[k]}`);
+          if (rParts.length) chips.push(`<span class="info-chip">佩戴要求 <b>${esc(rParts.join(" · "))}</b></span>`);
+        }
+        const baseStr = formatBaseStatRanges(meta.base);
+        const cardLine = meta.card ? `<div class="info-desc">🃏 <b>怪物档案：</b>${esc(meta.card)}</div>` : "";
+        const descLine = meta.desc ? `<div class="info-desc">${renderItemDescHtml(meta.desc)}</div>` : "";
         const baseLine = baseStr
-          ? `<div class="wz-desc">📐 <b>WZ原始基础参考：</b>${esc(baseStr)} <span style="font-size:11px;color:#64748b">（本服锻造系统可突破白板上限，实际以游戏内属性为准）</span></div>`
+          ? `<div class="info-desc">📐 <b>常规白板参考区间：</b>${esc(baseStr)} <span style="font-size:11px;color:#64748b">（本服锻造可突破常规上限，实际以游戏内属性为准）</span></div>`
           : "";
         const dropsLine =
-          Array.isArray(wz.drops) && wz.drops.length
-            ? `<div class="wz-drops"><span>👾 图鉴掉落：</span>${wz.drops.map((m) => `<span class="wz-drop-tag">${esc(m)}</span>`).join("")}</div>`
+          Array.isArray(meta.drops) && meta.drops.length
+            ? `<div class="info-drops"><span>👾 图鉴掉落：</span>${meta.drops.map((m) => `<span class="info-drop-tag">${esc(m)}</span>`).join("")}</div>`
             : "";
         if (!chips.length && !cardLine && !descLine && !baseLine && !dropsLine) return "";
         return `
-          <div class="wz-box">
-            ${chips.length ? `<div class="wz-meta-row">${chips.join("")}</div>` : ""}
+          <div class="info-box">
+            ${chips.length ? `<div class="info-meta-row">${chips.join("")}</div>` : ""}
             ${baseLine}
             ${cardLine}
             ${descLine}
@@ -1603,9 +1617,9 @@
           if (e.slot !== "0" && sl < Number(e.slot)) return false;
         }
         if (e.lvMin != null || e.lvMax != null) {
-          const wz = getWzInfo(r[3]);
-          if (!wz || wz.lv === undefined || wz.lv === null) return false;
-          const lv = Number(wz.lv);
+          const meta = getItemMeta(r[3]);
+          if (!meta || meta.lv === undefined || meta.lv === null) return false;
+          const lv = Number(meta.lv);
           if (e.lvMin != null && lv < e.lvMin) return false;
           if (e.lvMax != null && lv > e.lvMax) return false;
         }
@@ -1621,8 +1635,8 @@
 
       function equipSortScore(d, sortKey, itemName) {
         if (sortKey === "lv_desc") {
-          const wz = getWzInfo(itemName);
-          return wz && wz.lv != null ? Number(wz.lv) : -1;
+          const meta = getItemMeta(itemName);
+          return meta && meta.lv != null ? Number(meta.lv) : -1;
         }
         if (!d) return -1;
         if (sortKey === "atk_desc") return Number(d.atk || 0);
@@ -1791,8 +1805,8 @@
         const cards = shown
           .map((x) => {
             const isBargain = x.cmt && x.cmt.includes("捡漏");
-            const wz = getWzInfo(x.n);
-            const lvTag = wz && wz.lv != null ? `<span class="tag lv">Lv.${wz.lv}</span>` : "";
+            const meta = getItemMeta(x.n);
+            const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : "";
             return `
             <article class="item-card" data-item="${esc(x.n)}">
               <div class="ic-head">
@@ -1849,8 +1863,8 @@
         const shown = list.slice(0, state.limit);
         const rows = shown
           .map((r) => {
-            const wz = getWzInfo(r[3]);
-            const lvTag = wz && wz.lv != null ? `<span class="tag lv">Lv.${wz.lv}</span>` : "";
+            const meta = getItemMeta(r[3]);
+            const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : "";
             const deltaTag = renderCleanDeltaBadge(r[3], listingEquipData(r));
             return `
           <div class="listing-row" data-item="${esc(r[3])}">
@@ -2173,12 +2187,12 @@
         const histPts = (state.history && state.history.items && state.history.items[itemName]) || [];
 
         const catHint = sum ? sum.c : (stalls[0] ? stalls[0][4] : (sold[0] ? sold[0][4] : ""));
-        const wz = getWzInfo(itemName);
+        const meta = getItemMeta(itemName);
         $("mIcon").innerHTML = renderItemIcon(itemName, catHint, "lg");
         $("mTitle").textContent = itemName;
         $("mSub").innerHTML = `
           ${sum ? `<span class="tag">${esc(sum.c)}</span> ${chgBadge(sum.chg)}` : ""}
-          ${wz && wz.lv != null ? `<span class="tag lv">Lv.${wz.lv}</span>` : ""}
+          ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
           <span id="mHistCount">${state.history ? `历史记录 ${histPts.length} 期` : "历史载入中..."}</span>
           ${sum ? `<span>最便宜：<b>${esc(sum.best)}</b></span>` : ""}`;
 
@@ -2250,8 +2264,8 @@
             </div>`
           : "";
 
-        const wzSection = renderWzEncyclopediaBox(itemName);
-        $("modalBody").innerHTML = statsHtml + wzSection + chartSection + stallsSection + soldSection;
+        const infoSection = renderItemEncyclopediaBox(itemName);
+        $("modalBody").innerHTML = statsHtml + infoSection + chartSection + stallsSection + soldSection;
         const chartArea = $("chartArea");
         buildTrendChart(chartArea, itemName);
 
