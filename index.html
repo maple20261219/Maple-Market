@@ -1232,9 +1232,128 @@
         },
       };
 
-      const CACHE_KEY_LATEST = "ms_market_latest_v6";
+      const CACHE_KEY_LATEST = "ms_market_latest_v7";
       const CACHE_KEY_HIST = "ms_market_history_v2";
+      const ICON_DB_NAME = "ms_icon_cache_v1";
+      const ICON_STORE = "sheets";
+      const loadedSheetVars = new Map();
+      const inflightSheetUrls = new Set();
       const $ = (id) => document.getElementById(id);
+
+      function openIconDb() {
+        return new Promise((resolve) => {
+          if (typeof indexedDB === "undefined") {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(ICON_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(ICON_STORE)) {
+                db.createObjectStore(ICON_STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_e) {
+            resolve(null);
+          }
+        });
+      }
+
+      function idbGetBlob(db, key) {
+        return new Promise((resolve) => {
+          if (!db) { resolve(null); return; }
+          try {
+            const tx = db.transaction(ICON_STORE, "readonly");
+            const req = tx.objectStore(ICON_STORE).get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (_e) {
+            resolve(null);
+          }
+        });
+      }
+
+      function idbPutBlob(db, key, blob, keepKeys) {
+        if (!db) return;
+        try {
+          const tx = db.transaction(ICON_STORE, "readwrite");
+          const store = tx.objectStore(ICON_STORE);
+          store.put(blob, key);
+          if (keepKeys) {
+            const keysReq = store.getAllKeys();
+            keysReq.onsuccess = () => {
+              for (const oldKey of keysReq.result || []) {
+                if (!keepKeys.has(oldKey)) store.delete(oldKey);
+              }
+            };
+          }
+        } catch (_e) {
+          /* ignore quota/private-mode errors */
+        }
+      }
+
+      function setSheetCssVar(sIdx, cssUrl) {
+        document.documentElement.style.setProperty(`--ico-sheet-${sIdx}`, `url("${cssUrl}")`);
+      }
+
+      function initIconSheets() {
+        const sheets = (state.latest && state.latest.icon_sheets) || [];
+        const externalEntries = [];
+        sheets.forEach((entry, sIdx) => {
+          const rawUrl = entry && entry[0];
+          if (!rawUrl) return;
+          if (loadedSheetVars.get(sIdx) === rawUrl) return;
+          if (rawUrl.startsWith("data:")) {
+            // Sheet 0 inline WebP Data URL -> instant 0ms paint with zero network wait!
+            setSheetCssVar(sIdx, rawUrl);
+            loadedSheetVars.set(sIdx, rawUrl);
+          } else if (location.protocol === "file:") {
+            setSheetCssVar(sIdx, `./${rawUrl}`);
+            loadedSheetVars.set(sIdx, rawUrl);
+          } else {
+            if (inflightSheetUrls.has(rawUrl)) return;
+            inflightSheetUrls.add(rawUrl);
+            externalEntries.push([sIdx, rawUrl]);
+          }
+        });
+
+        if (!externalEntries.length) return;
+        const keepKeys = new Set(externalEntries.map(([, u]) => u));
+        openIconDb().then((db) => {
+          externalEntries.forEach(([sIdx, rawUrl]) => {
+            idbGetBlob(db, rawUrl).then((cachedBlob) => {
+              if (cachedBlob instanceof Blob && cachedBlob.size > 0) {
+                const objUrl = URL.createObjectURL(cachedBlob);
+                setSheetCssVar(sIdx, objUrl);
+                loadedSheetVars.set(sIdx, rawUrl);
+                inflightSheetUrls.delete(rawUrl);
+                return;
+              }
+              // Cold sheet fetch (~100KB quantized WebP) -> cache persistently in IndexedDB
+              fetch(`./${rawUrl}`)
+                .then((r) => {
+                  if (!r.ok) throw new Error("HTTP " + r.status);
+                  return r.blob();
+                })
+                .then((blob) => {
+                  const objUrl = URL.createObjectURL(blob);
+                  setSheetCssVar(sIdx, objUrl);
+                  loadedSheetVars.set(sIdx, rawUrl);
+                  inflightSheetUrls.delete(rawUrl);
+                  idbPutBlob(db, rawUrl, blob, keepKeys);
+                })
+                .catch(() => {
+                  setSheetCssVar(sIdx, `./${rawUrl}`);
+                  loadedSheetVars.set(sIdx, rawUrl);
+                  inflightSheetUrls.delete(rawUrl);
+                });
+            });
+          });
+        });
+      }
 
       function getItemMeta(itemName) {
         return (state.latest && state.latest.info && state.latest.info[itemName]) || null;
@@ -1254,10 +1373,9 @@
         const cls = sizeClass ? `item-ico ${sizeClass}` : "item-ico";
         if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[meta.ic[0]]) {
           const [sIdx, x, y, w, h] = meta.ic;
-          const [url] = sheets[sIdx];
           const scale = Math.min(1, maxDraw / Math.max(w, h, 1));
           const tf = scale < 0.999 ? `transform:scale(${scale.toFixed(3)});` : "";
-          return `<span class="${cls}" aria-hidden="true"><span class="ico-sprite" style="width:${w}px;height:${h}px;background-image:url('./${esc(url)}');background-position:-${x}px -${y}px;${tf}"></span></span>`;
+          return `<span class="${cls}" aria-hidden="true"><span class="ico-sprite" style="width:${w}px;height:${h}px;background-image:var(--ico-sheet-${sIdx});background-position:-${x}px -${y}px;${tf}"></span></span>`;
         }
         return `<span class="${cls}" aria-hidden="true"><span class="ico-fallback">${esc(categoryEmoji(cat))}</span></span>`;
       }
@@ -1667,6 +1785,7 @@
       }
 
       function initMeta() {
+        initIconSheets();
         const m = state.latest.meta;
         $("heroSub").textContent = `更新时间：${m.scanned_at} · 覆盖 ${m.rooms.join("、")}`;
         $("heroBadges").innerHTML = [
@@ -2662,6 +2781,7 @@
             const freshIcons = Array.isArray(freshLatest.icon_sheets) ? freshLatest.icon_sheets.length : 0;
             state.latest = freshLatest;
             writeCache(CACHE_KEY_LATEST, freshLatest);
+            initIconSheets();
             if (!prevRev || prevRev !== freshRev || prevIcons !== freshIcons) {
               initMeta();
               render();
