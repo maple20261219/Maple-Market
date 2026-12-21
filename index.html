@@ -554,6 +554,38 @@
       min-width: 0;
       flex: 1;
     }
+    .cl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .cl-entry {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      background: #f8fafc;
+    }
+    .cl-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .cl-date {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .cl-ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
     .eq-chk {
       display: inline-flex;
       align-items: center;
@@ -2065,6 +2097,52 @@
         return parts.join("，") + "洞";
       }
 
+      const CHANGELOG_ITEMS = [
+        {
+          date: "2026-12-21",
+          latest: true,
+          notes: [
+            "新增全站物品图标，优化缓存加载速度，支持一键清理缓存",
+            "详情页新增装备等级、攻速、掉落来源及可锻造材料配方（点击材料一键查价）",
+            "新增白板装备参考范围与极品 / 高攻 / 职业主属性（力敏智运）评级",
+            "优化抄底捡漏算法，白板武器改按同攻击力横向比价，大幅减少误判",
+            "首页新增「当前热门」推荐、「最近搜过」及装备等级范围筛选",
+          ],
+        },
+        {
+          date: "2026-12-20",
+          notes: [
+            "新增装备属性与适用职业筛选（支持攻击 / 魔攻 / 四维 / 强化 / 剩余次数筛选与排序）",
+            "行情覆盖范围扩展至 1～8、13、18 洞各层商铺",
+          ],
+        },
+        {
+          date: "2026-12-19",
+          notes: [
+            "MapleSchool市场查价助手上线，支持实时查价、洞口楼层直达、剩余库存与趋势图表",
+          ],
+        },
+      ];
+
+      function openChangelogModal() {
+        state.activeItem = null;
+        $("mIcon").innerHTML = '<span class="item-ico lg" aria-hidden="true"><span class="ico-fallback">📝</span></span>';
+        $("mTitle").textContent = "更新日志";
+        $("mSub").innerHTML = '<span>MapleSchool市场查价助手 · 功能迭代记录</span>';
+        $("modalBody").innerHTML = `<div class="cl-list">${CHANGELOG_ITEMS.map(
+          (entry) => `
+          <div class="cl-entry">
+            <div class="cl-head">
+              <span class="cl-date">${esc(entry.date)}</span>
+              ${entry.latest ? '<span class="tag bargain">最新</span>' : ""}
+            </div>
+            <ul class="cl-ul">${entry.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
+          </div>`
+        ).join("")}</div>`;
+        $("modalMask").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
       function initMeta() {
         initIconSheets();
         const m = state.latest.meta;
@@ -2075,9 +2153,12 @@
           m.total_stock != null
             ? `<span class="hbadge">🔢 总库存 <strong>${fmtExact(m.total_stock)}</strong> 件</span>`
             : "",
+          `<button type="button" class="hbadge hbadge-btn" id="changelogBtn">📝 更新日志</button>`,
           `<button type="button" class="hbadge hbadge-btn" id="clearCacheBtn" title="清除本站约 0.8MB 本地行情与图标缓存并重新加载">🧹 清理缓存</button>`,
           `<span class="hbadge" id="syncNotice" style="display:none;background:rgba(251,191,36,0.22);border-color:rgba(251,191,36,0.45)"></span>`,
         ].join("");
+        const clBtn = $("changelogBtn");
+        if (clBtn) clBtn.addEventListener("click", openChangelogModal);
         const ccBtn = $("clearCacheBtn");
         if (ccBtn) ccBtn.addEventListener("click", clearAllSiteCache);
 
