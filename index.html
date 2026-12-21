@@ -57,6 +57,29 @@
     .hero-inner {
       max-width: 1180px;
       margin: 0 auto;
+      position: relative;
+    }
+    .sync-pill {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 11px;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(241, 245, 249, 0.85);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+    .sync-pill.show { opacity: 1; }
+    .sync-pill.warn {
+      background: rgba(251, 191, 36, 0.20);
+      border-color: rgba(253, 230, 138, 0.40);
+      color: #fef3c7;
     }
     .hero-top {
       display: flex;
@@ -1119,6 +1142,7 @@
             <div class="brand-sub" id="heroSub">MapleSchool 实时行情 · 洞内楼层直达 · 历史价格走势</div>
           </div>
         </div>
+        <span class="sync-pill" id="syncNotice" aria-live="polite"></span>
       </div>
       <div class="notice-bar">
         <span>💛 为爱发电 · 定期手动采集，可能有滞后，以游戏内为准</span>
@@ -2006,15 +2030,15 @@
         return state.historyPromise;
       }
 
-      function setSyncNotice(msg) {
+      function setSyncNotice(msg, isWarn) {
         const el = $("syncNotice");
         if (!el) return;
         if (!msg) {
-          el.style.display = "none";
-          el.textContent = "";
+          el.classList.remove("show", "warn");
         } else {
-          el.style.display = "inline-flex";
           el.textContent = msg;
+          el.classList.toggle("warn", Boolean(isWarn));
+          el.classList.add("show");
         }
       }
 
@@ -2155,7 +2179,6 @@
             : "",
           `<button type="button" class="hbadge hbadge-btn" id="changelogBtn">📝 更新日志</button>`,
           `<button type="button" class="hbadge hbadge-btn" id="clearCacheBtn" title="清除本站约 0.8MB 本地行情与图标缓存并重新加载">🧹 清理缓存</button>`,
-          `<span class="hbadge" id="syncNotice" style="display:none;background:rgba(251,191,36,0.22);border-color:rgba(251,191,36,0.45)"></span>`,
         ].join("");
         const clBtn = $("changelogBtn");
         if (clBtn) clBtn.addEventListener("click", openChangelogModal);
@@ -3154,7 +3177,7 @@
           state.latest = cachedLatest;
           initMeta();
           render();
-          setSyncNotice("⏳ 检查最新行情中...");
+          setSyncNotice("🔄 同步中", false);
         }
 
         // 2. Fetch fresh latest.json first (~48KB gzipped), then lazy-load history.json in background
@@ -3188,7 +3211,7 @@
           })
           .catch((err) => {
             if (state.latest) {
-              setSyncNotice("⚠️ 网络较慢，当前显示缓存数据");
+              setSyncNotice("⚠️ 离线缓存", true);
             } else {
               $("viewRoot").innerHTML = `<div class="empty">⚠️ 行情加载超时（${esc(err.message)}），请刷新重试或切换网络。</div>`;
             }
