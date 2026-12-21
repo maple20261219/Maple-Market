@@ -2035,10 +2035,40 @@
         finish();
       }
 
+      function formatRoomRanges(rooms) {
+        if (!Array.isArray(rooms) || !rooms.length) return "";
+        const nums = Array.from(
+          new Set(
+            rooms
+              .map((r) => parseInt(String(r), 10))
+              .filter((n) => !isNaN(n))
+          )
+        ).sort((a, b) => a - b);
+        if (!nums.length) return rooms.join("、");
+        const parts = [];
+        let start = nums[0];
+        let prev = nums[0];
+        const pushRun = (s, e) => {
+          if (e - s >= 2) parts.push(`${s}～${e}`);
+          else if (e === s + 1) parts.push(`${s}`, `${e}`);
+          else parts.push(`${s}`);
+        };
+        for (let i = 1; i < nums.length; i++) {
+          if (nums[i] === prev + 1) {
+            prev = nums[i];
+          } else {
+            pushRun(start, prev);
+            start = prev = nums[i];
+          }
+        }
+        pushRun(start, prev);
+        return parts.join("，") + "洞";
+      }
+
       function initMeta() {
         initIconSheets();
         const m = state.latest.meta;
-        $("heroSub").textContent = `更新时间：${m.scanned_at} · 覆盖 ${m.rooms.join("、")}`;
+        $("heroSub").textContent = `更新时间：${m.scanned_at} · 覆盖 ${formatRoomRanges(m.rooms)}`;
         $("heroBadges").innerHTML = [
           `<span class="hbadge">🏪 商店 <strong>${m.shop_count}</strong> 家</span>`,
           `<span class="hbadge">📦 在售 <strong>${m.in_stock_count}</strong> 条（${m.unique_items} 种）</span>`,
