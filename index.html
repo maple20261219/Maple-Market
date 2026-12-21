@@ -255,7 +255,46 @@
       white-space: nowrap;
     }
     .chip:hover { border-color: #94a3b8; }
-    .chip.hot { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+    .chip.hot { background: #fffbeb; border-color: #fde68a; color: #92400e; display: inline-flex; align-items: center; gap: 5px; }
+    .chip.recent { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; display: inline-flex; align-items: center; gap: 5px; }
+    .chip.recent:hover { border-color: #60a5fa; }
+    .strip-label {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 2px 2px 0;
+      white-space: nowrap;
+    }
+    .strip-clear {
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .strip-clear:hover { color: #475569; }
+    .mini-ico-wrap {
+      width: 17px;
+      height: 17px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .hot-badge {
+      font-size: 10px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+    }
     .chip.active {
       background: var(--navy);
       color: #fff;
@@ -1073,17 +1112,8 @@
         </div>
       </div>
 
-      <div class="scroll-strip" id="hotChips">
-        <span class="chip hot" data-q="卷轴">📜 卷轴</span>
-        <span class="chip hot" data-q="卡片">🃏 卡片</span>
-        <span class="chip hot" data-q="耳环">💍 耳环</span>
-        <span class="chip hot" data-q="火腿">🍖 火腿</span>
-        <span class="chip hot" data-q="双角龙">🐉 双角龙</span>
-        <span class="chip hot" data-q="母矿">💎 母矿</span>
-        <span class="chip hot" data-q="一刀两断">⚔️ 一刀两断</span>
-        <span class="chip hot" data-q="披风">🧥 披风</span>
-        <span class="chip hot" data-q="技能手册">📘 技能手册</span>
-      </div>
+      <div class="scroll-strip" id="recentStrip" style="display:none"></div>
+      <div class="scroll-strip" id="hotChips"></div>
 
       <div class="scroll-strip" id="catStrip"></div>
 
@@ -1246,6 +1276,7 @@
 
       const CACHE_KEY_LATEST = "ms_market_latest_v7";
       const CACHE_KEY_HIST = "ms_market_history_v2";
+      const CACHE_KEY_RECENT = "ms_market_recent_v1";
       const ICON_DB_NAME = "ms_icon_cache_v1";
       const ICON_STORE = "sheets";
       const loadedSheetVars = new Map();
@@ -1375,6 +1406,168 @@
         if (!cat) return "📦";
         const m = String(cat).match(/^(\S+)/);
         return m ? m[1] : "📦";
+      }
+
+      function renderMiniIcon(itemName, cat) {
+        const meta = getItemMeta(itemName);
+        const sheets = (state.latest && state.latest.icon_sheets) || [];
+        if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[meta.ic[0]]) {
+          const [sIdx, x, y, w, h] = meta.ic;
+          const scale = Math.min(1, 16 / Math.max(w, h, 1));
+          return `<span class="mini-ico-wrap" aria-hidden="true"><span class="ico-sprite" style="width:${w}px;height:${h}px;background-image:var(--ico-sheet-${sIdx});background-position:-${x}px -${y}px;transform:scale(${scale.toFixed(3)})"></span></span>`;
+        }
+        return `<span aria-hidden="true">${esc(categoryEmoji(cat))}</span>`;
+      }
+
+      function computeHotMarketItems() {
+        const summary = (state.latest && state.latest.summary) || [];
+        if (!summary.length) return [];
+        const heatScore = (x) => {
+          const minP = Number(x.min || 0);
+          const valBoost = minP < 10000 ? 0 : Math.min(8, Math.log10(Math.max(minP, 10000)) - 3.5) * 2.2;
+          const bargainBoost = x.cmt && x.cmt.includes("捡漏") ? 3 : 0;
+          return Number(x.so || 0) * 4 + Number(x.cnt || 0) * 1.15 + valBoost + bargainBoost;
+        };
+        const byCat = new Map();
+        for (const x of summary) {
+          if (Number(x.min || 0) < 5000 && Number(x.so || 0) < 20) continue;
+          if (!byCat.has(x.c)) byCat.set(x.c, []);
+          byCat.get(x.c).push({ sc: heatScore(x), x });
+        }
+        for (const arr of byCat.values()) arr.sort((a, b) => b.sc - a.sc);
+
+        const catPriority = ["⚔️ 装备/武器", "📜 卷轴", "🧪 消耗/补给", "💎 材料/杂货", "🃏 怪物卡片", "📘 技能手册", "📦 其他物品"];
+        const picked = [];
+        const pickedNames = new Set();
+        const pickedPrefixes = new Set();
+        const catCounts = new Map();
+        const prefixOf = (nm) => String(nm || "").replace(/^\[[^\]]+\]/, "").slice(0, 3);
+
+        const tryAdd = (entry) => {
+          const nm = entry.x.n;
+          const pf = prefixOf(nm);
+          if (pickedNames.has(nm) || (pf.length >= 3 && pickedPrefixes.has(pf))) return false;
+          picked.push(entry);
+          pickedNames.add(nm);
+          if (pf.length >= 3) pickedPrefixes.add(pf);
+          catCounts.set(entry.x.c, (catCounts.get(entry.x.c) || 0) + 1);
+          return true;
+        };
+
+        for (const c of catPriority) {
+          const arr = byCat.get(c) || [];
+          for (const entry of arr) {
+            if (tryAdd(entry)) break;
+          }
+        }
+        const rest = [];
+        for (const arr of byCat.values()) {
+          for (const entry of arr) {
+            if (!pickedNames.has(entry.x.n)) rest.push(entry);
+          }
+        }
+        rest.sort((a, b) => b.sc - a.sc);
+        for (const entry of rest) {
+          if (picked.length >= 10) break;
+          if ((catCounts.get(entry.x.c) || 0) >= 2) continue;
+          tryAdd(entry);
+        }
+        picked.sort((a, b) => b.sc - a.sc);
+        return picked.map((p) => p.x);
+      }
+
+      function renderHotChips() {
+        const el = $("hotChips");
+        if (!el) return;
+        const hots = computeHotMarketItems();
+        if (!hots.length) {
+          el.style.display = "none";
+          return;
+        }
+        el.style.display = "flex";
+        el.innerHTML =
+          '<span class="strip-label">🔥 当前热门：</span>' +
+          hots
+            .map((x) => {
+              const tag = x.so >= 5 ? `<span class="hot-badge">热卖</span>` : "";
+              return `<button type="button" class="chip hot" data-q="${esc(x.n)}">${renderMiniIcon(x.n, x.c)}<span>${esc(x.n)}</span>${tag}</button>`;
+            })
+            .join("");
+        el.querySelectorAll(".chip.hot").forEach((ch) => {
+          ch.addEventListener("click", () => {
+            const q = ch.dataset.q || "";
+            if (!q) return;
+            const inp = $("searchInput");
+            inp.value = q;
+            state.query = q;
+            state.cat = "";
+            $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
+            $("clearBtn").classList.add("show");
+            state.limit = 60;
+            render();
+          });
+        });
+      }
+
+      function readRecentList() {
+        const arr = readCache(CACHE_KEY_RECENT);
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()) : [];
+      }
+
+      function recordRecent(term) {
+        const clean = String(term || "").trim();
+        if (clean.length < 2 || clean.length > 40) return;
+        const list = readRecentList().filter((x) => x !== clean);
+        list.unshift(clean);
+        writeCache(CACHE_KEY_RECENT, list.slice(0, 8));
+        renderRecentStrip();
+      }
+
+      function renderRecentStrip() {
+        const el = $("recentStrip");
+        if (!el) return;
+        const list = readRecentList();
+        if (!list.length) {
+          el.style.display = "none";
+          el.innerHTML = "";
+          return;
+        }
+        el.style.display = "flex";
+        const summaryMap = new Map(((state.latest && state.latest.summary) || []).map((x) => [x.n, x]));
+        el.innerHTML =
+          '<span class="strip-label">🕒 最近查过：</span>' +
+          list
+            .map((q) => {
+              const item = summaryMap.get(q);
+              const ico = item ? renderMiniIcon(q, item.c) : "";
+              return `<button type="button" class="chip recent" data-q="${esc(q)}" data-exact="${item ? "1" : "0"}">${ico}<span>${esc(q)}</span></button>`;
+            })
+            .join("") +
+          '<button type="button" class="strip-clear" id="clearRecentBtn" title="清空最近查过">清空</button>';
+
+        el.querySelectorAll(".chip.recent").forEach((ch) => {
+          ch.addEventListener("click", () => {
+            const q = ch.dataset.q || "";
+            if (!q) return;
+            if (ch.dataset.exact === "1") {
+              openItemModal(q);
+              return;
+            }
+            const inp = $("searchInput");
+            inp.value = q;
+            state.query = q;
+            $("clearBtn").classList.add("show");
+            state.limit = 60;
+            render();
+          });
+        });
+        const cr = $("clearRecentBtn");
+        if (cr) {
+          cr.addEventListener("click", () => {
+            try { localStorage.removeItem(CACHE_KEY_RECENT); } catch (_e) {}
+            renderRecentStrip();
+          });
+        }
       }
 
       function renderItemIcon(itemName, cat, sizeClass) {
@@ -1801,7 +1994,7 @@
           const toDel = [];
           for (let i = 0; i < localStorage.length; i++) {
             const k = localStorage.key(i);
-            if (k && k.startsWith("ms_market_") && k !== CACHE_KEY_LATEST && k !== CACHE_KEY_HIST) {
+            if (k && k.startsWith("ms_market_") && k !== CACHE_KEY_LATEST && k !== CACHE_KEY_HIST && k !== CACHE_KEY_RECENT) {
               toDel.push(k);
             }
           }
@@ -1860,6 +2053,9 @@
         ].join("");
         const ccBtn = $("clearCacheBtn");
         if (ccBtn) ccBtn.addEventListener("click", clearAllSiteCache);
+
+        renderHotChips();
+        renderRecentStrip();
 
         // Category pills
         const cats = Array.from(new Set(state.latest.summary.map((x) => x.c)));
@@ -2513,6 +2709,7 @@
 
       function openItemModal(itemName) {
         state.activeItem = itemName;
+        recordRecent(itemName);
         const sum = state.latest.summary.find((x) => x.n === itemName);
         const stalls = state.latest.listings
           .filter((r) => r[3] === itemName)
@@ -2649,14 +2846,24 @@
         const inp = $("searchInput");
         const clr = $("clearBtn");
         let timer = null;
+        let recTimer = null;
         inp.addEventListener("input", () => {
           clr.classList.toggle("show", inp.value.length > 0);
           clearTimeout(timer);
+          clearTimeout(recTimer);
           timer = setTimeout(() => {
             state.query = inp.value;
             state.limit = 60;
             render();
           }, 90);
+          const kw = inp.value.trim();
+          if (kw.length >= 2) {
+            recTimer = setTimeout(() => {
+              if (state.query.trim() === kw && state.latest && getFilteredSummary().length > 0) {
+                recordRecent(kw);
+              }
+            }, 1400);
+          }
         });
         clr.addEventListener("click", () => {
           inp.value = "";
@@ -2665,16 +2872,6 @@
           state.limit = 60;
           render();
           inp.focus();
-        });
-
-        $("hotChips").querySelectorAll(".chip").forEach((ch) => {
-          ch.addEventListener("click", () => {
-            inp.value = ch.dataset.q;
-            state.query = ch.dataset.q;
-            clr.classList.add("show");
-            state.limit = 60;
-            render();
-          });
         });
 
         $("sortSelect").addEventListener("change", (e) => {
