@@ -1535,24 +1535,20 @@
         el.style.display = "flex";
         const summaryMap = new Map(((state.latest && state.latest.summary) || []).map((x) => [x.n, x]));
         el.innerHTML =
-          '<span class="strip-label">🕒 最近查过：</span>' +
+          '<span class="strip-label">🕒 最近搜过：</span>' +
           list
             .map((q) => {
               const item = summaryMap.get(q);
               const ico = item ? renderMiniIcon(q, item.c) : "";
-              return `<button type="button" class="chip recent" data-q="${esc(q)}" data-exact="${item ? "1" : "0"}">${ico}<span>${esc(q)}</span></button>`;
+              return `<button type="button" class="chip recent" data-q="${esc(q)}">${ico}<span>${esc(q)}</span></button>`;
             })
             .join("") +
-          '<button type="button" class="strip-clear" id="clearRecentBtn" title="清空最近查过">清空</button>';
+          '<button type="button" class="strip-clear" id="clearRecentBtn" title="清空最近搜过">清空</button>';
 
         el.querySelectorAll(".chip.recent").forEach((ch) => {
           ch.addEventListener("click", () => {
             const q = ch.dataset.q || "";
             if (!q) return;
-            if (ch.dataset.exact === "1") {
-              openItemModal(q);
-              return;
-            }
             const inp = $("searchInput");
             inp.value = q;
             state.query = q;
@@ -2709,7 +2705,6 @@
 
       function openItemModal(itemName) {
         state.activeItem = itemName;
-        recordRecent(itemName);
         const sum = state.latest.summary.find((x) => x.n === itemName);
         const stalls = state.latest.listings
           .filter((r) => r[3] === itemName)
@@ -2862,7 +2857,16 @@
               if (state.query.trim() === kw && state.latest && getFilteredSummary().length > 0) {
                 recordRecent(kw);
               }
-            }, 1400);
+            }, 1100);
+          }
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            clearTimeout(recTimer);
+            const kw = inp.value.trim();
+            if (kw.length >= 2 && state.latest && getFilteredSummary().length > 0) {
+              recordRecent(kw);
+            }
           }
         });
         clr.addEventListener("click", () => {
