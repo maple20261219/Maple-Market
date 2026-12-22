@@ -2123,8 +2123,14 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2026-12-21",
+          date: "2026-12-22",
           latest: true,
+          notes: [
+            "升级抄底捡漏算法，结合历史行情交叉验证并自动剔除极端异常标价",
+          ],
+        },
+        {
+          date: "2026-12-21",
           notes: [
             "新增全站物品图标，优化缓存加载速度，支持一键清理缓存",
             "详情页新增装备等级、攻速、掉落来源及可锻造材料配方（点击材料一键查价）",
@@ -2579,7 +2585,12 @@
         let arr = m[sub] || [];
         if (state.cat) arr = arr.filter((x) => x.c === state.cat);
         if (state.query.trim()) arr = arr.filter((x) => matchTokens(`${x.n} ${x.c} ${x.best || x.sample || ""}`, state.query));
-        $("resultMeta").textContent = "对比基准：上个时段";
+        $("resultMeta").textContent =
+          sub === "bargains"
+            ? "参考基准：结合历史行情并已剔除极端标价"
+            : sub === "hot_sold"
+              ? "参考基准：近期已售空摊位"
+              : "对比基准：上个时段";
 
         let bodyHtml = "";
         if (!arr.length) {
@@ -2588,18 +2599,34 @@
           bodyHtml = `<div class="listing-list">${arr
             .map((x) => {
               const isEqSpec = Boolean(x.spec);
+              const mode = x.mode || (isEqSpec ? "spec" : "cur");
               const specTag = isEqSpec
                 ? `<span class="tag job">⚔️ 同属性 · ${esc(x.spec)}</span>`
                 : "";
-              const discLbl = isEqSpec ? `低于同属性参考 ${x.disc}%` : `低于中位价 ${x.disc}%`;
-              const subLine = isEqSpec
-                ? `${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}<div class="lr-note">同属性白板参考价 ${fmtMeso(x.med)}</div>`
-                : `<div class="lr-note">中位价 ${fmtMeso(x.med)} · 共 ${x.cnt} 家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+              const lowTag = x.low ? `<span class="tag drop">📉 破历史低</span>` : "";
+              const discLbl = isEqSpec
+                ? `低于同属性参考 ${x.disc}%`
+                : mode === "hist"
+                  ? `低于历史价 ${x.disc}%`
+                  : mode === "both"
+                    ? `低于综合参考 ${x.disc}%`
+                    : `低于参考价 ${x.disc}%`;
+              let subLine = "";
+              if (isEqSpec) {
+                subLine = `${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}<div class="lr-note">同属性白板参考价 ${fmtMeso(x.med)}${x.cnt ? `（${x.cnt} 位卖家参考）` : ""}</div>`;
+              } else if (mode === "hist") {
+                subLine = `<div class="lr-note">历史参考价 ${fmtMeso(x.med)} · 当前 ${x.cnt} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+              } else if (mode === "both" && x.hmed) {
+                const hNote = Math.abs(x.hmed - x.med) / Math.max(1, x.med) >= 0.03 ? `（历史 ${fmtMeso(x.hmed)}）` : "（符合历史行情）";
+                subLine = `<div class="lr-note">综合参考价 ${fmtMeso(x.med)}${hNote} · ${x.cnt} 位卖家${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+              } else {
+                subLine = `<div class="lr-note">参考价 ${fmtMeso(x.med)} · 共 ${x.cnt} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+              }
               return `
             <div class="listing-row" data-item="${esc(x.n)}">
               ${renderItemIcon(x.n, x.c, "sm")}
               <div class="lr-left">
-                <div class="lr-name"><span>${esc(x.n)}</span>${specTag}<span class="tag bargain">${discLbl}</span></div>
+                <div class="lr-name"><span>${esc(x.n)}</span>${specTag}<span class="tag bargain">${discLbl}</span>${lowTag}</div>
                 <div class="lr-loc">🧭 ${esc(x.best)}</div>
                 ${subLine}
               </div>
