@@ -3718,11 +3718,40 @@
         const xmasBtn = $("xmasEggBtn");
         if (xmasBtn) {
           const wishes = [
-            "🎄 圣诞 & 元旦双节快乐！祝守夜的朋友们逛自由市场天天捡大漏、卷轴张张过 ✨",
+            "🎄 圣诞 & 元旦双节快乐！祝守夜的朋友们逛市场天天捡大漏、卷轴张张过 ✨",
             "🎅 平安喜乐，新年暴富！祝守夜的朋友们刷怪爆极品、锻造出满攻、欧气拉满 🍁",
             "🎆 双节同庆！感谢守夜的朋友们一路相伴，祝新的一年开心打怪、满载而归 ❄️",
+            "🎁 叮叮当！祝守夜的朋友们 10% 卷轴一发入魂、30% 诅咒永不炸装备 ✨",
+            "❄️ 平安夜星光璀璨，祝守夜的朋友们扎昆拉图掉好货、公会天天欢声笑语 🎄",
+            "🍁 新岁将至！愿守夜的朋友们金币多到装不下、逛自由市场全是白菜价 💰",
+            "🌟 圣诞树亮啦！祝守夜的朋友们白板装备出极品、锻造把把冲上限 🔨",
+            "🦌 驯鹿送福来！祝守夜的朋友们打 Boss 次次出神装、手红到发紫 ✨",
+            "⛄ 寒冬暖意浓！祝守夜的朋友们升级不卡图、挂机不断线、快乐一整年 🎈",
+            "🔔 双节好运签：祝守夜的朋友们逛街捡漏快人一步、挂摊卖货秒被扫空 🏪",
+            "🎊 辞旧迎新！愿守夜的朋友们游戏里欧气爆棚、现实中万事顺意平安健康 💛",
+            "✨ 专属彩蛋掉落！祝守夜的朋友们圣诞快乐、元旦大吉，新一年冒险更精彩 🍁",
           ];
-          let wishIdx = 0;
+          let wishBag = [];
+          let lastWishIdx = -1;
+          function pickRandomWish() {
+            if (!wishBag.length) {
+              wishBag = wishes.map((_, idx) => idx);
+              for (let i = wishBag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = wishBag[i];
+                wishBag[i] = wishBag[j];
+                wishBag[j] = tmp;
+              }
+              if (wishBag.length > 1 && wishBag[wishBag.length - 1] === lastWishIdx) {
+                const tmp = wishBag[0];
+                wishBag[0] = wishBag[wishBag.length - 1];
+                wishBag[wishBag.length - 1] = tmp;
+              }
+            }
+            const idx = wishBag.pop();
+            lastWishIdx = idx;
+            return wishes[idx];
+          }
           let toastTimer = null;
           let toastEl = null;
           xmasBtn.addEventListener("click", () => {
@@ -3732,8 +3761,7 @@
               toastEl.addEventListener("click", () => toastEl.classList.remove("show"));
               document.body.appendChild(toastEl);
             }
-            toastEl.textContent = wishes[wishIdx % wishes.length];
-            wishIdx += 1;
+            toastEl.textContent = pickRandomWish();
             toastEl.classList.add("show");
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove("show"), 4200);
