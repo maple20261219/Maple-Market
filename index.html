@@ -47,16 +47,19 @@
       overflow-x: hidden;
     }
 
-    /* Header Banner */
+    /* Header Banner (Framed Editorial Card in Version A Navy-Teal Palette) */
     .hero {
-      background: linear-gradient(135deg, #162e4d 0%, #1e3a5f 52%, #134e4a 100%);
-      color: #fff;
-      padding: 14px 16px 12px;
+      padding: 12px 12px 6px;
       position: relative;
     }
     .hero-inner {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
+      background: linear-gradient(135deg, #162e4d 0%, #1e3a5f 52%, #134e4a 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 13px 15px 12px;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.28);
       position: relative;
     }
     .hero-right {
@@ -138,13 +141,13 @@
     }
     .xmas-egg:hover .xmas-egg-hint { color: rgba(254, 249, 195, 0.9); }
     .xmas-svg { width: 20px; height: 23px; flex-shrink: 0; overflow: visible; }
-    @media (min-width: 640px) {
+    @media (min-width: 720px) {
       .hero-right { width: auto; flex-shrink: 0; }
       .xmas-egg {
         width: auto;
         justify-content: flex-start;
-        padding: 5px 12px 5px 9px;
-        border-radius: 12px;
+        padding: 4px 11px 4px 8px;
+        border-radius: 11px;
       }
       .xmas-egg-text {
         flex-direction: column;
@@ -152,9 +155,9 @@
         gap: 1px;
         flex: 0 1 auto;
       }
-      .xmas-egg-title { font-size: 12.5px; }
-      .xmas-egg-hint { font-size: 10px; }
-      .xmas-svg { width: 24px; height: 27px; }
+      .xmas-egg-title { font-size: 12px; }
+      .xmas-egg-hint { font-size: 9.5px; }
+      .xmas-svg { width: 22px; height: 25px; }
     }
     @keyframes xmasTwinkle {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -246,15 +249,26 @@
       letter-spacing: 0.2px;
     }
     .brand-sub {
-      font-size: 12px;
+      font-size: 11.2px;
       color: rgba(255, 255, 255, 0.78);
       margin-top: 2px;
+    }
+    @media (min-width: 640px) { .brand-sub { font-size: 12px; } }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
     }
     .hero-badges {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
+      align-items: center;
+    }
+    @media (min-width: 720px) {
+      .hero-actions { width: auto; justify-content: flex-end; }
     }
     .hbadge {
       background: rgba(255, 255, 255, 0.12);
@@ -307,7 +321,7 @@
       padding: 10px 12px 8px;
     }
     .dock-inner {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
     }
     .search-row {
@@ -362,18 +376,22 @@
     }
     .search-clear.show { display: inline-flex; }
 
-    /* Desktop Nav Tabs inside Dock */
+    /* Desktop Segmented Nav Tabs inside Dock (Version C structure, Version A navy tone) */
     .desktop-tabs {
       display: none;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
+      background: #e8eef6;
+      border: 1px solid #d5dfec;
+      border-radius: 12px;
+      padding: 3px;
     }
     .dtab {
-      height: 42px;
-      padding: 0 14px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: #fff;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
       color: var(--ink-2);
       font-size: 13px;
       font-weight: 600;
@@ -383,10 +401,11 @@
       gap: 5px;
       transition: all 0.15s;
     }
+    .dtab:hover { color: var(--navy); }
     .dtab.active {
       background: var(--navy);
       color: #fff;
-      border-color: var(--navy);
+      box-shadow: 0 2px 8px rgba(30, 58, 95, 0.22);
     }
 
     /* Quick chips + Filter pills */
@@ -485,9 +504,144 @@
 
     /* Main Content */
     .main {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 10px 12px calc(76px + var(--safe-bottom));
+      padding: 12px 12px calc(76px + var(--safe-bottom));
+    }
+
+    /* Homepage Bento Spotlight (Left/Top: Hot & Recent, Right/Bottom: Top Bargains) */
+    .bento-spotlight {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+    .bento-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .bento-box.bargain-bento {
+      background: linear-gradient(155deg, #ffffff 0%, #ecfdf5 100%);
+      border-color: #a7f3d0;
+    }
+    .bento-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bento-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bento-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .bento-more {
+      border: none;
+      background: transparent;
+      color: var(--price);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+    .bento-more:hover { text-decoration: underline; }
+    .hot-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    @media (max-width: 767px) {
+      .hot-cloud .chip.hot:nth-child(n + 11) { display: none; }
+    }
+    .recent-block {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
+    .recent-block-inner {
+      margin-top: 10px;
+    }
+    .recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .chip.preset {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .chip.preset:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .spot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .spot-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(167, 243, 208, 0.85);
+      cursor: pointer;
+      transition: transform 0.13s, box-shadow 0.13s, border-color 0.13s;
+    }
+    .spot-item:hover {
+      transform: translateY(-1px);
+      border-color: #34d399;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.12);
+    }
+    .spot-mid { min-width: 0; flex: 1; }
+    .spot-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .spot-loc {
+      font-size: 11.5px;
+      color: var(--navy);
+      font-weight: 600;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .spot-right { text-align: right; flex-shrink: 0; }
+    .spot-price {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--price);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
     }
 
     /* KPI Strip */
@@ -1248,12 +1402,14 @@
     }
 
     @media (min-width: 768px) {
-      .hero { padding: 18px 24px 16px; }
-      .brand h1 { font-size: 20px; }
-      .dock { padding: 12px 24px 10px; }
+      .hero { padding: 14px 24px 8px; }
+      .hero-inner { padding: 14px 18px 13px; }
+      .brand h1 { font-size: 19px; }
+      .dock { padding: 10px 24px 9px; }
       .desktop-tabs { display: flex; }
       .mobile-nav { display: none; }
       .main { padding: 14px 24px 32px; }
+      .bento-spotlight { grid-template-columns: 1fr 1.12fr; gap: 12px; }
       .kpi-grid { grid-template-columns: repeat(5, 1fr); gap: 10px; }
       .kpi-card.wide { grid-column: span 1; }
       .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
@@ -1271,13 +1427,16 @@
       <div class="hero-top">
         <div class="brand">
           <div class="brand-icon">🍁</div>
-          <div>
-            <h1>MapleSchool市场查价助手</h1>
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+              <h1>MapleSchool市场查价助手</h1>
+              <span class="sync-pill" id="syncNotice" aria-live="polite"></span>
+            </div>
             <div class="brand-sub" id="heroSub">MapleSchool 实时行情 · 洞内楼层直达 · 历史价格走势</div>
           </div>
         </div>
-        <div class="hero-right">
-          <span class="sync-pill" id="syncNotice" aria-live="polite"></span>
+        <div class="hero-actions">
+          <div class="hero-badges" id="heroBadges"></div>
           <button type="button" class="xmas-egg" id="xmasEggBtn" title="🎄 双节快乐！点击有彩蛋哦" aria-label="双节快乐，点击有彩蛋">
             <svg class="xmas-svg" viewBox="0 0 28 32" aria-hidden="true">
               <polygon class="xmas-star" points="14,1 15.6,4.5 19.4,4.9 16.5,7.4 17.3,11.1 14,9.2 10.7,11.1 11.5,7.4 8.6,4.9 12.4,4.5" fill="#fde047" />
@@ -1301,9 +1460,6 @@
         <span>💛 为爱发电 · 定期手动采集，可能有滞后，以游戏内为准</span>
         <span>💬 有问题反馈@狂派007</span>
       </div>
-      <div class="hero-badges" id="heroBadges">
-        <span class="hbadge">正在加载最新行情数据...</span>
-      </div>
     </div>
   </header>
 
@@ -1323,8 +1479,6 @@
       </div>
 
       <div class="scroll-strip" id="recentStrip" style="display:none"></div>
-      <div class="scroll-strip" id="hotChips"></div>
-
       <div class="scroll-strip" id="catStrip"></div>
 
       <div class="filter-row" id="filterRow">
@@ -1418,6 +1572,7 @@
   </section>
 
   <main class="main">
+    <div id="bentoSpotlight" class="bento-spotlight" style="display:none"></div>
     <div id="kpiGrid" class="kpi-grid"></div>
     <div id="viewRoot">
       <div class="empty">⏳ 正在载入市场行情与历史走势数据...</div>
@@ -1449,6 +1604,8 @@
 
   <script>
     (function () {
+      const ASSET_PREFIX = "./";
+      const DATA_BASE = ASSET_PREFIX + "data";
       const state = {
         latest: null,
         history: null,
@@ -1564,7 +1721,7 @@
             setSheetCssVar(sIdx, rawUrl);
             loadedSheetVars.set(sIdx, rawUrl);
           } else if (location.protocol === "file:") {
-            setSheetCssVar(sIdx, `./${rawUrl}`);
+            setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl);
             loadedSheetVars.set(sIdx, rawUrl);
           } else {
             if (inflightSheetUrls.has(rawUrl)) return;
@@ -1586,7 +1743,7 @@
                 return;
               }
               // Cold sheet fetch (~100KB quantized WebP) -> cache persistently in IndexedDB
-              fetch(`./${rawUrl}`)
+              fetch(ASSET_PREFIX + rawUrl)
                 .then((r) => {
                   if (!r.ok) throw new Error("HTTP " + r.status);
                   return r.blob();
@@ -1599,7 +1756,7 @@
                   idbPutBlob(db, rawUrl, blob, keepKeys);
                 })
                 .catch(() => {
-                  setSheetCssVar(sIdx, `./${rawUrl}`);
+                  setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl);
                   loadedSheetVars.set(sIdx, rawUrl);
                   inflightSheetUrls.delete(rawUrl);
                 });
@@ -1678,8 +1835,8 @@
         }
         rest.sort((a, b) => b.sc - a.sc);
         for (const entry of rest) {
-          if (picked.length >= 10) break;
-          if ((catCounts.get(entry.x.c) || 0) >= 2) continue;
+          if (picked.length >= 14) break;
+          if ((catCounts.get(entry.x.c) || 0) >= 3) continue;
           tryAdd(entry);
         }
         picked.sort((a, b) => b.sc - a.sc);
@@ -1731,6 +1888,84 @@
         list.unshift(clean);
         writeCache(CACHE_KEY_RECENT, list.slice(0, 8));
         renderRecentStrip();
+      }
+
+      function renderBentoSpotlight() {
+        const el = $("bentoSpotlight");
+        if (!el || !state.latest) return;
+        const hasFilter = Boolean(state.query.trim() || state.cat || state.room || state.floor || countActiveEquipFilters() > 0);
+        if (state.tab !== "summary" || hasFilter) {
+          el.style.display = "none";
+          return;
+        }
+        const hots = computeHotMarketItems();
+        const bargains = ((state.latest.movers && state.latest.movers.bargains) || []).slice(0, 4);
+        const totalBargains = ((state.latest.movers && state.latest.movers.bargains) || []).length;
+
+        const lowerBlock = `<div class="recent-block">
+              <div class="recent-head">
+                <span>⚡ 快捷筛选直达</span>
+                <span style="font-weight:500">高频查价入口</span>
+              </div>
+              <div class="hot-cloud">
+                <button type="button" class="chip preset" data-preset="atk_eq">⚔️ 高攻装备排行</button>
+                <button type="button" class="chip preset" data-preset="matk_eq">🪄 法师魔攻排行</button>
+                <button type="button" class="chip preset" data-preset="scrolls">📜 全部卷轴行情</button>
+                <button type="button" class="chip preset" data-preset="drops">📉 近期降价榜</button>
+              </div>
+            </div>`;
+
+        // Left / Top: 全服热搜风向 (Swapped per user preference!)
+        const hotCard = `
+          <div class="bento-box">
+            <div class="bento-head">
+              <div class="bento-title">✨ 全服热搜风向</div>
+              <span class="bento-sub">点击一键查价</span>
+            </div>
+            <div class="hot-cloud" style="margin-bottom:10px">
+              ${hots
+                .map((x) => {
+                  const tag = x.so >= 5 ? '<span class="hot-badge">热卖</span>' : "";
+                  return `<button type="button" class="chip hot" data-q="${esc(x.n)}">${renderMiniIcon(x.n, x.c)}<span>${esc(x.n)}</span>${tag}</button>`;
+                })
+                .join("")}
+            </div>
+            ${lowerBlock}
+          </div>`;
+
+        // Right / Bottom: 今日精选捡漏 (Swapped per user preference!)
+        const bargainCard = `
+          <div class="bento-box bargain-bento">
+            <div class="bento-head">
+              <div class="bento-title">🔥 今日精选捡漏</div>
+              <button type="button" class="bento-more" id="goBargainsBtn">查看全部 (${totalBargains}) ›</button>
+            </div>
+            <div class="spot-list">
+              ${
+                bargains.length
+                  ? bargains
+                      .map(
+                        (b) => `
+                <div class="spot-item" data-item="${esc(b.n)}">
+                  ${renderItemIcon(b.n, b.c, "sm")}
+                  <div class="spot-mid">
+                    <div class="spot-name"><span>${esc(b.n)}</span>${b.low ? '<span class="tag down">破历史低</span>' : ""}</div>
+                    <div class="spot-loc">🧭 ${esc(b.best)}</div>
+                  </div>
+                  <div class="spot-right">
+                    <div class="spot-price">${fmtMeso(b.min)}</div>
+                    <span class="tag bargain">-${b.disc}%</span>
+                  </div>
+                </div>`
+                      )
+                      .join("")
+                  : '<div style="color:var(--muted);font-size:12.5px">本期暂无明显低于行情价的捡漏好物</div>'
+              }
+            </div>
+          </div>`;
+
+        el.style.display = "grid";
+        el.innerHTML = hotCard + bargainCard;
       }
 
       function renderRecentStrip() {
@@ -2147,7 +2382,7 @@
             return;
           }
           const sc = document.createElement("script");
-          sc.src = "./data/bundle.js";
+          sc.src = DATA_BASE + "/bundle.js";
           sc.onload = () => resolve([window.__MARKET_LATEST__, window.__MARKET_HISTORY__]);
           sc.onerror = () => reject(new Error("无法加载本地 data/bundle.js"));
           document.head.appendChild(sc);
@@ -2159,7 +2394,7 @@
         if (state.historyPromise) return state.historyPromise;
         const bust = "?v=" + Math.floor(Date.now() / 60000);
         state.historyError = null;
-        state.historyPromise = fetchJsonWithRetry("./data/history.json" + bust, 12000, 2)
+        state.historyPromise = fetchJsonWithRetry(DATA_BASE + "/history.json" + bust, 12000, 2)
           .then((hist) => {
             state.history = hist;
             writeCache(CACHE_KEY_HIST, hist);
@@ -2276,8 +2511,15 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2026-12-22",
+          date: "2026-12-24",
           latest: true,
+          notes: [
+            "首页升级为双栏精选布局（全服热搜风向 + 今日精选捡漏），顶部界面更简洁清爽",
+            "高攻 / 魔攻 / 强化 / 主属性排行支持外层卡片直接展示最强属性装备、对应挂价与摊位位置",
+          ],
+        },
+        {
+          date: "2026-12-22",
           notes: [
             "升级抄底捡漏算法，结合历史行情交叉验证并自动剔除极端异常标价",
           ],
@@ -2331,11 +2573,6 @@
         const m = state.latest.meta;
         $("heroSub").textContent = `更新时间：${m.scanned_at} · 覆盖 ${formatRoomRanges(m.rooms)}`;
         $("heroBadges").innerHTML = [
-          `<span class="hbadge">🏪 商店 <strong>${m.shop_count}</strong> 家</span>`,
-          `<span class="hbadge">📦 在售 <strong>${m.in_stock_count}</strong> 条（${m.unique_items} 种）</span>`,
-          m.total_stock != null
-            ? `<span class="hbadge">🔢 总库存 <strong>${fmtExact(m.total_stock)}</strong> 件</span>`
-            : "",
           `<button type="button" class="hbadge hbadge-btn" id="changelogBtn">📝 更新日志</button>`,
           `<button type="button" class="hbadge hbadge-btn" id="clearCacheBtn" title="清除本站约 0.8MB 本地行情与图标缓存并重新加载">🧹 清理缓存</button>`,
         ].join("");
@@ -2473,6 +2710,18 @@
         return sortKey === "atk_desc" || sortKey === "matk_desc" || sortKey === "up_desc" || sortKey === "stat_desc" || sortKey === "lv_desc";
       }
 
+      function isAttrRankSort(sortKey) {
+        return sortKey === "atk_desc" || sortKey === "matk_desc" || sortKey === "up_desc" || sortKey === "stat_desc";
+      }
+
+      function attrRankLabel(sortKey) {
+        if (sortKey === "atk_desc") return "最高攻";
+        if (sortKey === "matk_desc") return "最高魔攻";
+        if (sortKey === "up_desc") return "最高强化";
+        if (sortKey === "stat_desc") return "最高主属性";
+        return "";
+      }
+
       function updateEquipFilterUI() {
         const cnt = countActiveEquipFilters();
         const btn = $("eqToggleBtn");
@@ -2513,29 +2762,60 @@
         }
 
         const hasEqFilter = countActiveEquipFilters() > 0;
+        const attrRank = isAttrRankSort(state.sort);
         const needEqScore = hasEqFilter || isEquipSort(state.sort);
         let itemMaxScore = null;
         let itemMatchCount = null;
+        let itemTopRow = null;
         if (needEqScore) {
           itemMaxScore = new Map();
           itemMatchCount = new Map();
+          itemTopRow = new Map();
           for (const r of state.latest.listings) {
             if (!matchesEquipFilter(r)) continue;
             const nm = r[3];
             itemMatchCount.set(nm, (itemMatchCount.get(nm) || 0) + 1);
             const sc = equipSortScore(listingEquipData(r), state.sort, nm);
-            if (!itemMaxScore.has(nm) || sc > itemMaxScore.get(nm)) {
+            const prevRow = itemTopRow.get(nm);
+            const price = r[5] == null ? 1e18 : Number(r[5]);
+            if (!prevRow) {
               itemMaxScore.set(nm, sc);
+              itemTopRow.set(nm, r);
+            } else {
+              const prevSc = itemMaxScore.get(nm);
+              const prevPrice = prevRow[5] == null ? 1e18 : Number(prevRow[5]);
+              let better = false;
+              if (attrRank) {
+                better = sc > prevSc || (sc === prevSc && price < prevPrice);
+              } else if (state.sort === "min_desc") {
+                better = price > prevPrice;
+              } else {
+                better = price < prevPrice;
+              }
+              if (better) {
+                itemMaxScore.set(nm, sc);
+                itemTopRow.set(nm, r);
+              }
             }
           }
           if (hasEqFilter) {
             list = list.filter((x) => itemMatchCount.has(x.n));
           }
         }
+        state.summaryTopRows = itemTopRow;
+        state.summaryMatchCounts = itemMatchCount;
 
         const sorted = list.slice();
         if (isEquipSort(state.sort) && itemMaxScore) {
-          sorted.sort((a, b) => (itemMaxScore.get(b.n) ?? -1) - (itemMaxScore.get(a.n) ?? -1) || a.min - b.min);
+          sorted.sort((a, b) => {
+            const diff = (itemMaxScore.get(b.n) ?? -1) - (itemMaxScore.get(a.n) ?? -1);
+            if (diff !== 0) return diff;
+            const ra = itemTopRow && itemTopRow.get(a.n);
+            const rb = itemTopRow && itemTopRow.get(b.n);
+            const pa = ra && ra[5] != null ? Number(ra[5]) : a.min;
+            const pb = rb && rb[5] != null ? Number(rb[5]) : b.min;
+            return pa - pb;
+          });
         } else if (state.sort === "cnt_desc") sorted.sort((a, b) => b.cnt - a.cnt || a.min - b.min);
         else if (state.sort === "min_asc") sorted.sort((a, b) => a.min - b.min);
         else if (state.sort === "min_desc") sorted.sort((a, b) => b.min - a.min);
@@ -2625,11 +2905,40 @@
           return;
         }
         const shown = list.slice(0, state.limit);
+        const hasEqFilter = countActiveEquipFilters() > 0;
+        const attrRank = isAttrRankSort(state.sort);
+        const rankLbl = attrRankLabel(state.sort);
         const cards = shown
           .map((x) => {
             const isBargain = x.cmt && x.cmt.includes("捡漏");
             const meta = getItemMeta(x.n);
             const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : "";
+            const topRow = state.summaryTopRows ? state.summaryTopRows.get(x.n) : null;
+            const topScore = topRow ? equipSortScore(listingEquipData(topRow), state.sort, x.n) : -1;
+            const useTopRow = Boolean(topRow && (hasEqFilter || (attrRank && topScore > 0)));
+            const matchCnt = state.summaryMatchCounts ? (state.summaryMatchCounts.get(x.n) || 0) : 0;
+
+            const dispPrice = useTopRow && topRow[5] != null ? topRow[5] : x.min;
+            let dispSub = `中位 ${fmtMeso(x.med)}`;
+            if (useTopRow) {
+              if (attrRank) {
+                dispSub = x.cnt > 1 && dispPrice !== x.min
+                  ? `${rankLbl} · 最低 ${fmtMeso(x.min)}`
+                  : `${rankLbl}挂价`;
+              } else if (hasEqFilter) {
+                dispSub = matchCnt > 1 ? `匹配${matchCnt}件 · 全服最低 ${fmtMeso(x.min)}` : `匹配挂价 · 最低 ${fmtMeso(x.min)}`;
+              }
+            }
+            const dispSpot = useTopRow ? `${topRow[0]} ${topRow[1]} · ${topRow[2]}` : x.best;
+            let eqHtml = "";
+            if (useTopRow && topRow[9]) {
+              const dBadge = renderCleanDeltaBadge(x.n, listingEquipData(topRow));
+              const moreNote = matchCnt > 1 ? ` · 共${matchCnt}件` : "";
+              eqHtml = `<div class="eq-pill">✨ ${esc(topRow[9])}${moreNote}</div>${dBadge ? ` ${dBadge}` : ""}`;
+            } else if (x.eq) {
+              eqHtml = `<div class="eq-pill">✨ ${esc(x.eq)}</div>`;
+            }
+            const topTag = useTopRow && attrRank && x.cnt > 1 ? `<span class="tag delta-god">🏆 ${rankLbl}</span>` : "";
             return `
             <article class="item-card" data-item="${esc(x.n)}">
               <div class="ic-head">
@@ -2639,20 +2948,21 @@
                   <div class="ic-tags">
                     <span class="tag">${esc(x.c)}</span>
                     ${lvTag}
+                    ${topTag}
                     ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
                     ${chgBadge(x.chg)}
                     <span class="tag stock">在售 ${x.cnt} 摊${x.stk != null ? " · 剩 " + fmtExact(x.stk) : ""}</span>
                     ${x.so > 0 ? `<span class="tag sold">已售空 ${x.so}</span>` : ""}
                   </div>
-                  ${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}
+                  ${eqHtml}
                 </div>
                 <div class="ic-price-box">
-                  <div class="ic-min">${fmtMeso(x.min)}</div>
-                  <div class="ic-exact">中位 ${fmtMeso(x.med)}</div>
+                  <div class="ic-min">${fmtMeso(dispPrice)}</div>
+                  <div class="ic-exact">${dispSub}</div>
                 </div>
               </div>
               <div class="ic-mid">
-                <div class="ic-spot">🧭 ${esc(x.best)}</div>
+                <div class="ic-spot">🧭 ${esc(dispSpot)}</div>
                 <div class="ic-spark">${renderSparkline(x.spark)}</div>
               </div>
               <div class="ic-foot">
@@ -2849,6 +3159,7 @@
         $("roomSelect").style.display = isListings ? "inline-block" : "none";
         $("floorSelect").style.display = isListings ? "inline-block" : "none";
         updateEquipFilterUI();
+        renderBentoSpotlight();
 
         document.querySelectorAll(".dtab, .mnav-btn").forEach((b) => {
           b.classList.toggle("active", b.dataset.tab === state.tab);
@@ -3029,9 +3340,19 @@
       function openItemModal(itemName) {
         state.activeItem = itemName;
         const sum = state.latest.summary.find((x) => x.n === itemName);
+        const attrRank = isAttrRankSort(state.sort);
         const stalls = state.latest.listings
           .filter((r) => r[3] === itemName)
-          .sort((a, b) => (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5]));
+          .sort((a, b) => {
+            if (attrRank) {
+              const diff = equipSortScore(listingEquipData(b), state.sort, b[3]) - equipSortScore(listingEquipData(a), state.sort, a[3]);
+              if (diff !== 0) return diff;
+            }
+            return (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5]);
+          });
+        const stallOrderDesc = attrRank
+          ? `按${state.sort === "atk_desc" ? "攻击力" : state.sort === "matk_desc" ? "魔攻" : state.sort === "up_desc" ? "强化等级" : "主属性"}从高到低`
+          : "按单价从低到高";
         const sold = state.latest.sold_out
           .filter((r) => r[3] === itemName)
           .sort((a, b) => (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5]));
@@ -3072,16 +3393,19 @@
         const stallsSection = `
           <div class="section-box">
             <div class="sec-head">
-              <div class="sec-title">🏪 当前在售摊位（共 ${stalls.length} 条，按单价从低到高）</div>
+              <div class="sec-title">🏪 当前在售摊位（共 ${stalls.length} 条，${stallOrderDesc}）</div>
             </div>
             ${
               stalls.length
                 ? `<div style="overflow-x:auto"><table class="stall-table">
                     <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">装备属性 / 说明</th></tr></thead>
                     <tbody>${stalls
-                      .map((r) => {
+                      .map((r, idx) => {
                         const dBadge = renderCleanDeltaBadge(r[3], listingEquipData(r));
-                        return `<tr class="${countActiveEquipFilters() > 0 && matchesEquipFilter(r) ? "eq-match-row" : ""}">
+                        const isHi =
+                          (countActiveEquipFilters() > 0 && matchesEquipFilter(r)) ||
+                          (attrRank && idx === 0 && equipSortScore(listingEquipData(r), state.sort, r[3]) > 0);
+                        return `<tr class="${isHi ? "eq-match-row" : ""}">
                           <td style="white-space:nowrap"><b>${esc(r[0])} ${esc(r[1])}</b></td>
                           <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#64748b">${esc(r[8])}</div>` : ""}${r[9] ? `<div class="eq-pill mobile-eq">✨ ${esc(r[9])} ${dBadge}</div>` : ""}</td>
                           <td class="num" style="white-space:nowrap"><b style="color:#0f766e">${fmtMeso(r[5])}</b><div style="font-size:10.5px;color:#64748b">${fmtExact(r[5])}</div></td>
@@ -3199,6 +3523,62 @@
           state.limit = 60;
           render();
           inp.focus();
+        });
+
+        $("bentoSpotlight").addEventListener("click", (e) => {
+          if (e.target.closest("#goBargainsBtn")) {
+            state.tab = "movers";
+            state.moverTab = "bargains";
+            render();
+            return;
+          }
+          if (e.target.closest("#clearRecentBtn")) {
+            try { localStorage.removeItem(CACHE_KEY_RECENT); } catch (_e) {}
+            renderBentoSpotlight();
+            return;
+          }
+          const presetEl = e.target.closest("[data-preset]");
+          if (presetEl) {
+            const p = presetEl.dataset.preset;
+            if (p === "drops") {
+              state.tab = "movers";
+              state.moverTab = "drops";
+              render();
+              return;
+            }
+            if (p === "scrolls") {
+              state.cat = "📜 卷轴";
+              $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
+              render();
+              return;
+            }
+            if (p === "atk_eq" || p === "matk_eq") {
+              state.cat = "⚔️ 装备/武器";
+              state.eqOpen = true;
+              state.sort = p === "atk_eq" ? "atk_desc" : "matk_desc";
+              $("sortSelect").value = state.sort;
+              $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
+              render();
+              return;
+            }
+          }
+          const chipEl = e.target.closest("[data-q]");
+          if (chipEl) {
+            const q = chipEl.dataset.q || "";
+            if (!q) return;
+            inp.value = q;
+            state.query = q;
+            state.cat = "";
+            $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
+            clr.classList.add("show");
+            state.limit = 60;
+            render();
+            return;
+          }
+          const spotEl = e.target.closest("[data-item]");
+          if (spotEl) {
+            openItemModal(spotEl.dataset.item);
+          }
         });
 
         $("sortSelect").addEventListener("change", (e) => {
@@ -3408,7 +3788,7 @@
 
         // 2. Fetch fresh latest.json first (~48KB gzipped), then lazy-load history.json in background
         const bust = "?v=" + Math.floor(Date.now() / 60000);
-        fetchJsonWithRetry("./data/latest.json" + bust, 10000, 2)
+        fetchJsonWithRetry(DATA_BASE + "/latest.json" + bust, 10000, 2)
           .then((freshLatest) => {
             const prevRev = state.latest && state.latest.meta ? (state.latest.meta.rev || state.latest.meta.scanned_at) : null;
             const freshRev = freshLatest && freshLatest.meta ? (freshLatest.meta.rev || freshLatest.meta.scanned_at) : null;
@@ -3424,7 +3804,7 @@
             setSyncNotice("");
             // Refresh history silently in background (overwrite cached history with latest!)
             state.historyPromise = null;
-            fetchJsonWithRetry("./data/history.json" + bust, 12000, 2)
+            fetchJsonWithRetry(DATA_BASE + "/history.json" + bust, 12000, 2)
               .then((freshHist) => {
                 state.history = freshHist;
                 writeCache(CACHE_KEY_HIST, freshHist);
