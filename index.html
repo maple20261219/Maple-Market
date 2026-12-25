@@ -1747,22 +1747,27 @@
               if (wasEventRecentlySent(cleanKind + ":" + cleanItem, 10 * 60 * 1000)) return;
             }
             const base = String(TELEMETRY_CFG.url).replace(/\/+$/, "");
+            const isVisit = cleanKind === "visit";
+            const endpoint = isVisit
+              ? base + "/functions/v1/record-visit"
+              : base + "/rest/v1/rpc/record_market_event";
+            const payload = isVisit ? {} : { p_kind: cleanKind, p_item: cleanItem };
             const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
-            fetch(base + "/rest/v1/rpc/record_market_event", {
+            const timer = ctrl ? setTimeout(() => ctrl.abort(), isVisit ? 4000 : 3000) : null;
+            fetch(endpoint, {
               method: "POST",
               headers: telemetryHeaders(),
-              body: JSON.stringify({ p_kind: cleanKind, p_item: cleanItem }),
+              body: JSON.stringify(payload),
               keepalive: true,
               signal: ctrl ? ctrl.signal : undefined,
             })
               .then((r) => {
                 if (timer) clearTimeout(timer);
-                if (!r.ok) tripTelemetryCircuit();
+                if (!r.ok && !isVisit) tripTelemetryCircuit();
               })
               .catch(() => {
                 if (timer) clearTimeout(timer);
-                tripTelemetryCircuit();
+                if (!isVisit) tripTelemetryCircuit();
               });
           } catch (_e) {
             /* strictly silent - never disturb client UI */
