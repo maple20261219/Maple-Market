@@ -1654,11 +1654,11 @@
       const TELEM_COOLDOWN_KEY = "ms_telem_cooldown_v1";
       const TELEM_VISIT_KEY = "ms_telem_visit_v1";
       const TELEM_DEDUP_KEY = "ms_telem_dedup_v1";
-      // Supabase anonymous telemetry config (fill url + publishable/anon key to enable)
+      // Supabase anonymous telemetry config (public publishable key; direct table access locked via RLS)
       const TELEMETRY_CFG = Object.assign(
         {
-          url: "",
-          key: "",
+          url: "https://tenhzesporiwfxqlfwuu.supabase.co",
+          key: "sb_publishable_jpYLEPH0TZ-t7CQVRVc08A_vpHbzzbW",
         },
         (typeof window !== "undefined" && window.__TELEM_OVERRIDE__) || {}
       );
@@ -2740,8 +2740,14 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2026-12-24",
+          date: "2026-12-25",
           latest: true,
+          notes: [
+            "首页「热搜风向」升级接入真实查价热度统计，实时反映大家最常查的热门物品",
+          ],
+        },
+        {
+          date: "2026-12-24",
           notes: [
             "首页升级为双栏精选布局（热搜风向 + 精选捡漏），顶部界面更简洁清爽",
             "高攻 / 魔攻 / 强化 / 主属性排行支持外层卡片直接展示最强属性装备、对应挂价与摊位位置",
