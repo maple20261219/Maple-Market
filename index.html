@@ -2530,7 +2530,15 @@
         const q = query.trim().toLowerCase();
         if (!q) return true;
         const h = haystack.toLowerCase();
-        return q.split(/\s+/).every((tok) => h.includes(tok));
+        return q.split(/\s+/).every((tok) => {
+          if (h.includes(tok)) return true;
+          // Support shorthand compound queries like '耳环必成' / '耳环必成100%' / '拳套必成'
+          if (tok.includes("必成") && tok !== "必成") {
+            const parts = tok.split("必成").filter(Boolean);
+            return h.includes("必成") && parts.every((p) => h.includes(p));
+          }
+          return false;
+        });
       }
 
       function renderSparkline(arr) {
@@ -2745,8 +2753,14 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2026-12-25",
+          date: "2026-12-26",
           latest: true,
+          notes: [
+            "精准区分白底金枫叶 100% 必成卷轴与普通 100% 卷轴，正确展示必成图标与属性说明，支持直接搜「必成」「耳环必成」快速查价",
+          ],
+        },
+        {
+          date: "2026-12-25",
           notes: [
             "首页「热搜风向」升级接入真实查价热度统计，实时反映大家最常查的热门物品",
           ],
