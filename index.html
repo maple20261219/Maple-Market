@@ -1306,6 +1306,9 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
     }
+    @media (max-width: 560px) {
+      .stat-strip { grid-template-columns: repeat(2, 1fr); }
+    }
     .stat-pill {
       background: #f8fafc;
       border: 1px solid var(--line);
@@ -1316,6 +1319,8 @@
     .stat-pill .lbl { font-size: 11px; color: var(--muted); }
     .stat-pill .val { font-size: 14px; font-weight: 800; color: var(--price); margin-top: 2px; }
     .stat-pill .val.navy { color: var(--navy); }
+    .stat-pill .val.amber { color: #b45309; }
+    .stat-pill .sub { font-size: 10px; color: #64748b; margin-top: 2px; line-height: 1.2; }
 
     /* Interactive Trend Chart Box */
     .section-box {
@@ -2753,8 +2758,14 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2026-12-26",
+          date: "2026-12-27",
           latest: true,
+          notes: [
+            "升级参考价计算：提高真实成交（售空与库存减少）权重，并按独立卖家去重，避免同一摊位长期高挂拉偏参考价",
+          ],
+        },
+        {
+          date: "2026-12-26",
           notes: [
             "精准区分白底金枫叶 100% 必成卷轴与普通 100% 卷轴，正确展示必成图标与属性说明，支持直接搜「必成」「耳环必成」快速查价",
           ],
@@ -3173,7 +3184,7 @@
             const matchCnt = state.summaryMatchCounts ? (state.summaryMatchCounts.get(x.n) || 0) : 0;
 
             const dispPrice = useTopRow && topRow[5] != null ? topRow[5] : x.min;
-            let dispSub = `中位 ${fmtMeso(x.med)}`;
+            let dispSub = x.ref != null ? `参考 ${fmtMeso(x.ref)}` : `中位 ${fmtMeso(x.med)}`;
             if (useTopRow) {
               if (attrRank) {
                 dispSub = x.cnt > 1 && dispPrice !== x.min
@@ -3329,15 +3340,17 @@
                     ? `低于综合参考 ${x.disc}%`
                     : `低于参考价 ${x.disc}%`;
               let subLine = "";
+              const tradeNote = x.tmed ? ` · 近期成交 ${fmtMeso(x.tmed)}` : "";
+              const sellerRef = x.sc && x.sc > x.cnt ? `${x.sc} 位独立卖家参考` : `${x.cnt} 位卖家在售`;
               if (isEqSpec) {
                 subLine = `${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}<div class="lr-note">同属性白板参考价 ${fmtMeso(x.med)}${x.cnt ? `（${x.cnt} 位卖家参考）` : ""}</div>`;
               } else if (mode === "hist") {
-                subLine = `<div class="lr-note">历史参考价 ${fmtMeso(x.med)} · 当前 ${x.cnt} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+                subLine = `<div class="lr-note">综合参考价 ${fmtMeso(x.med)}${tradeNote} · ${sellerRef}${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
               } else if (mode === "both" && x.hmed) {
-                const hNote = Math.abs(x.hmed - x.med) / Math.max(1, x.med) >= 0.03 ? `（历史 ${fmtMeso(x.hmed)}）` : "（符合历史行情）";
-                subLine = `<div class="lr-note">综合参考价 ${fmtMeso(x.med)}${hNote} · ${x.cnt} 位卖家${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+                const hNote = !tradeNote && Math.abs(x.hmed - x.med) / Math.max(1, x.med) >= 0.03 ? `（历史 ${fmtMeso(x.hmed)}）` : "";
+                subLine = `<div class="lr-note">综合参考价 ${fmtMeso(x.med)}${hNote}${tradeNote} · ${sellerRef}${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
               } else {
-                subLine = `<div class="lr-note">参考价 ${fmtMeso(x.med)} · 共 ${x.cnt} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+                subLine = `<div class="lr-note">参考价 ${fmtMeso(x.med)}${tradeNote} · 共 ${x.cnt} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
               }
               return `
             <div class="listing-row" data-item="${esc(x.n)}">
@@ -3622,13 +3635,27 @@
           ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
           ${sum ? `<span>最便宜：<b>${esc(sum.best)}</b></span>` : ""}`;
 
+        const refSubParts = [];
+        if (sum && sum.sc) refSubParts.push(`${sum.sc}位卖家去重`);
+        if (sum && sum.tc) refSubParts.push("成交加权");
         const statsHtml = sum
-          ? `<div class="stat-strip">
-              <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div></div>
-              <div class="stat-pill"><div class="lbl">当前中位</div><div class="val">${fmtMeso(sum.med)}</div></div>
-              <div class="stat-pill"><div class="lbl">当前均价</div><div class="val">${fmtMeso(sum.avg)}</div></div>
-              <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div></div>
-            </div>`
+          ? sum.ref != null
+            ? `<div class="stat-strip">
+                <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div><div class="sub">共 ${sum.cnt} 摊在售</div></div>
+                <div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>
+                ${
+                  sum.tmed != null
+                    ? `<div class="stat-pill"><div class="lbl">近期成交参考</div><div class="val amber">${fmtMeso(sum.tmed)}</div><div class="sub">含 ${sum.tc} 笔成交</div></div>`
+                    : `<div class="stat-pill"><div class="lbl">当前挂单中位</div><div class="val">${fmtMeso(sum.med)}</div><div class="sub">暂无近期成交</div></div>`
+                }
+                <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so}</div>` : ""}</div>
+              </div>`
+            : `<div class="stat-strip">
+                <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div></div>
+                <div class="stat-pill"><div class="lbl">当前中位</div><div class="val">${fmtMeso(sum.med)}</div></div>
+                <div class="stat-pill"><div class="lbl">当前均价</div><div class="val">${fmtMeso(sum.avg)}</div></div>
+                <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div></div>
+              </div>`
           : "";
 
         const chartSection = `
