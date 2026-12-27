@@ -1670,6 +1670,8 @@
       const ICON_DB_NAME = "ms_icon_cache_v1";
       const ICON_STORE = "sheets";
       const loadedSheetVars = new Map();
+      const activeSheetUrls = new Map();
+      const activeBlobUrls = new Map();
       const inflightSheetUrls = new Set();
       const $ = (id) => document.getElementById(id);
 
@@ -1896,8 +1898,33 @@
         }
       }
 
-      function setSheetCssVar(sIdx, cssUrl) {
+      function setSheetCssVar(sIdx, cssUrl, isBlob) {
+        const prevBlob = activeBlobUrls.get(sIdx);
+        if (prevBlob && prevBlob !== cssUrl) {
+          try { URL.revokeObjectURL(prevBlob); } catch (_e) {}
+          activeBlobUrls.delete(sIdx);
+        }
+        if (!cssUrl) {
+          document.documentElement.style.setProperty(`--ico-sheet-${sIdx}`, "none");
+          return;
+        }
+        if (isBlob) activeBlobUrls.set(sIdx, cssUrl);
         document.documentElement.style.setProperty(`--ico-sheet-${sIdx}`, `url("${cssUrl}")`);
+      }
+
+      function fetchBlobWithTimeout(url, timeoutMs) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        return fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+          .then((r) => {
+            if (timer) clearTimeout(timer);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return r.blob();
+          })
+          .catch((err) => {
+            if (timer) clearTimeout(timer);
+            throw err;
+          });
       }
 
       function initIconSheets() {
@@ -1906,15 +1933,22 @@
         sheets.forEach((entry, sIdx) => {
           const rawUrl = entry && entry[0];
           if (!rawUrl) return;
+          activeSheetUrls.set(sIdx, rawUrl);
           if (loadedSheetVars.get(sIdx) === rawUrl) return;
           if (rawUrl.startsWith("data:")) {
             // Sheet 0 inline WebP Data URL -> instant 0ms paint with zero network wait!
-            setSheetCssVar(sIdx, rawUrl);
+            setSheetCssVar(sIdx, rawUrl, false);
             loadedSheetVars.set(sIdx, rawUrl);
           } else if (location.protocol === "file:") {
-            setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl);
+            setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl, false);
             loadedSheetVars.set(sIdx, rawUrl);
           } else {
+            // Immediately clear any stale previous sheet version so new (x, y) coordinates can
+            // NEVER slice the wrong monster/item out of an outdated sprite sheet!
+            if (loadedSheetVars.get(sIdx) && loadedSheetVars.get(sIdx) !== rawUrl) {
+              setSheetCssVar(sIdx, "", false);
+              loadedSheetVars.delete(sIdx);
+            }
             if (inflightSheetUrls.has(rawUrl)) return;
             inflightSheetUrls.add(rawUrl);
             externalEntries.push([sIdx, rawUrl]);
@@ -1925,31 +1959,42 @@
         const keepKeys = new Set(externalEntries.map(([, u]) => u));
         openIconDb().then((db) => {
           externalEntries.forEach(([sIdx, rawUrl]) => {
+            if (activeSheetUrls.get(sIdx) !== rawUrl) {
+              inflightSheetUrls.delete(rawUrl);
+              return;
+            }
             idbGetBlob(db, rawUrl).then((cachedBlob) => {
-              if (cachedBlob instanceof Blob && cachedBlob.size > 0) {
+              if (activeSheetUrls.get(sIdx) !== rawUrl) {
+                inflightSheetUrls.delete(rawUrl);
+                return;
+              }
+              if (cachedBlob instanceof Blob && cachedBlob.size > 100) {
                 const objUrl = URL.createObjectURL(cachedBlob);
-                setSheetCssVar(sIdx, objUrl);
+                setSheetCssVar(sIdx, objUrl, true);
                 loadedSheetVars.set(sIdx, rawUrl);
                 inflightSheetUrls.delete(rawUrl);
                 return;
               }
-              // Cold sheet fetch (~100KB quantized WebP) -> cache persistently in IndexedDB
-              fetch(ASSET_PREFIX + rawUrl)
-                .then((r) => {
-                  if (!r.ok) throw new Error("HTTP " + r.status);
-                  return r.blob();
-                })
+              // Cold sheet fetch (~100KB quantized WebP, with timeout + direct CSS fallback)
+              fetchBlobWithTimeout(ASSET_PREFIX + rawUrl, 10000)
                 .then((blob) => {
-                  const objUrl = URL.createObjectURL(blob);
-                  setSheetCssVar(sIdx, objUrl);
-                  loadedSheetVars.set(sIdx, rawUrl);
                   inflightSheetUrls.delete(rawUrl);
+                  if (activeSheetUrls.get(sIdx) !== rawUrl) return;
+                  if (!(blob instanceof Blob) || blob.size < 100) {
+                    setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl, false);
+                    loadedSheetVars.set(sIdx, rawUrl);
+                    return;
+                  }
+                  const objUrl = URL.createObjectURL(blob);
+                  setSheetCssVar(sIdx, objUrl, true);
+                  loadedSheetVars.set(sIdx, rawUrl);
                   idbPutBlob(db, rawUrl, blob, keepKeys);
                 })
                 .catch(() => {
-                  setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl);
-                  loadedSheetVars.set(sIdx, rawUrl);
                   inflightSheetUrls.delete(rawUrl);
+                  if (activeSheetUrls.get(sIdx) !== rawUrl) return;
+                  setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl, false);
+                  loadedSheetVars.set(sIdx, rawUrl);
                 });
             });
           });
@@ -4105,12 +4150,16 @@
           .then((freshLatest) => {
             const prevRev = state.latest && state.latest.meta ? (state.latest.meta.rev || state.latest.meta.scanned_at) : null;
             const freshRev = freshLatest && freshLatest.meta ? (freshLatest.meta.rev || freshLatest.meta.scanned_at) : null;
-            const prevIcons = state.latest && Array.isArray(state.latest.icon_sheets) ? state.latest.icon_sheets.length : 0;
-            const freshIcons = Array.isArray(freshLatest.icon_sheets) ? freshLatest.icon_sheets.length : 0;
+            const sheetSig = (obj) =>
+              obj && Array.isArray(obj.icon_sheets)
+                ? obj.icon_sheets.map((s) => (s && s[0]) || "").join("|")
+                : "";
+            const prevSheetSig = sheetSig(state.latest);
+            const freshSheetSig = sheetSig(freshLatest);
             state.latest = freshLatest;
             writeCache(CACHE_KEY_LATEST, freshLatest);
             initIconSheets();
-            if (!prevRev || prevRev !== freshRev || prevIcons !== freshIcons) {
+            if (!prevRev || prevRev !== freshRev || prevSheetSig !== freshSheetSig) {
               initMeta();
               render();
             }
