@@ -708,6 +708,52 @@
       box-shadow: 0 6px 18px rgba(30, 58, 95, 0.10);
       transform: translateY(-1px);
     }
+    .item-card.is-oos {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px dashed #cbd5e1;
+      border-left: 3.5px solid #94a3b8;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .item-card.is-oos:hover {
+      border-color: #94a3b8;
+      border-left-color: #64748b;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
+    }
+    .item-card.is-oos .ic-name { color: #475569; }
+    .item-card.is-oos .ic-min { color: #64748b; }
+    .item-card.is-oos .ic-min.has-cur-so { color: #b45309; }
+    .item-card.is-oos .ic-spot { color: #64748b; font-weight: 500; }
+    .item-card.is-oos .item-ico {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      filter: grayscale(48%) opacity(0.84);
+      transition: filter 0.15s ease;
+    }
+    .item-card.is-oos:hover .item-ico { filter: grayscale(15%) opacity(0.96); }
+    .oos-divider {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      margin: 8px 0 2px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .oos-divider .oos-div-sub {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #64748b;
+    }
+    @media (min-width: 720px) {
+      .oos-divider .oos-div-sub { margin-left: auto; }
+    }
     .ic-head {
       display: flex;
       align-items: flex-start;
@@ -741,7 +787,9 @@
     .tag.flat { background: #f1f5f9; color: #64748b; }
     .tag.bargain { background: var(--price-bg); color: #047857; font-weight: 600; }
     .tag.stock { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
+    .tag.oos { background: #e2e8f0; color: #334155; font-weight: 700; }
     .tag.sold { background: #fef3c7; color: #b45309; }
+    .tag.hsold { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; font-weight: 600; }
     .tag.job { background: #eef2ff; color: #4338ca; font-weight: 600; }
     .tag.lv { background: #fff7ed; color: #c2410c; font-weight: 700; }
     .tag.delta-hi { background: #dcfce7; color: #15803d; font-weight: 700; }
@@ -2059,7 +2107,7 @@
         };
         const byCat = new Map();
         for (const x of summary) {
-          if (usedNames.has(x.n)) continue;
+          if (x.oos || usedNames.has(x.n)) continue;
           if (Number(x.min || 0) < 5000 && Number(x.so || 0) < 20) continue;
           if (!byCat.has(x.c)) byCat.set(x.c, []);
           byCat.get(x.c).push({ sc: heatScore(x), x });
@@ -2807,8 +2855,14 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2026-12-27",
+          date: "2027-01-01",
           latest: true,
+          notes: [
+            "新增历史无货商品展示与搜索：当前暂无在售但曾有成交记录的物品也会收录并排在有货商品之后，以「当前无货」灰底样式清晰区分，可直接查看历史成交参考价与价格走势",
+          ],
+        },
+        {
+          date: "2026-12-27",
           notes: [
             "升级参考价计算：提高真实成交（售空与库存减少）权重，并按独立卖家去重，避免同一摊位长期高挂拉偏参考价",
           ],
@@ -3120,8 +3174,11 @@
         state.summaryMatchCounts = itemMatchCount;
 
         const sorted = list.slice();
+        const oosCmp = (a, b) => (a.oos ? 1 : 0) - (b.oos ? 1 : 0);
         if (isEquipSort(state.sort) && itemMaxScore) {
           sorted.sort((a, b) => {
+            const od = oosCmp(a, b);
+            if (od !== 0) return od;
             const diff = (itemMaxScore.get(b.n) ?? -1) - (itemMaxScore.get(a.n) ?? -1);
             if (diff !== 0) return diff;
             const ra = itemTopRow && itemTopRow.get(a.n);
@@ -3130,12 +3187,31 @@
             const pb = rb && rb[5] != null ? Number(rb[5]) : b.min;
             return pa - pb;
           });
-        } else if (state.sort === "cnt_desc") sorted.sort((a, b) => b.cnt - a.cnt || a.min - b.min);
-        else if (state.sort === "min_asc") sorted.sort((a, b) => a.min - b.min);
-        else if (state.sort === "min_desc") sorted.sort((a, b) => b.min - a.min);
-        else if (state.sort === "stk_desc") sorted.sort((a, b) => (b.stk || 0) - (a.stk || 0) || a.min - b.min);
+        } else if (state.sort === "cnt_desc")
+          sorted.sort(
+            (a, b) =>
+              oosCmp(a, b) ||
+              (a.oos
+                ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0) || a.min - b.min
+                : b.cnt - a.cnt || a.min - b.min)
+          );
+        else if (state.sort === "min_asc") sorted.sort((a, b) => oosCmp(a, b) || a.min - b.min);
+        else if (state.sort === "min_desc") sorted.sort((a, b) => oosCmp(a, b) || b.min - a.min);
+        else if (state.sort === "stk_desc")
+          sorted.sort(
+            (a, b) =>
+              oosCmp(a, b) ||
+              (a.oos
+                ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0) || a.min - b.min
+                : (b.stk || 0) - (a.stk || 0) || a.min - b.min)
+          );
         else if (state.sort === "chg_asc")
-          sorted.sort((a, b) => (a.chg == null ? 9999 : a.chg) - (b.chg == null ? 9999 : b.chg));
+          sorted.sort(
+            (a, b) =>
+              oosCmp(a, b) ||
+              (a.chg == null ? 9999 : a.chg) - (b.chg == null ? 9999 : b.chg) ||
+              (b.hso || 0) - (a.hso || 0)
+          );
         return sorted;
       }
 
@@ -3181,16 +3257,29 @@
           return;
         }
         if (!isListings) {
-          const totalListings = items.reduce((acc, x) => acc + x.cnt, 0);
-          const totalStock = items.reduce((acc, x) => acc + (x.stk || 0), 0);
-          let cheapest = items[0];
-          for (const x of items) if (x.min < cheapest.min) cheapest = x;
-          const avgMin = items.reduce((acc, x) => acc + x.min, 0) / items.length;
+          const activeItems = items.filter((x) => !x.oos);
+          const oosItems = items.filter((x) => x.oos);
+          if (!activeItems.length) {
+            const topOos = oosItems[0];
+            const histPs = oosItems.map((x) => Number(x.tmed || x.ref || x.min || 0)).filter((v) => v > 0);
+            const minHist = histPs.length ? Math.min(...histPs) : null;
+            kpi.innerHTML = `
+              <div class="kpi-card"><div class="kpi-label">🕘 当前市场状态</div><div class="kpi-val navy">暂无在售</div><div class="kpi-sub">命中 ${oosItems.length} 种历史售出物品</div></div>
+              <div class="kpi-card"><div class="kpi-label">🏷️ 历史成交参考</div><div class="kpi-val" style="color:#b45309">${fmtMeso(minHist)}</div><div class="kpi-sub">${topOos && topOos.last ? "最近活跃：" + esc(topOos.last) : "仅供参考"}</div></div>
+              <div class="kpi-card wide"><div class="kpi-label">💡 查价提示</div><div class="kpi-val navy" style="font-size:13.5px">当前无摊位在售，点击下方卡片可查历史成交与走势</div><div class="kpi-sub">${topOos ? esc(topOos.n) : ""}</div></div>
+            `;
+            return;
+          }
+          const totalListings = activeItems.reduce((acc, x) => acc + x.cnt, 0);
+          const totalStock = activeItems.reduce((acc, x) => acc + (x.stk || 0), 0);
+          let cheapest = activeItems[0];
+          for (const x of activeItems) if (x.min < cheapest.min) cheapest = x;
+          const avgMin = activeItems.reduce((acc, x) => acc + x.min, 0) / activeItems.length;
           kpi.innerHTML = `
-            <div class="kpi-card"><div class="kpi-label">📦 匹配在售</div><div class="kpi-val navy">${items.length} 种 · ${totalListings} 条</div><div class="kpi-sub">总库存 ${fmtExact(totalStock)} 件</div></div>
+            <div class="kpi-card"><div class="kpi-label">📦 匹配在售</div><div class="kpi-val navy">${activeItems.length} 种 · ${totalListings} 条</div><div class="kpi-sub">总库存 ${fmtExact(totalStock)} 件${oosItems.length ? ` · 另有 ${oosItems.length} 种无货` : ""}</div></div>
             <div class="kpi-card"><div class="kpi-label">💰 匹配最低单价</div><div class="kpi-val">${fmtMeso(cheapest.min)}</div><div class="kpi-sub">${fmtExact(cheapest.min)} 金币</div></div>
-            <div class="kpi-card"><div class="kpi-label">📊 最低价均值</div><div class="kpi-val">${fmtMeso(avgMin)}</div><div class="kpi-sub">跨匹配物品参考</div></div>
-            <div class="kpi-card"><div class="kpi-label">📈 匹配最高挂价</div><div class="kpi-val">${fmtMeso(Math.max(...items.map((x) => x.max)))}</div><div class="kpi-sub">在售最高单价</div></div>
+            <div class="kpi-card"><div class="kpi-label">📊 最低价均值</div><div class="kpi-val">${fmtMeso(avgMin)}</div><div class="kpi-sub">跨匹配在售物品参考</div></div>
+            <div class="kpi-card"><div class="kpi-label">📈 匹配最高挂价</div><div class="kpi-val">${fmtMeso(Math.max(...activeItems.map((x) => x.max)))}</div><div class="kpi-sub">在售最高单价</div></div>
             <div class="kpi-card wide"><div class="kpi-label">🧭 当前最便宜直达</div><div class="kpi-val navy" style="font-size:14px">${esc(cheapest.best)}</div><div class="kpi-sub">${esc(cheapest.n)}</div></div>
           `;
         } else {
@@ -3212,21 +3301,85 @@
       function renderSummary() {
         const list = getFilteredSummary();
         renderKPIs(list, false);
-        $("resultMeta").textContent = `共 ${list.length} 种物品`;
+        const inStockTotal = list.filter((x) => !x.oos).length;
+        const oosTotal = list.length - inStockTotal;
+        $("resultMeta").textContent =
+          inStockTotal > 0 && oosTotal > 0
+            ? `共 ${inStockTotal} 种在售 · ${oosTotal} 种历史无货`
+            : oosTotal > 0
+              ? `共 ${oosTotal} 种历史无货（当前暂无在售）`
+              : `共 ${list.length} 种物品`;
         const root = $("viewRoot");
         if (!list.length) {
-          root.innerHTML = `<div class="empty">没有找到匹配「${esc(state.query)}」的在售物品，试试换个更短的关键词~</div>`;
+          root.innerHTML = `<div class="empty">没有找到匹配「${esc(state.query)}」的在售或历史售出物品，试试换个更短的关键词~</div>`;
           return;
         }
         const shown = list.slice(0, state.limit);
         const hasEqFilter = countActiveEquipFilters() > 0;
         const attrRank = isAttrRankSort(state.sort);
         const rankLbl = attrRankLabel(state.sort);
+        let oosDividerShown = false;
         const cards = shown
           .map((x) => {
-            const isBargain = x.cmt && x.cmt.includes("捡漏");
             const meta = getItemMeta(x.n);
             const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : "";
+
+            if (x.oos) {
+              let dividerHtml = "";
+              if (!oosDividerShown) {
+                oosDividerShown = true;
+                dividerHtml = `
+                  <div class="oos-divider">
+                    <span>🕘 ${inStockTotal > 0 ? "以下为当前无货 · 历史售出商品" : "当前市场无货 · 历史售出记录"}（共 ${oosTotal} 种）</span>
+                    <span class="oos-div-sub">暂无摊位在售，展示历史成交参考价</span>
+                  </div>`;
+              }
+              const dispP = x.tmed != null ? x.tmed : x.ref != null ? x.ref : x.min;
+              const priceLbl = x.tmed != null ? "历史成交参考" : x.ref != null ? "历史综合参考" : "历史售出价";
+              const spotLine =
+                x.so > 0 && x.best
+                  ? `🏷️ 近期售空：${esc(x.best)}`
+                  : `🕘 最近售出：${esc(x.last || "近期")}（当前无摊位在售）`;
+              const soldBadge =
+                x.so > 0
+                  ? `<span class="tag sold">本期售空 ${x.so}</span>`
+                  : x.hso > 0
+                    ? `<span class="tag hsold">历史售出 ${x.hso} 次</span>`
+                    : "";
+              return (
+                dividerHtml +
+                `
+            <article class="item-card is-oos" data-item="${esc(x.n)}">
+              <div class="ic-head">
+                ${renderItemIcon(x.n, x.c, "")}
+                <div class="ic-title-wrap">
+                  <div class="ic-name">${esc(x.n)}</div>
+                  <div class="ic-tags">
+                    <span class="tag oos">当前无货</span>
+                    <span class="tag">${esc(x.c)}</span>
+                    ${lvTag}
+                    ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
+                    ${soldBadge}
+                  </div>
+                </div>
+                <div class="ic-price-box">
+                  <div class="ic-min${x.so > 0 ? " has-cur-so" : ""}">${fmtMeso(dispP)}</div>
+                  <div class="ic-exact">${priceLbl}</div>
+                </div>
+              </div>
+              <div class="ic-mid">
+                <div class="ic-spot">${spotLine}</div>
+                <div class="ic-spark">${renderSparkline(x.spark)}</div>
+              </div>
+              <div class="ic-foot">
+                <span class="ic-cmt">${esc(x.cmt)}</span>
+                <span class="ic-cta">历史走势 &amp; 详情 ›</span>
+              </div>
+            </article>`
+              );
+            }
+
+            const isBargain = x.cmt && x.cmt.includes("捡漏");
             const topRow = state.summaryTopRows ? state.summaryTopRows.get(x.n) : null;
             const topScore = topRow ? equipSortScore(listingEquipData(topRow), state.sort, x.n) : -1;
             const useTopRow = Boolean(topRow && (hasEqFilter || (attrRank && topScore > 0)));
@@ -3304,6 +3457,26 @@
         $("resultMeta").textContent = `共 ${list.length} 条挂单`;
         const root = $("viewRoot");
         if (!list.length) {
+          const oosMatches = state.query.trim()
+            ? state.latest.summary.filter(
+                (x) =>
+                  x.oos &&
+                  (!state.cat || x.c === state.cat) &&
+                  matchTokens(`${x.n} ${x.c} ${x.best} ${equipSearchAliases(x.eqs || x.eq || "")}`, state.query)
+              )
+            : [];
+          if (oosMatches.length) {
+            root.innerHTML = `<div class="empty">当前暂无「${esc(state.query)}」的在售摊位，但查到 <b>${oosMatches.length}</b> 种历史售出记录<div style="margin-top:10px"><button type="button" class="btn-more" id="goOosSummaryBtn">查看历史售出参考价 ›</button></div></div>`;
+            const gbtn = $("goOosSummaryBtn");
+            if (gbtn) {
+              gbtn.addEventListener("click", () => {
+                state.tab = "summary";
+                state.limit = 60;
+                render();
+              });
+            }
+            return;
+          }
           root.innerHTML = `<div class="empty">没有找到符合条件的在售明细~</div>`;
           return;
         }
@@ -3679,7 +3852,13 @@
         const meta = getItemMeta(itemName);
         $("mIcon").innerHTML = renderItemIcon(itemName, catHint, "lg");
         $("mTitle").textContent = itemName;
-        $("mSub").innerHTML = `
+        $("mSub").innerHTML = sum && sum.oos
+          ? `
+          <span class="tag oos">当前无货</span>
+          <span class="tag">${esc(sum.c)}</span>
+          ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
+          <span>${sum.so > 0 && sum.best ? `近期售空：<b>${esc(sum.best)}</b>` : `最近售出：<b>${esc(sum.last || "近期")}</b>`}</span>`
+          : `
           ${sum ? `<span class="tag">${esc(sum.c)}</span> ${chgBadge(sum.chg)}` : ""}
           ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
           ${sum ? `<span>最便宜：<b>${esc(sum.best)}</b></span>` : ""}`;
@@ -3688,23 +3867,34 @@
         if (sum && sum.sc) refSubParts.push(`${sum.sc}位卖家去重`);
         if (sum && sum.tc) refSubParts.push("成交加权");
         const statsHtml = sum
-          ? sum.ref != null
+          ? sum.oos
             ? `<div class="stat-strip">
-                <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div><div class="sub">共 ${sum.cnt} 摊在售</div></div>
-                <div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>
+                <div class="stat-pill"><div class="lbl">当前状态</div><div class="val" style="color:#64748b">暂无在售</div><div class="sub">0 摊在售</div></div>
+                <div class="stat-pill"><div class="lbl">历史成交参考</div><div class="val amber">${fmtMeso(sum.tmed != null ? sum.tmed : sum.med)}</div><div class="sub">${sum.hso ? `历史售出 ${sum.hso} 次` : "近期售空参考"}</div></div>
                 ${
-                  sum.tmed != null
-                    ? `<div class="stat-pill"><div class="lbl">近期成交参考</div><div class="val amber">${fmtMeso(sum.tmed)}</div><div class="sub">含 ${sum.tc} 笔成交</div></div>`
-                    : `<div class="stat-pill"><div class="lbl">当前挂单中位</div><div class="val">${fmtMeso(sum.med)}</div><div class="sub">暂无近期成交</div></div>`
+                  sum.ref != null
+                    ? `<div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>`
+                    : `<div class="stat-pill"><div class="lbl">历史售出区间</div><div class="val">${fmtMeso(sum.lo != null ? sum.lo : sum.min)}${sum.max > (sum.lo != null ? sum.lo : sum.min) ? " ~ " + fmtMeso(sum.max) : ""}</div><div class="sub">仅供参考</div></div>`
                 }
-                <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so}</div>` : ""}</div>
+                <div class="stat-pill"><div class="lbl">最近活跃</div><div class="val navy" style="font-size:15px">${esc(sum.last || "近期")}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so} 摊</div>` : `<div class="sub">历史有成交</div>`}</div>
               </div>`
-            : `<div class="stat-strip">
-                <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div></div>
-                <div class="stat-pill"><div class="lbl">当前中位</div><div class="val">${fmtMeso(sum.med)}</div></div>
-                <div class="stat-pill"><div class="lbl">当前均价</div><div class="val">${fmtMeso(sum.avg)}</div></div>
-                <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div></div>
-              </div>`
+            : sum.ref != null
+              ? `<div class="stat-strip">
+                  <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div><div class="sub">共 ${sum.cnt} 摊在售</div></div>
+                  <div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>
+                  ${
+                    sum.tmed != null
+                      ? `<div class="stat-pill"><div class="lbl">近期成交参考</div><div class="val amber">${fmtMeso(sum.tmed)}</div><div class="sub">含 ${sum.tc} 笔成交</div></div>`
+                      : `<div class="stat-pill"><div class="lbl">当前挂单中位</div><div class="val">${fmtMeso(sum.med)}</div><div class="sub">暂无近期成交</div></div>`
+                  }
+                  <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so}</div>` : ""}</div>
+                </div>`
+              : `<div class="stat-strip">
+                  <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div></div>
+                  <div class="stat-pill"><div class="lbl">当前中位</div><div class="val">${fmtMeso(sum.med)}</div></div>
+                  <div class="stat-pill"><div class="lbl">当前均价</div><div class="val">${fmtMeso(sum.avg)}</div></div>
+                  <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div></div>
+                </div>`
           : "";
 
         const chartSection = `
