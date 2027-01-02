@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" id="vpMeta" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://tenhzesporiwfxqlfwuu.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
-  <script>if(location.protocol!=="file:"&&typeof fetch==="function"){try{window.__EARLY_LATEST__=fetch("./data/latest.json",{cache:"no-cache"});}catch(_e){}}</script>
+  <script>if(location.protocol!=="file:"&&typeof fetch==="function"){try{var c=typeof AbortController!=="undefined"?new AbortController():null,t=c?setTimeout(function(){c.abort();},10000):null,p=fetch("./data/latest.json",c?{cache:"no-cache",signal:c.signal}:{cache:"no-cache"});p.then(function(){if(t)clearTimeout(t);},function(){if(t)clearTimeout(t);});window.__EARLY_LATEST__=p;}catch(_e){}}</script>
   <meta name="theme-color" content="#1E3A5F" />
   <meta name="description" content="MapleSchool 冒险岛自由市场实时查价、洞内楼层直达、剩余库存与历史价格走势分析" />
   <meta property="og:title" content="MapleSchool市场查价助手" />
@@ -4426,16 +4426,23 @@
         }
       }
 
+      function syncCatStripActive() {
+        const catStrip = $("catStrip");
+        if (!catStrip) return;
+        catStrip.querySelectorAll(".chip").forEach((b) => {
+          const on = b.dataset.cat === state.cat;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      }
+
       function clearAllFilters(keepTab) {
         state.cat = "";
         state.room = "";
         state.floor = "";
         state.eqOpen = false;
         resetEquipFilters();
-        const catStrip = $("catStrip");
-        if (catStrip) {
-          catStrip.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
-        }
+        syncCatStripActive();
         if ($("roomSelect")) $("roomSelect").value = "";
         if ($("floorSelect")) $("floorSelect").value = "";
         if (!keepTab) state.tab = "summary";
@@ -5893,7 +5900,7 @@
             if (p === "scrolls") {
               clearAllFilters(true);
               state.cat = "📜 卷轴";
-              $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
+              syncCatStripActive();
               render();
               return;
             }
@@ -5902,7 +5909,7 @@
               state.eqOpen = true;
               state.sort = p === "atk_eq" ? "atk_desc" : "matk_desc";
               $("sortSelect").value = state.sort;
-              $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
+              syncCatStripActive();
               ensureListingsLoaded();
               render();
               return;
