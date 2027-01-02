@@ -1813,9 +1813,9 @@
       .eq-link-btn { min-height: 36px; padding: 6px 11px; font-size: 12px; }
       .eq-chk { min-height: 36px; padding: 6px 8px; gap: 6px; }
       .eq-chk input { width: 18px; height: 18px; }
-      .eq-num { min-height: 38px; padding: 4px 9px; gap: 5px; }
-      .eq-num input { height: 30px; width: 54px; font-size: 16px; }
-      .eq-num select { height: 30px; font-size: 16px; }
+      .eq-num { min-height: 38px; padding: 2px 9px; gap: 5px; }
+      .eq-num input { height: 34px; width: 54px; font-size: 16px; }
+      .eq-num select { height: 34px; font-size: 16px; }
     }
   </style>
 </head>
@@ -2461,6 +2461,17 @@
         return activeDataDbPromise;
       }
 
+      function isValidDataChunk(key, data) {
+        if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+        if (key === "listings") return Array.isArray(data.listings);
+        if (key === "oos") return Array.isArray(data.summary);
+        if (key === "info_detail") return Boolean(data.detail && typeof data.detail === "object" && !Array.isArray(data.detail));
+        if (key === "history") {
+          return Boolean(data.items && typeof data.items === "object" && !Array.isArray(data.items) && Array.isArray(data.timestamps));
+        }
+        return true;
+      }
+
       function idbGetDataChunk(key, expectedRev) {
         if (!expectedRev || clearingCache) return Promise.resolve(null);
         return openDataDb().then(
@@ -2472,7 +2483,7 @@
                 const req = tx.objectStore(DATA_STORE).get(key);
                 req.onsuccess = () => {
                   const rec = req.result;
-                  if (rec && rec.rev === expectedRev && rec.data) resolve(rec.data);
+                  if (rec && rec.rev === expectedRev && isValidDataChunk(key, rec.data)) resolve(rec.data);
                   else resolve(null);
                 };
                 req.onerror = () => resolve(null);
@@ -3160,11 +3171,15 @@
             setTimeout(() => { try { $("searchInput").focus(); } catch (_e) {} }, 0);
           });
         });
+        const wasOpen = $("modalMask").classList.contains("open");
         $("modalMask").classList.add("open");
         $("modalBody").scrollTop = prevScroll;
         setViewportZoomable(true);
         setBackgroundInert(true);
         document.body.style.overflow = "hidden";
+        if (!isRefresh && !wasOpen) {
+          pushModalHistory();
+        }
         if (!isRefresh) {
           setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
         }
@@ -3245,7 +3260,14 @@
           const disc = num(b.disc, 0);
           return refP >= 3000000 || (disc >= 45 && refP >= 500000);
         };
-        const bargains = allBargains.filter(isFeaturedBargain).slice(0, 4);
+        const seenBargainNames = new Set();
+        const bargains = allBargains
+          .filter((b) => {
+            if (!isFeaturedBargain(b) || seenBargainNames.has(b.n)) return false;
+            seenBargainNames.add(b.n);
+            return true;
+          })
+          .slice(0, 4);
         const totalBargains = allBargains.length;
 
         const lowerBlock = `<div class="recent-block">
@@ -3524,7 +3546,7 @@
             ? { base: stdVal, lo: Math.max(1, stdVal - 1), dropHi: stdVal + 3, craftHi: stdVal + 3, maxHi: stdVal + 3 }
             : statRollBounds(stdVal, canCraft, 3);
           const cap = b.maxHi;
-          // OCR digit-merge sanity guard: skip unrealistic clean stat exceeding cap + 5
+          // Sanity guard: skip unrealistic clean stat exceeding cap + 5
           if (curVal <= cap + 5) {
             const gap = cap - curVal;
             const capTip = canCraft
@@ -3827,7 +3849,11 @@
           typeof obj.meta === "object" &&
           Array.isArray(obj.summary) &&
           obj.movers &&
-          typeof obj.movers === "object"
+          typeof obj.movers === "object" &&
+          Array.isArray(obj.movers.bargains) &&
+          Array.isArray(obj.movers.drops) &&
+          Array.isArray(obj.movers.rises) &&
+          Array.isArray(obj.movers.hot_sold)
         );
       }
 
@@ -4034,7 +4060,12 @@
             }
           })
           .catch(() => {
-            if (state.loadedRev === targetRev) state.oosPromise = null;
+            if (state.loadedRev === targetRev) {
+              state.oosPromise = null;
+              if (state.tab === "summary" && state.query.trim() && state.currentList.length === 0) {
+                $("viewRoot").innerHTML = `<div class="empty">未找到匹配「${esc(state.query)}」的在售商品，且历史无货数据加载超时<div style="margin-top:10px"><button type="button" class="btn-more" data-retry-chunk="oos">点击重试</button></div></div>`;
+              }
+            }
           });
         return state.oosPromise;
       }
@@ -4119,7 +4150,13 @@
             }
           })
           .catch(() => {
-            if (state.loadedDetRev === targetDetRev) state.detailPromise = null;
+            if (state.loadedDetRev === targetDetRev) {
+              state.detailPromise = null;
+              if (state.activeItem && $("modalMask").classList.contains("open") && !getItemMeta(state.activeItem)) {
+                const box = $("infoEncycWrap");
+                if (box) box.innerHTML = "";
+              }
+            }
           });
         return state.detailPromise;
       }
@@ -4385,11 +4422,13 @@
             <ul class="cl-ul">${entry.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
           </div>`
         ).join("")}</div>`;
+        const wasOpen = $("modalMask").classList.contains("open");
         $("modalMask").classList.add("open");
         $("modalBody").scrollTop = 0;
         setViewportZoomable(true);
         setBackgroundInert(true);
         document.body.style.overflow = "hidden";
+        if (!wasOpen) pushModalHistory();
         setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
       }
 
@@ -5190,17 +5229,21 @@
 
       function renderMovers() {
         renderKPIs([], false);
-        const m = state.latest.movers;
+        const m = (state.latest && state.latest.movers) || {};
+        const mb = Array.isArray(m.bargains) ? m.bargains : [];
+        const md = Array.isArray(m.drops) ? m.drops : [];
+        const mr = Array.isArray(m.rises) ? m.rises : [];
+        const mh = Array.isArray(m.hot_sold) ? m.hot_sold : [];
         const sub = state.moverTab;
         const tabsHtml = `
           <div class="subtabs" id="moverSubtabs">
-            <button type="button" class="stab ${sub === "bargains" ? "active" : ""}" data-m="bargains" aria-pressed="${sub === "bargains"}">🔥 抄底捡漏 (${m.bargains.length})</button>
-            <button type="button" class="stab ${sub === "drops" ? "active" : ""}" data-m="drops" aria-pressed="${sub === "drops"}">📉 近期降价 (${m.drops.length})</button>
-            <button type="button" class="stab ${sub === "rises" ? "active" : ""}" data-m="rises" aria-pressed="${sub === "rises"}">📈 近期涨价 (${m.rises.length})</button>
-            <button type="button" class="stab ${sub === "hot_sold" ? "active" : ""}" data-m="hot_sold" aria-pressed="${sub === "hot_sold"}">🏷️ 热门已售空 (${m.hot_sold.length})</button>
+            <button type="button" class="stab ${sub === "bargains" ? "active" : ""}" data-m="bargains" aria-pressed="${sub === "bargains"}">🔥 抄底捡漏 (${mb.length})</button>
+            <button type="button" class="stab ${sub === "drops" ? "active" : ""}" data-m="drops" aria-pressed="${sub === "drops"}">📉 近期降价 (${md.length})</button>
+            <button type="button" class="stab ${sub === "rises" ? "active" : ""}" data-m="rises" aria-pressed="${sub === "rises"}">📈 近期涨价 (${mr.length})</button>
+            <button type="button" class="stab ${sub === "hot_sold" ? "active" : ""}" data-m="hot_sold" aria-pressed="${sub === "hot_sold"}">🏷️ 热门已售空 (${mh.length})</button>
           </div>`;
 
-        let arr = m[sub] || [];
+        let arr = Array.isArray(m[sub]) ? m[sub] : [];
         if (state.cat) arr = arr.filter((x) => x.c === state.cat);
         if (state.query.trim()) arr = arr.filter((x) => matchTokens(`${x.n} ${x.c} ${x.best || x.sample || ""}`, state.query));
         $("resultMeta").textContent =
@@ -5367,7 +5410,8 @@
           });
           return;
         }
-        const rawPts = (H.items && H.items[itemName]) || [];
+        const rawList = H.items && H.items[itemName];
+        const rawPts = Array.isArray(rawList) ? rawList.filter((p) => Array.isArray(p) && p.length >= 2) : [];
         if (!rawPts.length) {
           container.innerHTML = '<div class="empty" style="padding:18px">该物品暂无近期价格趋势。</div>';
           return;
@@ -5709,17 +5753,39 @@
           });
         });
 
+        const wasOpen = $("modalMask").classList.contains("open");
         $("modalMask").classList.add("open");
         $("modalBody").scrollTop = prevScroll;
         setViewportZoomable(true);
         setBackgroundInert(true);
         document.body.style.overflow = "hidden";
+        if (!isRefresh && !wasOpen) {
+          pushModalHistory();
+        }
         if (!isRefresh) {
           setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
         }
       }
 
-      function closeModal(skipFocusReturn) {
+      let modalHistoryPushed = false;
+      let ignoreNextModalPop = false;
+      let needPushModalHistAfterPop = false;
+
+      function pushModalHistory() {
+        if (location.protocol === "file:" || !window.history || typeof history.pushState !== "function") return;
+        if (ignoreNextModalPop) {
+          needPushModalHistAfterPop = true;
+          return;
+        }
+        if (modalHistoryPushed) return;
+        try {
+          history.pushState({ msModal: 1 }, "");
+          modalHistoryPushed = true;
+        } catch (_e) {}
+      }
+
+      function closeModal(skipFocusReturn, fromPopState) {
+        const wasOpen = $("modalMask").classList.contains("open");
         const wasDash = $("modalSheet").classList.contains("dash-modal");
         $("modalBody").scrollTop = 0;
         $("modalMask").classList.remove("open");
@@ -5728,6 +5794,16 @@
         setViewportZoomable(false);
         setBackgroundInert(false);
         document.body.style.overflow = "";
+        needPushModalHistAfterPop = false;
+        if (fromPopState) {
+          modalHistoryPushed = false;
+        } else if (wasOpen && modalHistoryPushed) {
+          modalHistoryPushed = false;
+          if (window.history && history.state && history.state.msModal === 1) {
+            ignoreNextModalPop = true;
+            try { history.back(); } catch (_e) { ignoreNextModalPop = false; }
+          }
+        }
         if (skipFocusReturn !== true) {
           const target =
             state.lastOpener && typeof state.lastOpener.focus === "function" && document.body.contains(state.lastOpener)
@@ -5802,12 +5878,32 @@
               render();
             }
             ensureListingsLoaded();
+          } else if (which === "oos") {
+            state.oosPromise = null;
+            if (state.tab === "summary" && state.query.trim()) {
+              $("viewRoot").innerHTML = `<div class="empty">⏳ 正在检索历史无货商品「${esc(state.query)}」...</div>`;
+            }
+            ensureOosLoaded();
           } else if (which === "history" && state.activeItem) {
             state.historyPromise = null;
             const ca = $("chartArea");
             if (ca) buildTrendChart(ca, state.activeItem);
           }
         };
+
+        window.addEventListener("popstate", () => {
+          if (ignoreNextModalPop) {
+            ignoreNextModalPop = false;
+            if (needPushModalHistAfterPop && $("modalMask").classList.contains("open")) {
+              needPushModalHistAfterPop = false;
+              pushModalHistory();
+            }
+            return;
+          }
+          if ($("modalMask").classList.contains("open")) {
+            closeModal(false, true);
+          }
+        });
 
         $("viewRoot").addEventListener("click", (e) => {
           const retryEl = e.target.closest("[data-retry-chunk]");
@@ -6097,6 +6193,7 @@
             if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
             const layer = document.createElement("div");
             layer.className = "xmas-snow-layer";
+            layer.setAttribute("aria-hidden", "true");
             const glyphs = ["🎆", "✨", "✦", "🎊", "🏮", "★"];
             const colors = ["#fde047", "#fca5a5", "#ffffff", "#fed7aa", "#fef08a", "#e2e8f0"];
             for (let i = 0; i < 24; i++) {
@@ -6145,6 +6242,11 @@
           } catch (_e) {
             state.latest = null;
             state.allSummary = [];
+            state.summaryByName = new Map();
+            state.loadedRev = null;
+            state.loadedDetRev = null;
+            state.lastChromeSig = "";
+            state.prefetchStartedForRev = null;
             coldStartNoCache = true;
             try { localStorage.removeItem(CACHE_KEY_LATEST); } catch (_e2) {}
           }
@@ -6177,6 +6279,7 @@
             if (changed) {
               writeCache(CACHE_KEY_LATEST, freshLatest);
               hydrateLatest(freshLatest);
+              state.lastChromeSig = "";
               initMeta();
               render();
               // Refresh open modal seamlessly if background rev changed while user had a modal open!
