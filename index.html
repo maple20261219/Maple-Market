@@ -115,11 +115,6 @@
       box-shadow: 0 4px 16px rgba(250, 204, 21, 0.26);
     }
     .xmas-egg:active { transform: scale(0.985); }
-    .xmas-egg-main {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
     .xmas-egg-text {
       display: flex;
       flex-direction: row;
@@ -145,7 +140,6 @@
     .xmas-egg:hover .xmas-egg-hint { color: rgba(254, 249, 195, 0.9); }
     .xmas-svg { width: 20px; height: 23px; flex-shrink: 0; overflow: visible; }
     @media (min-width: 720px) {
-      .hero-right { width: auto; flex-shrink: 0; }
       .xmas-egg {
         width: auto;
         justify-content: flex-start;
@@ -366,9 +360,9 @@
     }
     .search-clear {
       position: absolute;
-      right: 5px;
-      width: 32px;
-      height: 32px;
+      right: 4px;
+      width: 34px;
+      height: 34px;
       border: none;
       border-radius: 50%;
       background: #e2e8f0;
@@ -381,12 +375,6 @@
       padding: 0;
     }
     .search-clear.show { display: inline-flex; }
-    @media (max-width: 767px) {
-      .dock.eq-open { position: static; }
-      .chip { padding: 6px 12px; min-height: 32px; }
-      .sel { height: 34px; }
-      .eq-toggle-btn { min-height: 34px; padding: 6px 11px; }
-    }
 
     /* Desktop Segmented Nav Tabs inside Dock (Version C structure, Version A navy tone) */
     .desktop-tabs {
@@ -589,9 +577,6 @@
       padding-top: 10px;
       border-top: 1px dashed var(--line);
     }
-    .recent-block-inner {
-      margin-top: 10px;
-    }
     .recent-head {
       display: flex;
       align-items: center;
@@ -753,10 +738,10 @@
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       box-shadow: 0 5px 14px rgba(15, 23, 42, 0.08);
     }
-    .item-card.is-oos .ic-name { color: #475569; }
-    .item-card.is-oos .ic-min { color: #64748b; }
+    .item-card.is-oos .ic-name { color: #334155; }
+    .item-card.is-oos .ic-min { color: #475569; }
     .item-card.is-oos .ic-min.has-cur-so { color: #b45309; }
-    .item-card.is-oos .ic-spot { color: #64748b; font-weight: 500; }
+    .item-card.is-oos .ic-spot { color: #475569; font-weight: 500; }
     .item-card.is-oos .item-ico {
       background: #f1f5f9;
       border-color: #cbd5e1;
@@ -782,7 +767,7 @@
     .oos-divider .oos-div-sub {
       font-size: 11.5px;
       font-weight: 400;
-      color: #64748b;
+      color: #475569;
     }
     @media (min-width: 720px) {
       .oos-divider .oos-div-sub { margin-left: auto; }
@@ -817,12 +802,12 @@
     }
     .tag.down { background: var(--down-bg); color: var(--down); font-weight: 700; }
     .tag.up { background: var(--up-bg); color: var(--up); font-weight: 700; }
-    .tag.flat { background: #f1f5f9; color: #64748b; }
+    .tag.flat { background: #f1f5f9; color: #475569; }
     .tag.bargain { background: var(--price-bg); color: #047857; font-weight: 600; }
     .tag.stock { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
     .tag.oos { background: #e2e8f0; color: #334155; font-weight: 700; }
     .tag.sold { background: #fef3c7; color: #b45309; }
-    .tag.hsold { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; font-weight: 600; }
+    .tag.hsold { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-weight: 600; }
     .tag.job { background: #eef2ff; color: #4338ca; font-weight: 600; }
     .tag.lv { background: #fff7ed; color: #c2410c; font-weight: 700; }
     .tag.delta-hi { background: #dcfce7; color: #15803d; font-weight: 700; }
@@ -1070,7 +1055,7 @@
       background: transparent;
       text-align: center;
     }
-    .eq-num input::placeholder { color: #cbd5e1; font-weight: 400; }
+    .eq-num input::placeholder { color: #64748b; font-weight: 400; }
     .eq-reset-btn {
       border: 1px solid #cbd5e1;
       background: #ffffff;
@@ -1380,6 +1365,7 @@
     }
     .modal-body {
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 14px 16px calc(24px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
@@ -1404,7 +1390,7 @@
     .stat-pill .val { font-size: 14px; font-weight: 800; color: var(--price); margin-top: 2px; }
     .stat-pill .val.navy { color: var(--navy); }
     .stat-pill .val.amber { color: #b45309; }
-    .stat-pill .sub { font-size: 10px; color: #64748b; margin-top: 2px; line-height: 1.2; }
+    .stat-pill .sub { font-size: 10px; color: #475569; margin-top: 2px; line-height: 1.2; }
 
     /* Interactive Trend Chart Box */
     .section-box {
@@ -1433,19 +1419,19 @@
       font-size: 11px;
     }
     .leg-btn {
-      border: 1px solid var(--line);
-      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
       border-radius: 999px;
-      padding: 2px 8px;
+      padding: 3px 9px;
       font-size: 11px;
-      color: var(--ink-2);
+      color: #475569;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      opacity: 0.45;
     }
-    .leg-btn.on { opacity: 1; background: #fff; border-color: #cbd5e1; font-weight: 600; }
+    .leg-btn:not(.on) .dot { opacity: 0.42; }
+    .leg-btn.on { background: #fff; border-color: #94a3b8; color: var(--ink); font-weight: 600; }
     .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
     .chart-wrap {
@@ -1565,7 +1551,7 @@
       .pcell.desk-only { display: flex; }
       .pcell-mob-cta { display: none; }
     }
-    @media (max-width: 359px) {
+    @media (max-width: 374px) {
       .pb-anchor-item svg { display: none; }
     }
     .pcell-top {
@@ -1638,9 +1624,9 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
-    .breadth-nums .u { color: #dc2626; }
-    .breadth-nums .f { color: #64748b; font-weight: 500; }
-    .breadth-nums .d { color: #059669; }
+    .breadth-nums .u { color: #b91c1c; }
+    .breadth-nums .f { color: #475569; font-weight: 500; }
+    .breadth-nums .d { color: #047857; }
     .anchor-mini-list { display: flex; flex-direction: column; gap: 3px; }
     .anchor-mini-row {
       display: flex;
@@ -1803,6 +1789,19 @@
     .pb-anchor-tag { font-size: 10.5px; color: var(--muted); }
     .pb-anchor-val { text-align: right; font-variant-numeric: tabular-nums; }
     .pb-anchor-p { font-size: 13.5px; font-weight: 800; color: var(--price); line-height: 1.15; }
+    .kpi-val.wrap-txt { white-space: normal; line-height: 1.35; }
+
+    /* Mobile Touch Targets & Sticky Behavior (placed AFTER base rules so cascade wins cleanly) */
+    @media (max-width: 767px) {
+      .dock.eq-open { position: static; }
+      .chip { padding: 6px 12px; min-height: 34px; }
+      .sel { height: 36px; }
+      .eq-toggle-btn { min-height: 36px; padding: 6px 11px; }
+      .bento-more { min-height: 36px; padding: 6px 8px; display: inline-flex; align-items: center; }
+      .pb-tab { min-height: 34px; padding: 6px 11px; }
+      .hbadge-btn { min-height: 34px; padding: 5px 11px; }
+      .stab { min-height: 36px; padding: 7px 13px; }
+    }
   </style>
 </head>
 <body>
@@ -2000,8 +1999,8 @@
         allSummary: [],
         summaryByName: new Map(),
         history: null,
-        histShards: new Map(),
-        histPromises: new Map(),
+        historyLoaded: false,
+        historyPromise: null,
         oosLoaded: false,
         oosPromise: null,
         listingsLoaded: false,
@@ -2009,6 +2008,8 @@
         detailLoaded: false,
         detailPromise: null,
         loadedRev: null,
+        loadedDetRev: null,
+        prefetchStartedForRev: null,
         lastOpener: null,
         lastChromeSig: "",
         currentList: [],
@@ -2060,11 +2061,15 @@
       );
       const ICON_DB_NAME = "ms_icon_cache_v1";
       const ICON_STORE = "sheets";
+      const DATA_DB_NAME = "ms_data_cache_v1";
+      const DATA_STORE = "chunks";
       let activeIconDb = null;
+      let activeDataDb = null;
+      let coldStartNoCache = false;
       const loadedSheetVars = new Map();
       const activeSheetUrls = new Map();
       const activeBlobUrls = new Map();
-      const inflightSheetUrls = new Set();
+      const inflightSheetPromises = new Map();
       const $ = (id) => document.getElementById(id);
 
       function num(v, def) {
@@ -2072,13 +2077,13 @@
         return Number.isFinite(n) ? n : (def !== undefined ? def : 0);
       }
 
-      function histShardId(name, nShards) {
-        const n = nShards || 16;
-        let h = 2166136261 >>> 0;
-        for (const ch of String(name || "")) {
-          h = Math.imul((h ^ ch.codePointAt(0)) >>> 0, 16777619) >>> 0;
-        }
-        return (h % n).toString(16);
+      function setBackgroundInert(on) {
+        const els = document.querySelectorAll("header.hero, section.dock, main.main, nav.mobile-nav");
+        els.forEach((el) => {
+          try { el.inert = Boolean(on); } catch (_e) {}
+          if (on) el.setAttribute("aria-hidden", "true");
+          else el.removeAttribute("aria-hidden");
+        });
       }
 
       /* ===================== Fault-Isolated Cloud Telemetry (Zero-Blocking) ===================== */
@@ -2191,7 +2196,7 @@
       function loadCachedCloudHot() {
         const cached = readCache(CACHE_KEY_CLOUD_HOT);
         if (cached && Array.isArray(cached.items) && Number(cached.ts || 0) > Date.now() - 6 * 3600 * 1000) {
-          state.cloudHot = cached.items;
+          state.cloudHot = cached.items.filter((x) => x && typeof x === "object" && typeof x.n === "string");
           return cached;
         }
         return null;
@@ -2346,68 +2351,151 @@
           });
       }
 
+      function openDataDb() {
+        if (activeDataDb) return Promise.resolve(activeDataDb);
+        return new Promise((resolve) => {
+          if (typeof indexedDB === "undefined") {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(DATA_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(DATA_STORE)) {
+                db.createObjectStore(DATA_STORE);
+              }
+            };
+            req.onsuccess = () => {
+              activeDataDb = req.result;
+              activeDataDb.onversionchange = () => {
+                try { activeDataDb.close(); } catch (_e) {}
+                activeDataDb = null;
+              };
+              resolve(activeDataDb);
+            };
+            req.onerror = () => resolve(null);
+          } catch (_e) {
+            resolve(null);
+          }
+        });
+      }
+
+      function idbGetDataChunk(key, expectedRev) {
+        if (!expectedRev) return Promise.resolve(null);
+        return openDataDb().then(
+          (db) =>
+            new Promise((resolve) => {
+              if (!db) { resolve(null); return; }
+              try {
+                const tx = db.transaction(DATA_STORE, "readonly");
+                const req = tx.objectStore(DATA_STORE).get(key);
+                req.onsuccess = () => {
+                  const rec = req.result;
+                  if (rec && rec.rev === expectedRev && rec.data) resolve(rec.data);
+                  else resolve(null);
+                };
+                req.onerror = () => resolve(null);
+              } catch (_e) {
+                resolve(null);
+              }
+            })
+        );
+      }
+
+      function idbPutDataChunk(key, rev, data) {
+        if (!rev || !data) return;
+        openDataDb().then((db) => {
+          if (!db) return;
+          try {
+            const tx = db.transaction(DATA_STORE, "readwrite");
+            tx.objectStore(DATA_STORE).put({ rev, data }, key);
+          } catch (_e) {
+            /* ignore quota/private-mode errors */
+          }
+        });
+      }
+
       function ensureIconSheetLoaded(sIdx) {
         const idx = num(sIdx, -1);
-        if (idx < 0) return;
+        if (idx < 0) return Promise.resolve();
         const rawUrl = activeSheetUrls.get(idx);
-        if (!rawUrl || !SAFE_SHEET_URL_RE.test(rawUrl)) return;
-        if (loadedSheetVars.get(idx) === rawUrl) return;
+        if (!rawUrl || !SAFE_SHEET_URL_RE.test(rawUrl)) return Promise.resolve();
+        if (loadedSheetVars.get(idx) === rawUrl) return Promise.resolve();
         if (rawUrl.startsWith("data:")) {
           setSheetCssVar(idx, rawUrl, false);
           loadedSheetVars.set(idx, rawUrl);
-          return;
+          return Promise.resolve();
         }
         if (location.protocol === "file:") {
           setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
           loadedSheetVars.set(idx, rawUrl);
-          return;
+          return Promise.resolve();
         }
-        if (inflightSheetUrls.has(rawUrl)) return;
-        inflightSheetUrls.add(rawUrl);
+        if (inflightSheetPromises.has(rawUrl)) return inflightSheetPromises.get(rawUrl);
         const keepKeys = new Set(activeSheetUrls.values());
-        openIconDb().then((db) => {
-          if (activeSheetUrls.get(idx) !== rawUrl) {
-            inflightSheetUrls.delete(rawUrl);
-            return;
-          }
-          idbGetBlob(db, rawUrl).then((cachedBlob) => {
-            if (activeSheetUrls.get(idx) !== rawUrl) {
-              inflightSheetUrls.delete(rawUrl);
-              return;
-            }
-            if (cachedBlob instanceof Blob && cachedBlob.size > 100) {
-              const objUrl = URL.createObjectURL(cachedBlob);
-              setSheetCssVar(idx, objUrl, true);
-              loadedSheetVars.set(idx, rawUrl);
-              inflightSheetUrls.delete(rawUrl);
-              return;
-            }
-            fetchBlobWithTimeout(ASSET_PREFIX + rawUrl, 10000)
-              .then((blob) => {
-                inflightSheetUrls.delete(rawUrl);
-                if (activeSheetUrls.get(idx) !== rawUrl) return;
-                if (!(blob instanceof Blob) || blob.size < 100) {
-                  setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
-                  loadedSheetVars.set(idx, rawUrl);
-                  return;
-                }
-                const objUrl = URL.createObjectURL(blob);
-                setSheetCssVar(idx, objUrl, true);
-                loadedSheetVars.set(idx, rawUrl);
-                idbPutBlob(db, rawUrl, blob, keepKeys);
-              })
-              .catch(() => {
-                inflightSheetUrls.delete(rawUrl);
-                if (activeSheetUrls.get(idx) !== rawUrl) return;
+        const fetchAndCache = (dbOpt) =>
+          fetchBlobWithTimeout(ASSET_PREFIX + rawUrl, 10000)
+            .then((blob) => {
+              if (activeSheetUrls.get(idx) !== rawUrl) return;
+              if (!(blob instanceof Blob) || blob.size < 100) {
                 setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
                 loadedSheetVars.set(idx, rawUrl);
-              });
+                return;
+              }
+              const objUrl = URL.createObjectURL(blob);
+              setSheetCssVar(idx, objUrl, true);
+              loadedSheetVars.set(idx, rawUrl);
+              if (dbOpt) {
+                idbPutBlob(dbOpt, rawUrl, blob, keepKeys);
+              } else {
+                openIconDb().then((db) => idbPutBlob(db, rawUrl, blob, keepKeys));
+              }
+            })
+            .catch(() => {
+              if (activeSheetUrls.get(idx) !== rawUrl) return;
+              setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
+              loadedSheetVars.set(idx, rawUrl);
+            });
+
+        // Cold first visit with no localStorage cache: skip awaiting IndexedDB open/read on Sheet 0
+        // so hero/first-page icons start fetching immediately (~400ms faster icon paint on 4G!)
+        let p;
+        if (idx === 0 && coldStartNoCache) {
+          coldStartNoCache = false;
+          p = fetchAndCache(null);
+        } else {
+          p = openIconDb().then((db) => {
+            if (activeSheetUrls.get(idx) !== rawUrl) return;
+            return idbGetBlob(db, rawUrl).then((cachedBlob) => {
+              if (activeSheetUrls.get(idx) !== rawUrl) return;
+              if (cachedBlob instanceof Blob && cachedBlob.size > 100) {
+                const objUrl = URL.createObjectURL(cachedBlob);
+                setSheetCssVar(idx, objUrl, true);
+                loadedSheetVars.set(idx, rawUrl);
+                return;
+              }
+              return fetchAndCache(db);
+            });
           });
+        }
+        p = p.finally(() => {
+          inflightSheetPromises.delete(rawUrl);
         });
+        inflightSheetPromises.set(rawUrl, p);
+        return p;
       }
 
       function initIconSheets() {
         const sheets = (state.latest && state.latest.icon_sheets) || [];
+        // Prune stale sheet indices if icon count shrank across exports
+        for (const oldIdx of Array.from(activeSheetUrls.keys())) {
+          if (oldIdx >= sheets.length) {
+            setSheetCssVar(oldIdx, "", false);
+            activeSheetUrls.delete(oldIdx);
+            loadedSheetVars.delete(oldIdx);
+          }
+        }
         sheets.forEach((entry, sIdx) => {
           const rawUrl = entry && typeof entry[0] === "string" ? entry[0] : "";
           if (!rawUrl || !SAFE_SHEET_URL_RE.test(rawUrl)) return;
@@ -2417,9 +2505,13 @@
             loadedSheetVars.delete(sIdx);
           }
         });
-        // Eagerly load ONLY Sheet 0 (~27 KB, covers 100% of first-page UI + dashboard);
-        // Sheet 1 & Sheet 2 (~232 KB) load strictly on-demand when an item references them!
-        if (sheets.length > 0) ensureIconSheetLoaded(0);
+        // Eagerly load ONLY Sheet 0 (~25 KB, covers 100% of first-page UI + dashboard);
+        // start background data prefetch ONLY after Sheet 0 resolves so it never steals first-paint bandwidth!
+        if (sheets.length > 0) {
+          ensureIconSheetLoaded(0).finally(() => triggerPostPaintPrefetch());
+        } else {
+          triggerPostPaintPrefetch();
+        }
       }
 
       function getItemMeta(itemName) {
@@ -2455,19 +2547,23 @@
         const out = [];
         const usedNames = new Set();
 
-        // 1. Prioritize real cloud search/click leaderboard (STRICT canonical item match only — blocks token spam!)
+        // 1. Prioritize real cloud search/click leaderboard (STRICT canonical match + >=3 hits + max 8/14 & <=3/cat!)
         const cloudList = Array.isArray(state.cloudHot) ? state.cloudHot : [];
+        const cloudCatCounts = new Map();
         for (const row of cloudList) {
-          if (out.length >= 14) break;
+          if (out.length >= 8) break;
+          if (!row || typeof row !== "object") continue;
           const kw = String(row.n || "").trim();
-          if (!kw || usedNames.has(kw)) continue;
+          const hits = num(row.th, 0);
+          if (!kw || hits < 3 || usedNames.has(kw)) continue;
           const exact = summaryByName.get(kw);
-          if (exact && !exact.oos) {
-            out.push(Object.assign({}, exact, { _cloudHits: num(row.th, 0), _cloudHot: true }));
-            usedNames.add(kw);
-          }
+          if (!exact || exact.oos) continue;
+          if (num(exact.min, 0) < 5000 && num(exact.so, 0) < 20) continue;
+          if ((cloudCatCounts.get(exact.c) || 0) >= 3) continue;
+          out.push(Object.assign({}, exact, { _cloudHits: hits, _cloudHot: true }));
+          usedNames.add(kw);
+          cloudCatCounts.set(exact.c, (cloudCatCounts.get(exact.c) || 0) + 1);
         }
-        if (out.length >= 14) return out;
 
         // 2. Seamlessly pad remaining slots with local market supply/sold heat (also serves as 100% fallback!)
         const heatScore = (x) => {
@@ -2637,25 +2733,33 @@
           return bi;
         };
         svg.addEventListener("mousemove", (e) => pick(locate(e.clientX)));
-        let sx = 0, sy = 0, moved = false, scrubbing = false;
+        let sx = 0, sy = 0, activeTouch = false, moved = false, axis = null;
         svg.addEventListener("touchstart", (e) => {
           if (!e.touches[0]) return;
           sx = e.touches[0].clientX;
           sy = e.touches[0].clientY;
+          activeTouch = true;
           moved = false;
-          scrubbing = false;
+          axis = null;
         }, { passive: true });
         svg.addEventListener("touchmove", (e) => {
-          if (!e.touches[0]) return;
+          if (!activeTouch || !e.touches[0]) return;
           const dx = Math.abs(e.touches[0].clientX - sx);
           const dy = Math.abs(e.touches[0].clientY - sy);
           if (dx > 6 || dy > 6) moved = true;
-          if (!scrubbing && dx > dy && dx > 8) scrubbing = true;
-          if (scrubbing) pick(locate(e.touches[0].clientX));
+          if (axis === null && (dx > 8 || dy > 8)) {
+            axis = dx >= dy ? "x" : "y";
+          }
+          if (axis === "x") pick(locate(e.touches[0].clientX));
         }, { passive: true });
-        svg.addEventListener("touchend", () => {
-          if (!moved && sx) pick(locate(sx));
-        }, { passive: true });
+        const endTouch = (isCancel) => {
+          if (activeTouch && !isCancel && !moved) pick(locate(sx));
+          activeTouch = false;
+          moved = false;
+          axis = null;
+        };
+        svg.addEventListener("touchend", () => endTouch(false), { passive: true });
+        svg.addEventListener("touchcancel", () => endTouch(true), { passive: true });
       }
 
       function mountInteractiveCpiChart(container, pulse) {
@@ -2692,8 +2796,8 @@
         }
         const y100 = yAt(100);
         grid += `<line x1="${padL}" y1="${y100.toFixed(1)}" x2="${W - padR}" y2="${y100.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="5,3" stroke-width="1.2"/>`;
-        grid += `<rect x="${padL + 3}" y="${(y100 - 13).toFixed(1)}" width="40" height="12" rx="3" fill="rgba(255,255,255,0.88)"/>`;
-        grid += `<text x="${padL + 6}" y="${(y100 - 3.5).toFixed(1)}" text-anchor="start" font-size="9.5" font-weight="600" fill="#526071">基期100</text>`;
+        const baseBadgeSvg = `<rect x="${(W - padR - 43).toFixed(1)}" y="${(y100 - 14).toFixed(1)}" width="42" height="13" rx="3" fill="rgba(255,255,255,0.92)" stroke="#e2e8f0" stroke-width="0.7"/>` +
+          `<text x="${(W - padR - 22).toFixed(1)}" y="${(y100 - 4.5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475569">基期100</text>`;
 
         let xLab = "";
         const step = Math.max(1, Math.ceil((ds.length - 1) / 5));
@@ -2727,6 +2831,7 @@
               ${poly("cpi_mat", "#4f46e5", 1.7, "8,3,2,3")}
               ${poly("cpi", "#0f766e", 2.8, "")}
               ${dots}
+              ${baseBadgeSvg}
               <line id="cpiCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
               ${xLab}
             </svg>
@@ -2793,6 +2898,7 @@
         for (const [sv, sy] of sellTicks) {
           grid += `<text x="${W - padR + 5}" y="${(sy + 3.5).toFixed(1)}" font-size="9.5" fill="#2563eb">${sv}%</text>`;
         }
+        grid += `<line x1="${padL}" y1="${(padT + ph).toFixed(1)}" x2="${W - padR}" y2="${(padT + ph).toFixed(1)}" stroke="#cbd5e1" stroke-width="1"/>`;
 
         let xLab = "";
         const step = Math.max(1, Math.ceil((ds.length - 1) / 5));
@@ -2951,7 +3057,7 @@
           el.addEventListener("click", () => {
             const q = el.dataset.pulseQ || "";
             if (!q) return;
-            closeModal();
+            closeModal(true);
             clearAllFilters(true);
             state.tab = "summary";
             $("searchInput").value = q;
@@ -2960,10 +3066,12 @@
             state.limit = 60;
             render();
             window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(() => { try { $("searchInput").focus(); } catch (_e) {} }, 0);
           });
         });
         $("modalMask").classList.add("open");
         $("modalBody").scrollTop = 0;
+        setBackgroundInert(true);
         document.body.style.overflow = "hidden";
         setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
       }
@@ -3272,24 +3380,47 @@
           Boolean(meta.w) ||
           (meta.id != null && Number(meta.id) >= 1300000 && Number(meta.id) < 1500000) ||
           Boolean(meta.spd);
-        const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖" || (isWeapon && Number(meta.base.matk || 0) >= 50);
+        const baseAtk = Number(meta.base.atk || 0);
+        const baseMatk = Number(meta.base.matk || 0);
+        const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖" || (isWeapon && baseMatk >= 50 && baseMatk > baseAtk);
         const badges = [];
 
-        // 1. ATK / MATK roll evaluation (calibrated for low-base accessories & dual ATK+MATK weapons like 黑雨伞)
+        // 1. ATK / MATK roll evaluation (calibrated for dual-stat weapons like 绯红弯刃 102攻/89魔 & 黑雨伞 50攻/50魔)
         let kindLbl = "";
         let stdVal = null;
         let curVal = null;
-        if (isMageWeapon && meta.base.matk != null && eqd.matk != null) {
+        if (
+          isWeapon &&
+          meta.base.atk != null &&
+          eqd.atk != null &&
+          meta.base.matk != null &&
+          eqd.matk != null &&
+          baseAtk === baseMatk
+        ) {
+          const bA = statRollBounds(baseAtk, canCraft, 3);
+          const bM = statRollBounds(baseMatk, canCraft, 3);
+          const gapA = bA.maxHi - Number(eqd.atk);
+          const gapM = bM.maxHi - Number(eqd.matk);
+          if (gapM < gapA) {
+            kindLbl = "魔";
+            stdVal = baseMatk;
+            curVal = Number(eqd.matk);
+          } else {
+            kindLbl = "攻";
+            stdVal = baseAtk;
+            curVal = Number(eqd.atk);
+          }
+        } else if (isMageWeapon && meta.base.matk != null && eqd.matk != null) {
           kindLbl = "魔";
-          stdVal = Number(meta.base.matk);
+          stdVal = baseMatk;
           curVal = Number(eqd.matk);
         } else if (meta.base.atk != null && eqd.atk != null) {
           kindLbl = "攻";
-          stdVal = Number(meta.base.atk);
+          stdVal = baseAtk;
           curVal = Number(eqd.atk);
         } else if (meta.base.matk != null && eqd.matk != null) {
           kindLbl = "魔";
-          stdVal = Number(meta.base.matk);
+          stdVal = baseMatk;
           curVal = Number(eqd.matk);
         }
 
@@ -3376,8 +3507,18 @@
 
       function renderItemDescHtml(desc) {
         if (!desc) return "";
-        const escaped = esc(desc);
-        return escaped.replace(/#c([^#\n]+)#/gi, '<span class="info-hl">$1</span>').replace(/#c([^#\n]+)/gi, '<span class="info-hl">$1</span>');
+        // Parse #c...# highlights BEFORE HTML escaping so apostrophes (&#39;) never break '#' closing tags
+        const re = /#c([^#\n]+)(?:#|$)/gi;
+        let out = "";
+        let lastIdx = 0;
+        let m;
+        while ((m = re.exec(desc)) !== null) {
+          if (m.index > lastIdx) out += esc(desc.slice(lastIdx, m.index));
+          out += `<span class="info-hl">${esc(m[1])}</span>`;
+          lastIdx = re.lastIndex;
+        }
+        if (lastIdx < desc.length) out += esc(desc.slice(lastIdx));
+        return out;
       }
 
       function renderItemEncyclopediaBox(itemName) {
@@ -3623,9 +3764,11 @@
       }
 
       function hydrateLatest(rawLatest) {
-        const isSplit = Boolean(rawLatest.meta && rawLatest.meta.split);
+        const isSplit = location.protocol !== "file:" && Boolean(rawLatest.meta && rawLatest.meta.split);
         const rev = (rawLatest.meta && rawLatest.meta.rev) || "";
+        const detRev = (rawLatest.meta && rawLatest.meta.det_rev) || rev;
         const revChanged = rev !== state.loadedRev;
+        const detRevChanged = detRev !== state.loadedDetRev;
         if (!rawLatest.info) rawLatest.info = {};
         if (!Array.isArray(rawLatest.listings)) rawLatest.listings = [];
         if (!Array.isArray(rawLatest.sold_out)) rawLatest.sold_out = [];
@@ -3636,19 +3779,33 @@
             state.oosPromise = null;
             state.listingsLoaded = false;
             state.listingsPromise = null;
-            state.detailLoaded = false;
-            state.detailPromise = null;
-            state.histShards.clear();
-            state.histPromises.clear();
+            state.history = null;
+            state.historyLoaded = false;
+            state.historyPromise = null;
+            state.prefetchStartedForRev = null;
           } else if (state.latest) {
-            // Preserve already lazy-loaded chunks for the same rev
             if (state.listingsLoaded && state.latest.listings.length) {
               rawLatest.listings = state.latest.listings;
               rawLatest.sold_out = state.latest.sold_out;
             }
-            if (state.detailLoaded || state.oosLoaded) {
-              for (const [k, v] of Object.entries(state.latest.info || {})) {
+          }
+          if (detRevChanged) {
+            state.detailLoaded = false;
+            state.detailPromise = null;
+          }
+          // Preserve encyclopedia details & OOS info when still valid
+          if (state.latest && (state.detailLoaded || (!revChanged && state.oosLoaded))) {
+            for (const [k, v] of Object.entries(state.latest.info || {})) {
+              if (!revChanged && state.oosLoaded) {
                 rawLatest.info[k] = Object.assign({}, v, rawLatest.info[k] || {});
+              } else if (state.detailLoaded && !detRevChanged) {
+                const detOnly = {};
+                for (const dk of ["desc", "drops", "card", "make", "req"]) {
+                  if (v && v[dk] !== undefined) detOnly[dk] = v[dk];
+                }
+                if (Object.keys(detOnly).length) {
+                  rawLatest.info[k] = Object.assign({}, detOnly, rawLatest.info[k] || {});
+                }
               }
             }
           }
@@ -3656,11 +3813,13 @@
           state.oosLoaded = true;
           state.listingsLoaded = true;
           state.detailLoaded = true;
+          state.historyLoaded = Boolean(state.history);
           rawLatest.listings.forEach(normalizeListingRow);
         }
 
         state.latest = rawLatest;
         state.loadedRev = rev;
+        state.loadedDetRev = detRev;
 
         const baseSummary = rawLatest.summary.map((x) => normalizeSummaryItem(x, rawLatest.info));
         if (isSplit && !revChanged && state.oosLoaded && state.allSummary.length > baseSummary.length) {
@@ -3677,11 +3836,27 @@
         return rev ? "?v=" + encodeURIComponent(rev) : "";
       }
 
+      function detRevQuery() {
+        const rev = (state.latest && state.latest.meta && (state.latest.meta.det_rev || state.latest.meta.rev)) || "";
+        return rev ? "?v=" + encodeURIComponent(rev) : "";
+      }
+
+      function isSplitMode() {
+        return Boolean(location.protocol !== "file:" && state.latest && state.latest.meta && state.latest.meta.split);
+      }
+
       function ensureOosLoaded() {
-        if (state.oosLoaded || !state.latest || !state.latest.meta.split) return Promise.resolve();
+        if (state.oosLoaded || !isSplitMode()) return Promise.resolve();
         if (state.oosPromise) return state.oosPromise;
         const targetRev = state.loadedRev;
-        state.oosPromise = fetchJsonWithRetry(DATA_BASE + "/oos.json" + revQuery(), 10000, 1)
+        state.oosPromise = idbGetDataChunk("oos", targetRev)
+          .then((cached) => {
+            if (cached) return cached;
+            return fetchJsonWithRetry(DATA_BASE + "/oos.json" + revQuery(), 10000, 1).then((fresh) => {
+              idbPutDataChunk("oos", targetRev, fresh);
+              return fresh;
+            });
+          })
           .then((oos) => {
             if (state.loadedRev !== targetRev) return;
             if (oos && oos.info && typeof oos.info === "object") {
@@ -3695,28 +3870,78 @@
             state.allSummary = inStockOnly.concat(normOos);
             state.summaryByName = new Map(state.allSummary.map((x) => [x.n, x]));
             state.oosLoaded = true;
-            // Refresh UI only if user is actively searching, viewing listings empty-state, or scrolled past in-stock
-            if (state.query.trim() || (state.tab === "summary" && state.limit >= inStockOnly.length)) {
+
+            if (state.tab === "summary") {
+              const nextList = getFilteredSummary();
+              const nextInC = nextList.filter((x) => !x.oos).length;
+              const nextOosC = nextList.length - nextInC;
+              // Re-render if searching, reached/past in-stock end, or current page has free slots for newly loaded OOS
+              if (
+                state.query.trim() ||
+                state.renderedCount >= nextInC ||
+                state.limit >= nextInC ||
+                (state.renderedCount < state.limit && nextList.length > state.renderedCount)
+              ) {
+                render();
+              } else {
+                // Keep DOM intact without flicker while updating currentList, remaining button count & meta!
+                state.currentList = nextList;
+                if (state.summaryRenderCtx) {
+                  state.summaryRenderCtx.inStockTotal = nextInC;
+                  state.summaryRenderCtx.oosTotal = nextOosC;
+                }
+                $("resultMeta").textContent =
+                  nextInC > 0 && nextOosC > 0
+                    ? `共 ${nextInC} 种在售 · ${nextOosC} 种历史无货`
+                    : nextOosC > 0
+                      ? `共 ${nextOosC} 种历史无货（当前暂无在售）`
+                      : `共 ${nextList.length} 种物品`;
+                const rem = nextList.length - state.renderedCount;
+                const wrap = $("loadMoreWrap");
+                if (rem > 0) {
+                  if (wrap) {
+                    const btn = $("loadMoreBtn");
+                    if (btn) btn.textContent = `加载更多（剩余 ${rem} 种）`;
+                  } else if ($("cardsGrid")) {
+                    $("viewRoot").insertAdjacentHTML(
+                      "beforeend",
+                      `<div class="load-more-wrap" id="loadMoreWrap"><button type="button" class="btn-more" id="loadMoreBtn">加载更多（剩余 ${rem} 种）</button></div>`
+                    );
+                  }
+                } else if (wrap) {
+                  wrap.remove();
+                }
+              }
+            } else if (state.tab === "listings" && state.query.trim() && state.currentList.length === 0) {
               render();
-            } else if (state.tab === "summary") {
-              const inC = inStockOnly.length;
-              const oosC = normOos.length;
-              if (!state.cat && countActiveEquipFilters() === 0) {
-                $("resultMeta").textContent = `共 ${inC} 种在售 · ${oosC} 种历史无货`;
+            }
+
+            // Refresh open modal if user opened an OOS item from movers.hot_sold before oos.json arrived
+            if (state.activeItem && $("modalMask").classList.contains("open")) {
+              const opened = state.summaryByName.get(state.activeItem);
+              if (opened && opened.oos) {
+                openItemModal(state.activeItem, true);
               }
             }
           })
           .catch(() => {
-            state.oosPromise = null;
+            if (state.loadedRev === targetRev) state.oosPromise = null;
           });
         return state.oosPromise;
       }
 
       function ensureListingsLoaded() {
-        if (state.listingsLoaded || !state.latest || !state.latest.meta.split) return Promise.resolve();
+        if (state.listingsLoaded || !isSplitMode()) return Promise.resolve();
         if (state.listingsPromise) return state.listingsPromise;
         const targetRev = state.loadedRev;
-        state.listingsPromise = fetchJsonWithRetry(DATA_BASE + "/listings.json" + revQuery(), 10000, 2)
+        state.listingsPromise = idbGetDataChunk("listings", targetRev)
+          .then((cached) => {
+            if (cached) return cached;
+            return fetchJsonWithRetry(DATA_BASE + "/listings.json" + revQuery(), 10000, 2).then((fresh) => {
+              idbPutDataChunk("listings", targetRev, fresh);
+              return fresh;
+            });
+          })
           .then((data) => {
             if (state.loadedRev !== targetRev) return;
             state.latest.listings = Array.isArray(data && data.listings) ? data.listings.map(normalizeListingRow) : [];
@@ -3725,23 +3950,45 @@
             if (state.tab === "listings" || countActiveEquipFilters() > 0 || isEquipSort(state.sort)) {
               render();
             }
+            // Partial update of modal stalls ONLY — preserves interactive trend chart hover & keyboard focus!
             if (state.activeItem && $("modalMask").classList.contains("open")) {
-              openItemModal(state.activeItem, true);
+              const sw = $("modalStallsWrap");
+              if (sw) sw.innerHTML = renderModalStallsHtml(state.activeItem);
             }
           })
           .catch(() => {
-            state.listingsPromise = null;
+            if (state.loadedRev === targetRev) {
+              state.listingsPromise = null;
+              if (state.tab === "listings" || (state.tab === "summary" && (countActiveEquipFilters() > 0 || isEquipSort(state.sort)))) {
+                $("viewRoot").innerHTML =
+                  '<div class="empty">⚠️ 在售明细加载超时，请检查网络后重试<div style="margin-top:10px"><button type="button" class="btn-more" data-retry-chunk="listings">点击重试</button></div></div>';
+              }
+              if (state.activeItem && $("modalMask").classList.contains("open")) {
+                const sw = $("modalStallsWrap");
+                if (sw) {
+                  sw.innerHTML =
+                    '<div class="section-box"><div class="empty" style="padding:14px">⚠️ 在售摊位加载超时 <button type="button" class="btn-more" style="margin-left:8px;padding:4px 12px" data-retry-chunk="listings">重试</button></div></div>';
+                }
+              }
+            }
           });
         return state.listingsPromise;
       }
 
       function ensureDetailLoaded() {
-        if (state.detailLoaded || !state.latest || !state.latest.meta.split) return Promise.resolve();
+        if (state.detailLoaded || !isSplitMode()) return Promise.resolve();
         if (state.detailPromise) return state.detailPromise;
-        const targetRev = state.loadedRev;
-        state.detailPromise = fetchJsonWithRetry(DATA_BASE + "/info_detail.json" + revQuery(), 10000, 1)
+        const targetDetRev = state.loadedDetRev;
+        state.detailPromise = idbGetDataChunk("info_detail", targetDetRev)
+          .then((cached) => {
+            if (cached) return cached;
+            return fetchJsonWithRetry(DATA_BASE + "/info_detail.json" + detRevQuery(), 10000, 1).then((fresh) => {
+              idbPutDataChunk("info_detail", targetDetRev, fresh);
+              return fresh;
+            });
+          })
           .then((data) => {
-            if (state.loadedRev !== targetRev) return;
+            if (state.loadedDetRev !== targetDetRev) return;
             const detMap = (data && data.detail) || {};
             for (const [k, v] of Object.entries(detMap)) {
               state.latest.info[k] = Object.assign({}, state.latest.info[k] || {}, v);
@@ -3756,48 +4003,56 @@
             }
           })
           .catch(() => {
-            state.detailPromise = null;
+            if (state.loadedDetRev === targetDetRev) state.detailPromise = null;
           });
         return state.detailPromise;
       }
 
-      function ensureItemHistoryLoaded(itemName) {
-        if (state.history) return Promise.resolve(state.history);
-        const nShards = (state.latest && state.latest.meta && state.latest.meta.hist_shards) || 16;
-        const sid = histShardId(itemName, nShards);
-        if (state.histShards.has(sid)) return Promise.resolve(state.histShards.get(sid));
-        if (state.histPromises.has(sid)) return state.histPromises.get(sid);
+      function ensureHistoryLoaded() {
+        if (state.historyLoaded && state.history) return Promise.resolve(state.history);
+        if (!isSplitMode()) return Promise.resolve(state.history);
+        if (state.historyPromise) return state.historyPromise;
         const targetRev = state.loadedRev;
-        const p = fetchJsonWithRetry(DATA_BASE + `/hist/${sid}.json` + revQuery(), 10000, 2)
-          .then((shard) => {
-            if (state.loadedRev === targetRev) {
-              state.histShards.set(sid, shard);
-            }
-            state.histPromises.delete(sid);
-            if (state.activeItem === itemName && $("modalMask").classList.contains("open")) {
+        state.historyPromise = idbGetDataChunk("history", targetRev)
+          .then((cached) => {
+            if (cached) return cached;
+            return fetchJsonWithRetry(DATA_BASE + "/history.json" + revQuery(), 12000, 2).then((fresh) => {
+              idbPutDataChunk("history", targetRev, fresh);
+              return fresh;
+            });
+          })
+          .then((hist) => {
+            if (state.loadedRev !== targetRev) return hist;
+            state.history = hist;
+            state.historyLoaded = true;
+            if (state.activeItem && $("modalMask").classList.contains("open")) {
               const ca = $("chartArea");
-              if (ca) buildTrendChart(ca, itemName);
+              if (ca) buildTrendChart(ca, state.activeItem);
             }
-            return shard;
+            return hist;
           })
           .catch((err) => {
-            state.histPromises.delete(sid);
+            if (state.loadedRev === targetRev) state.historyPromise = null;
             throw err;
           });
-        state.histPromises.set(sid, p);
-        return p;
+        return state.historyPromise;
       }
 
-      function scheduleIdlePrefetch() {
-        if (!state.latest || !state.latest.meta.split || location.protocol === "file:") return;
+      function triggerPostPaintPrefetch() {
+        if (!isSplitMode()) return;
+        const rev = state.loadedRev;
+        if (!rev || state.prefetchStartedForRev === rev) return;
+        state.prefetchStartedForRev = rev;
+        // Silently warm all 4 secondary chunks over the already-open HTTP/2 connection & cache in IDB
+        // so tapping ANY item detail on mobile opens trend chart + stalls + encyclopedia in 0 ms!
         const run = () => {
+          if (state.loadedRev !== rev) return;
           ensureOosLoaded();
+          ensureListingsLoaded();
+          ensureDetailLoaded();
+          ensureHistoryLoaded().catch(() => {});
         };
-        if (typeof requestIdleCallback === "function") {
-          requestIdleCallback(run, { timeout: 2200 });
-        } else {
-          setTimeout(run, 1200);
-        }
+        setTimeout(run, 120);
       }
 
       function setSyncNotice(msg, isWarn) {
@@ -3854,21 +4109,29 @@
           try { activeIconDb.close(); } catch (_e) {}
           activeIconDb = null;
         }
+        if (activeDataDb) {
+          try { activeDataDb.close(); } catch (_e) {}
+          activeDataDb = null;
+        }
         let done = false;
         const finish = () => {
           if (done) return;
           done = true;
           loadedSheetVars.clear();
-          inflightSheetUrls.clear();
+          inflightSheetPromises.clear();
           location.reload();
         };
         if (typeof indexedDB !== "undefined") {
           try {
-            const req = indexedDB.deleteDatabase(ICON_DB_NAME);
-            req.onsuccess = finish;
-            req.onerror = finish;
-            req.onblocked = finish;
-            setTimeout(finish, 800);
+            let pending = 2;
+            const step = () => { if (--pending <= 0) finish(); };
+            for (const dbName of [ICON_DB_NAME, DATA_DB_NAME]) {
+              const req = indexedDB.deleteDatabase(dbName);
+              req.onsuccess = step;
+              req.onerror = step;
+              req.onblocked = step;
+            }
+            setTimeout(finish, 900);
             return;
           } catch (_e) {
             /* fall through */
@@ -3912,8 +4175,8 @@
           date: "2027-01-02",
           latest: true,
           notes: [
-            "全面升级首屏加载速度：核心行情瘦身并支持在售明细、图鉴详情、历史走势与图标按需分片加载，移动端冷启动流量减少约 80%",
-            "优化大盘晴雨表、板块资金流向、白板武器捡漏与综合参考价算法，进一步减少极端标价与长期未售摊位的干扰",
+            "全面提速首屏与详情页加载：核心首屏极致瘦身，并在首屏就绪后后台静默预热行情走势与明细并本地持久缓存，移动端秒开首屏、点开趋势图零等待",
+            "优化大盘晴雨表、板块资金流向、双攻武器评级、白板武器捡漏与综合参考价算法，进一步减少极端标价与长期未售摊位的干扰",
             "新增首页「大盘晴雨表」与「全服市场深度看板」：实时呈现市场活跃温度、大盘物价指数（补给/卷轴/材料）、今日涨跌宽度、板块资金流向与硬通货风向标",
             "新增当前无货历史商品展示与定向搜索：此前售空成交或曾有摊位挂售的商品均会收录并排在有货商品之后，方便查看历史参考价与走势",
           ],
@@ -3993,15 +4256,12 @@
         ).join("")}</div>`;
         $("modalMask").classList.add("open");
         $("modalBody").scrollTop = 0;
+        setBackgroundInert(true);
         document.body.style.overflow = "hidden";
         setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
       }
 
-      function clearAllFilters(keepTab) {
-        state.cat = "";
-        state.room = "";
-        state.floor = "";
-        state.eqOpen = false;
+      function resetEquipFilters() {
         state.eq = {
           job: "",
           jobOnly: false,
@@ -4019,12 +4279,6 @@
           extraKey: "wdef",
           extraVal: null,
         };
-        const catStrip = $("catStrip");
-        if (catStrip) {
-          catStrip.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
-        }
-        if ($("roomSelect")) $("roomSelect").value = "";
-        if ($("floorSelect")) $("floorSelect").value = "";
         if ($("eqJobSelect")) $("eqJobSelect").value = "";
         if ($("eqJobOnly")) $("eqJobOnly").checked = false;
         if ($("eqSubSelect")) $("eqSubSelect").value = "";
@@ -4038,6 +4292,20 @@
           state.sort = "cnt_desc";
           if ($("sortSelect")) $("sortSelect").value = "cnt_desc";
         }
+      }
+
+      function clearAllFilters(keepTab) {
+        state.cat = "";
+        state.room = "";
+        state.floor = "";
+        state.eqOpen = false;
+        resetEquipFilters();
+        const catStrip = $("catStrip");
+        if (catStrip) {
+          catStrip.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
+        }
+        if ($("roomSelect")) $("roomSelect").value = "";
+        if ($("floorSelect")) $("floorSelect").value = "";
         if (!keepTab) state.tab = "summary";
       }
 
@@ -4071,7 +4339,7 @@
             if (state.cat && state.cat.includes("装备")) {
               state.eqOpen = true;
               ensureListingsLoaded();
-            } else if (state.cat) {
+            } else {
               if (countActiveEquipFilters() === 0) state.eqOpen = false;
               if (isEquipSort(state.sort)) {
                 state.sort = "cnt_desc";
@@ -4113,7 +4381,11 @@
         subSel.innerHTML =
           '<option value="">全部装备部位</option>' +
           subs.map((sb) => `<option value="${esc(sb)}">${esc(sb)}</option>`).join("");
-        if (prevSub && subs.includes(prevSub)) subSel.value = prevSub;
+        if (prevSub && subs.includes(prevSub)) {
+          subSel.value = prevSub;
+        } else if (prevSub) {
+          state.eq.sub = "";
+        }
       }
 
       function countActiveEquipFilters() {
@@ -4421,7 +4693,7 @@
             kpi.innerHTML = `
               <div class="kpi-card"><div class="kpi-label">🕘 当前市场状态</div><div class="kpi-val navy">暂无在售</div><div class="kpi-sub">命中 ${oosItems.length} 种历史无货物品</div></div>
               <div class="kpi-card"><div class="kpi-label">${anySold ? "🏷️ 历史成交参考" : "📋 历史挂单参考"}</div><div class="kpi-val" style="color:${anySold ? "#b45309" : "#475569"}">${minHist != null ? fmtMeso(minHist) : "暂无参考价"}</div><div class="kpi-sub">${topOos && topOos.last ? "最近活跃：" + esc(topOos.last) : "仅供参考"}</div></div>
-              <div class="kpi-card wide"><div class="kpi-label">💡 查价提示</div><div class="kpi-val navy" style="font-size:13.5px">当前无摊位在售，点击下方卡片可查历史行情与走势</div><div class="kpi-sub">${topOos ? esc(topOos.n) : ""}</div></div>
+              <div class="kpi-card wide"><div class="kpi-label">💡 查价提示</div><div class="kpi-val navy wrap-txt" style="font-size:13.5px">当前无摊位在售，点击下方卡片可查历史行情与走势</div><div class="kpi-sub">${topOos ? esc(topOos.n) : ""}</div></div>
             `;
             return;
           }
@@ -4594,9 +4866,13 @@
       }
 
       function renderSummary() {
+        state.currentList = [];
+        state.renderedCount = 0;
         const hasEqOrSort = countActiveEquipFilters() > 0 || isEquipSort(state.sort);
         if (hasEqOrSort && !state.listingsLoaded) {
           ensureListingsLoaded();
+          renderKPIs([], false);
+          $("resultMeta").textContent = "载入中...";
           $("viewRoot").innerHTML = '<div class="empty">⏳ 正在载入在售装备明细进行精确筛选与排序...</div>';
           return;
         }
@@ -4701,6 +4977,8 @@
       }
 
       function renderListings() {
+        state.currentList = [];
+        state.renderedCount = 0;
         if (!state.listingsLoaded) {
           ensureListingsLoaded();
           renderKPIs([], true);
@@ -4911,15 +5189,8 @@
       }
 
       /* ===================== Interactive SVG Trend Chart ===================== */
-      function getItemHistorySource(itemName) {
-        if (state.history) return state.history;
-        const nShards = (state.latest && state.latest.meta && state.latest.meta.hist_shards) || 16;
-        const sid = histShardId(itemName, nShards);
-        return state.histShards.get(sid) || null;
-      }
-
       function expandHistPoint(p) {
-        // Supports both compact 6-col shard [ts, min, med||null, avg||null, cnt, stk]
+        // Supports both compact 6-col [ts, min, med||null, avg||null, cnt, stk]
         // and legacy 8-col bundle [ts, min, med, avg, max, cnt, stk, so]
         if (p.length <= 6) {
           const mn = num(p[1], 0);
@@ -4938,12 +5209,13 @@
       }
 
       function buildTrendChart(container, itemName) {
-        const H = getItemHistorySource(itemName);
+        const H = state.history;
         if (!H) {
-          container.innerHTML = '<div class="empty" style="padding:18px">⏳ 正在载入历史走势分片数据...</div>';
-          ensureItemHistoryLoaded(itemName).catch(() => {
+          container.innerHTML = '<div class="empty" style="padding:18px">⏳ 正在载入历史走势数据...</div>';
+          ensureHistoryLoaded().catch(() => {
             if (state.activeItem === itemName) {
-              container.innerHTML = '<div class="empty" style="padding:18px">⚠️ 历史走势加载超时，可关闭弹窗稍后重试。</div>';
+              container.innerHTML =
+                '<div class="empty" style="padding:18px">⚠️ 历史走势加载超时 <button type="button" class="btn-more" style="margin-left:8px;padding:4px 12px" data-retry-chunk="history">重试</button></div>';
             }
           });
           return;
@@ -4959,7 +5231,7 @@
 
         const W = 680;
         const Ht = 220;
-        const padL = 60, padR = 46, padT = 16, padB = 34;
+        const padL = 60, padR = 58, padT = 16, padB = 34;
         const plotW = W - padL - padR;
         const plotH = Ht - padT - padB;
 
@@ -4986,8 +5258,13 @@
           yMax = yMax + pad;
         }
         const maxStk = showStk ? Math.max(...pts.map((p) => num(p.stk, 0)), 1) : 1;
+        const barW = showStk ? Math.min(28, Math.max(8, (plotW / Math.max(pts.length, 3)) * 0.42)) : 0;
+        const xInset = showStk ? barW / 2 + 4 : 0;
 
-        const xAt = (idx) => (pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW);
+        const xAt = (idx) =>
+          pts.length === 1
+            ? padL + plotW / 2
+            : padL + xInset + (idx / (pts.length - 1)) * Math.max(1, plotW - xInset * 2);
         const yAt = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
         let gridSvg = "";
@@ -5000,7 +5277,9 @@
         }
 
         if (showStk) {
-          gridSvg += `<text x="${W - padR + 6}" y="${padT + 4}" text-anchor="start" font-size="10" fill="#2563eb">${fmtExact(maxStk)}件</text>`;
+          const stkTopY = padT + plotH - plotH * 0.48;
+          const stkLbl = maxStk >= 10000 ? fmtMeso(maxStk) + "件" : fmtExact(maxStk) + "件";
+          gridSvg += `<text x="${W - padR + 6}" y="${(stkTopY + 4).toFixed(1)}" text-anchor="start" font-size="10" fill="#2563eb">${stkLbl}</text>`;
           gridSvg += `<text x="${W - padR + 6}" y="${padT + plotH + 4}" text-anchor="start" font-size="10" fill="#526071">0</text>`;
         }
 
@@ -5018,7 +5297,6 @@
 
         let barsSvg = "";
         if (showStk) {
-          const barW = Math.min(28, Math.max(8, (plotW / Math.max(pts.length, 3)) * 0.42));
           pts.forEach((p, i) => {
             if (p.stk != null) {
               const bh = Math.max(2, (num(p.stk, 0) / maxStk) * (plotH * 0.48));
@@ -5087,7 +5365,7 @@
           btn.addEventListener("click", () => {
             const mat = btn.dataset.mat || "";
             if (!mat) return;
-            closeModal();
+            closeModal(true);
             clearAllFilters(true);
             $("searchInput").value = mat;
             state.query = mat;
@@ -5096,22 +5374,12 @@
             state.limit = 60;
             render();
             window.scrollTo({ top: 0, behavior: "smooth" });
+            setTimeout(() => { try { $("searchInput").focus(); } catch (_e) {} }, 0);
           });
         });
       }
 
-      function openItemModal(itemName, isRefresh) {
-        if (!state.latest || !itemName) return;
-        if (!isRefresh) {
-          state.lastOpener = document.activeElement;
-          reportMarketEvent("click", itemName);
-        }
-        state.activeItem = itemName;
-        $("modalSheet").classList.remove("dash-modal");
-        if (!state.listingsLoaded) ensureListingsLoaded();
-        if (!state.detailLoaded) ensureDetailLoaded();
-
-        const sum = state.summaryByName.get(itemName) || (state.latest.summary || []).find((x) => x.n === itemName);
+      function renderModalStallsHtml(itemName) {
         const attrRank = isAttrRankSort(state.sort);
         const stalls = (state.latest.listings || [])
           .filter((r) => r[3] === itemName)
@@ -5129,7 +5397,74 @@
           .filter((r) => r[3] === itemName)
           .sort((a, b) => (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5]));
 
-        const catHint = sum ? sum.c : (stalls[0] ? stalls[0][4] : (sold[0] ? sold[0][4] : ""));
+        const stallsBody = !state.listingsLoaded
+          ? '<div style="color:#526071;font-size:12.5px">⏳ 正在载入当前在售摊位明细...</div>'
+          : stalls.length
+            ? `<div style="overflow-x:auto"><table class="stall-table">
+                <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">装备属性 / 说明</th></tr></thead>
+                <tbody>${stalls
+                  .map((r, idx) => {
+                    const dBadge = renderCleanDeltaBadge(r[3], listingEquipData(r));
+                    const isHi =
+                      (countActiveEquipFilters() > 0 && matchesEquipFilter(r)) ||
+                      (attrRank && idx === 0 && equipSortScore(listingEquipData(r), state.sort, r[3]) > 0);
+                    return `<tr class="${isHi ? "eq-match-row" : ""}">
+                      <td style="white-space:nowrap"><b>${esc(r[0])} ${esc(r[1])}</b></td>
+                      <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#526071">${esc(r[8])}</div>` : ""}${r[9] ? `<div class="eq-pill mobile-eq">✨ ${esc(r[9])} ${dBadge}</div>` : ""}</td>
+                      <td class="num" style="white-space:nowrap"><b style="color:#0f766e">${fmtMeso(r[5])}</b><div style="font-size:10.5px;color:#526071">${fmtExact(r[5])}</div></td>
+                      <td class="ctr"><span class="tag stock">${r[6] != null ? fmtExact(r[6]) : "-"}</span></td>
+                      <td class="col-note" style="font-size:11.5px;color:#475569">${r[9] ? `<span class="eq-pill" style="margin-top:0">✨ ${esc(r[9])}</span> ${dBadge}` : esc(r[7])}</td>
+                    </tr>`;
+                  })
+                  .join("")}</tbody>
+              </table></div>`
+            : '<div style="color:#526071;font-size:12.5px">本期暂无在售挂单（可能已被抢购一空）。</div>';
+
+        const stallsSection = `
+          <div class="section-box">
+            <div class="sec-head">
+              <div class="sec-title">🏪 当前在售摊位（${state.listingsLoaded ? `共 ${stalls.length} 条，${stallOrderDesc}` : "载入中..."}）</div>
+            </div>
+            ${stallsBody}
+          </div>`;
+
+        const soldSection = sold.length
+          ? `<div class="section-box">
+              <div class="sec-head"><div class="sec-title">🏷️ 近期已售空成交参考（${sold.length} 条）</div></div>
+              <div style="overflow-x:auto"><table class="stall-table">
+                <thead><tr><th>位置</th><th>商人</th><th class="num">售出标价</th><th class="col-note">说明</th></tr></thead>
+                <tbody>${sold
+                  .map(
+                    (r) => `<tr>
+                      <td style="white-space:nowrap">${esc(r[0])} ${esc(r[1])}</td>
+                      <td>${esc(r[2])}</td>
+                      <td class="num" style="white-space:nowrap"><b style="color:#b45309">${fmtMeso(r[5])}</b></td>
+                      <td class="col-note" style="font-size:11.5px;color:#526071">${esc(r[6])}</td>
+                    </tr>`
+                  )
+                  .join("")}</tbody>
+              </table></div>
+            </div>`
+          : "";
+        return stallsSection + soldSection;
+      }
+
+      function openItemModal(itemName, isRefresh) {
+        if (!state.latest || !itemName) return;
+        if (!isRefresh) {
+          state.lastOpener = document.activeElement;
+          reportMarketEvent("click", itemName);
+        }
+        state.activeItem = itemName;
+        $("modalSheet").classList.remove("dash-modal");
+        if (!state.listingsLoaded) ensureListingsLoaded();
+        if (!state.detailLoaded) ensureDetailLoaded();
+
+        const sum = state.summaryByName.get(itemName) || (state.latest.summary || []).find((x) => x.n === itemName);
+        if (!sum && !state.oosLoaded) ensureOosLoaded();
+        const firstStall = (state.latest.listings || []).find((r) => r[3] === itemName);
+        const firstSold = (state.latest.sold_out || []).find((r) => r[3] === itemName);
+        const catHint = sum ? sum.c : (firstStall ? firstStall[4] : (firstSold ? firstSold[4] : ""));
         const meta = getItemMeta(itemName);
         const oosHasSale = Boolean(sum && (num(sum.so, 0) > 0 || num(sum.hso, 0) > 0));
         const noRef = Boolean(sum && sum.noref);
@@ -5202,59 +5537,10 @@
             <div id="chartArea"></div>
           </div>`;
 
-        const stallsBody = !state.listingsLoaded
-          ? '<div style="color:#526071;font-size:12.5px">⏳ 正在载入当前在售摊位明细...</div>'
-          : stalls.length
-            ? `<div style="overflow-x:auto"><table class="stall-table">
-                <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">装备属性 / 说明</th></tr></thead>
-                <tbody>${stalls
-                  .map((r, idx) => {
-                    const dBadge = renderCleanDeltaBadge(r[3], listingEquipData(r));
-                    const isHi =
-                      (countActiveEquipFilters() > 0 && matchesEquipFilter(r)) ||
-                      (attrRank && idx === 0 && equipSortScore(listingEquipData(r), state.sort, r[3]) > 0);
-                    return `<tr class="${isHi ? "eq-match-row" : ""}">
-                      <td style="white-space:nowrap"><b>${esc(r[0])} ${esc(r[1])}</b></td>
-                      <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#526071">${esc(r[8])}</div>` : ""}${r[9] ? `<div class="eq-pill mobile-eq">✨ ${esc(r[9])} ${dBadge}</div>` : ""}</td>
-                      <td class="num" style="white-space:nowrap"><b style="color:#0f766e">${fmtMeso(r[5])}</b><div style="font-size:10.5px;color:#526071">${fmtExact(r[5])}</div></td>
-                      <td class="ctr"><span class="tag stock">${r[6] != null ? fmtExact(r[6]) : "-"}</span></td>
-                      <td class="col-note" style="font-size:11.5px;color:#475569">${r[9] ? `<span class="eq-pill" style="margin-top:0">✨ ${esc(r[9])}</span> ${dBadge}` : esc(r[7])}</td>
-                    </tr>`;
-                  })
-                  .join("")}</tbody>
-              </table></div>`
-            : '<div style="color:#526071;font-size:12.5px">本期暂无在售挂单（可能已被抢购一空）。</div>';
-
-        const stallsSection = `
-          <div class="section-box">
-            <div class="sec-head">
-              <div class="sec-title">🏪 当前在售摊位（${state.listingsLoaded ? `共 ${stalls.length} 条，${stallOrderDesc}` : "载入中..."}）</div>
-            </div>
-            ${stallsBody}
-          </div>`;
-
-        const soldSection = sold.length
-          ? `<div class="section-box">
-              <div class="sec-head"><div class="sec-title">🏷️ 近期已售空成交参考（${sold.length} 条）</div></div>
-              <div style="overflow-x:auto"><table class="stall-table">
-                <thead><tr><th>位置</th><th>商人</th><th class="num">售出标价</th><th class="col-note">说明</th></tr></thead>
-                <tbody>${sold
-                  .map(
-                    (r) => `<tr>
-                      <td style="white-space:nowrap">${esc(r[0])} ${esc(r[1])}</td>
-                      <td>${esc(r[2])}</td>
-                      <td class="num" style="white-space:nowrap"><b style="color:#b45309">${fmtMeso(r[5])}</b></td>
-                      <td class="col-note" style="font-size:11.5px;color:#526071">${esc(r[6])}</td>
-                    </tr>`
-                  )
-                  .join("")}</tbody>
-              </table></div>
-            </div>`
-          : "";
-
+        const stallsWrap = `<div id="modalStallsWrap" style="display:flex;flex-direction:column;gap:14px">${renderModalStallsHtml(itemName)}</div>`;
         const infoSection = `<div id="infoEncycWrap">${renderItemEncyclopediaBox(itemName)}</div>`;
         const prevScroll = isRefresh ? $("modalBody").scrollTop : 0;
-        $("modalBody").innerHTML = statsHtml + infoSection + chartSection + stallsSection + soldSection;
+        $("modalBody").innerHTML = statsHtml + infoSection + chartSection + stallsWrap;
         $("modalBody").scrollTop = prevScroll;
         wireModalMatButtons($("modalBody"));
         const chartArea = $("chartArea");
@@ -5276,22 +5562,24 @@
 
         $("modalMask").classList.add("open");
         $("modalBody").scrollTop = prevScroll;
+        setBackgroundInert(true);
         document.body.style.overflow = "hidden";
         if (!isRefresh) {
           setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
         }
       }
 
-      function closeModal() {
+      function closeModal(skipFocusReturn) {
         $("modalBody").scrollTop = 0;
         $("modalMask").classList.remove("open");
         $("modalSheet").classList.remove("dash-modal");
         state.activeItem = null;
+        setBackgroundInert(false);
         document.body.style.overflow = "";
-        if (state.lastOpener && typeof state.lastOpener.focus === "function") {
+        if (!skipFocusReturn && state.lastOpener && typeof state.lastOpener.focus === "function" && document.body.contains(state.lastOpener)) {
           try { state.lastOpener.focus(); } catch (_e) {}
-          state.lastOpener = null;
         }
+        state.lastOpener = null;
       }
 
       /* ===================== Event Wiring ===================== */
@@ -5313,7 +5601,7 @@
           if (kw.length >= 2) {
             recTimer = setTimeout(() => {
               if (state.query.trim() === kw && state.latest) {
-                const matched = state.tab === "summary" ? state.currentList : getFilteredSummary();
+                const matched = getFilteredSummary();
                 if (matched.length > 0) recordRecent(kw, matched);
               }
             }, 1100);
@@ -5342,8 +5630,31 @@
           inp.focus();
         });
 
-        // Delegated clicks for viewRoot (item cards, listing rows, mover tabs, load more, OOS jump)
+        // Delegated clicks for viewRoot & modalBody retry buttons
+        const handleChunkRetry = (retryEl) => {
+          const which = retryEl.dataset.retryChunk;
+          if (which === "listings") {
+            state.listingsPromise = null;
+            if (state.activeItem && $("modalMask").classList.contains("open")) {
+              const sw = $("modalStallsWrap");
+              if (sw) sw.innerHTML = renderModalStallsHtml(state.activeItem);
+            } else {
+              render();
+            }
+            ensureListingsLoaded();
+          } else if (which === "history" && state.activeItem) {
+            state.historyPromise = null;
+            const ca = $("chartArea");
+            if (ca) buildTrendChart(ca, state.activeItem);
+          }
+        };
+
         $("viewRoot").addEventListener("click", (e) => {
+          const retryEl = e.target.closest("[data-retry-chunk]");
+          if (retryEl) {
+            handleChunkRetry(retryEl);
+            return;
+          }
           const moreBtn = e.target.closest("#loadMoreBtn");
           if (moreBtn) {
             if (state.tab === "summary") appendMoreSummary();
@@ -5370,10 +5681,35 @@
           }
         });
 
-        // Global keyboard activation for role="button" cards/rows/pulse bar
+        $("modalBody").addEventListener("click", (e) => {
+          const retryEl = e.target.closest("[data-retry-chunk]");
+          if (retryEl) handleChunkRetry(retryEl);
+        });
+
+        // Global keyboard activation + modal Tab focus trap
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") {
+          const modalOpen = $("modalMask").classList.contains("open");
+          if (e.key === "Escape" && modalOpen) {
             closeModal();
+            return;
+          }
+          if (e.key === "Tab" && modalOpen) {
+            const focusables = Array.from(
+              $("modalSheet").querySelectorAll(
+                'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+              )
+            ).filter((el) => el.offsetParent !== null);
+            if (focusables.length) {
+              const first = focusables[0];
+              const last = focusables[focusables.length - 1];
+              if (e.shiftKey && (document.activeElement === first || !$("modalSheet").contains(document.activeElement))) {
+                e.preventDefault();
+                last.focus();
+              } else if (!e.shiftKey && (document.activeElement === last || !$("modalSheet").contains(document.activeElement))) {
+                e.preventDefault();
+                first.focus();
+              }
+            }
             return;
           }
           if (e.key === "Enter" || e.key === " ") {
@@ -5523,7 +5859,7 @@
         bindEqNum("eqExtraVal", "extraVal");
 
         $("eqResetBtn").addEventListener("click", () => {
-          clearAllFilters(true);
+          resetEquipFilters();
           state.eqOpen = true;
           state.limit = 60;
           render();
@@ -5635,9 +5971,10 @@
             $("viewRoot").innerHTML = `<div class="empty">⚠️ 数据加载失败：${esc(err.message)}</div>`;
           });
       } else {
-        // 1. Instant paint from lightweight localStorage cache (~185KB core only; history never stored in LS!)
+        // 1. Instant paint from lightweight localStorage cache (~182KB core only; secondary chunks live in async IDB!)
         const cachedLatest = readCache(CACHE_KEY_LATEST);
-        if (isValidLatestPayload(cachedLatest)) {
+        coldStartNoCache = !isValidLatestPayload(cachedLatest);
+        if (!coldStartNoCache) {
           try {
             hydrateLatest(cachedLatest);
             initMeta();
@@ -5646,6 +5983,7 @@
           } catch (_e) {
             state.latest = null;
             state.allSummary = [];
+            coldStartNoCache = true;
             try { localStorage.removeItem(CACHE_KEY_LATEST); } catch (_e2) {}
           }
         }
@@ -5668,9 +6006,14 @@
               hydrateLatest(freshLatest);
               initMeta();
               render();
+              // Refresh open modal seamlessly if background rev changed while user had a modal open!
+              if ($("modalMask").classList.contains("open")) {
+                if (state.activeItem) openItemModal(state.activeItem, true);
+                else if ($("modalSheet").classList.contains("dash-modal")) openMarketDashboardModal();
+              }
             }
             setSyncNotice("");
-            scheduleIdlePrefetch();
+            triggerPostPaintPrefetch();
             scheduleCloudHotRefresh();
             reportMarketEvent("visit", "");
           })
