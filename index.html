@@ -1478,6 +1478,268 @@
     @media (min-width: 1100px) {
       .cards-grid { grid-template-columns: repeat(3, 1fr); }
     }
+
+    /* Homepage Market Pulse Barometer (Scheme A: 2-col mobile, 4-col desktop + Deep Dashboard Modal) */
+    .pulse-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (min-width: 860px) {
+      .pulse-bar { grid-template-columns: 1.05fr 1.08fr 0.98fr 1.28fr; gap: 10px; margin-bottom: 11px; }
+    }
+    .pcell {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      min-width: 0;
+    }
+    .pcell:hover {
+      transform: translateY(-1px);
+      border-color: #93c5fd;
+      box-shadow: 0 6px 16px rgba(30, 58, 95, 0.10);
+    }
+    .pcell.warm {
+      background: linear-gradient(135deg, #fffdf5 0%, #fff7ed 100%);
+      border-color: #fed7aa;
+    }
+    .pcell.cool {
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdf9 100%);
+      border-color: #a7f3d0;
+    }
+    .pcell.desk-only { display: none; }
+    .pcell-mob-cta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    @media (min-width: 860px) {
+      .pcell { padding: 9px 12px; }
+      .pcell.desk-only { display: flex; }
+      .pcell-mob-cta { display: none; }
+    }
+    .pcell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .pcell-mid {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pcell-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .pcell-val.warm { color: #c2410c; }
+    .pcell-val.teal { color: var(--price); }
+    .pcell-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pbadge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .pbadge.hot { background: #ffedd5; color: #c2410c; }
+    .pbadge.up { background: #fee2e2; color: #dc2626; }
+    .pbadge.down { background: #dcfce7; color: #047857; }
+    .pbadge.flat { background: #e2e8f0; color: #475569; }
+    .pbadge.cta { background: #e0f2fe; color: #0369a1; }
+    .breadth-bar {
+      display: flex;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      gap: 2px;
+      margin: 4px 0 2px;
+    }
+    .breadth-bar .b-up { background: linear-gradient(90deg, #f87171, #ef4444); border-radius: 999px 0 0 999px; }
+    .breadth-bar .b-flat { background: #cbd5e1; }
+    .breadth-bar .b-down { background: linear-gradient(90deg, #10b981, #059669); border-radius: 0 999px 999px 0; }
+    .breadth-nums {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .breadth-nums .u { color: #dc2626; }
+    .breadth-nums .f { color: #64748b; font-weight: 500; }
+    .breadth-nums .d { color: #059669; }
+    .anchor-mini-list { display: flex; flex-direction: column; gap: 3px; }
+    .anchor-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .anchor-mini-row .an-l { color: #334155; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .anchor-mini-row .an-r { font-weight: 800; color: var(--price); font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Deep Market Dashboard Modal */
+    .modal-sheet.dash-modal { max-width: 920px; }
+    .dash-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) {
+      .dash-kpis { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    }
+    .dash-kpi {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .dash-kpi .dk-l { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .dash-kpi .dk-v {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 3px 0 2px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      white-space: nowrap;
+    }
+    @media (min-width: 720px) {
+      .dash-kpi .dk-v { font-size: 19px; }
+    }
+    .dash-kpi .dk-s { font-size: 11px; color: var(--muted); line-height: 1.35; }
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 820px) {
+      .dash-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .dash-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .pb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .pb-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pb-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 2px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .pb-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .pb-tab.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .dash-tip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 11.5px;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 9px;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .dash-tip b { color: var(--navy); }
+    .cat-bar-list { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+    .cat-bar-row { display: flex; flex-direction: column; gap: 3px; }
+    .cat-bar-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #334155; }
+    .cat-bar-track { height: 9px; border-radius: 999px; background: #f1f5f9; overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.28s ease; }
+    .pb-anchor-grid { display: flex; flex-direction: column; gap: 6px; }
+    .pb-anchor-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: #f8fbff;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: border-color 0.13s, transform 0.13s, background 0.13s;
+    }
+    .pb-anchor-item:hover { border-color: #93c5fd; background: #ffffff; transform: translateY(-1px); }
+    .pb-anchor-mid { flex: 1; min-width: 0; }
+    .pb-anchor-name { font-size: 12.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-anchor-tag { font-size: 10.5px; color: var(--muted); }
+    .pb-anchor-val { text-align: right; font-variant-numeric: tabular-nums; }
+    .pb-anchor-p { font-size: 13.5px; font-weight: 800; color: var(--price); line-height: 1.15; }
   </style>
 </head>
 <body>
@@ -1635,6 +1897,7 @@
   </section>
 
   <main class="main">
+    <div id="pulseRoot"></div>
     <div id="bentoSpotlight" class="bento-spotlight" style="display:none"></div>
     <div id="kpiGrid" class="kpi-grid"></div>
     <div id="viewRoot">
@@ -2204,6 +2467,401 @@
         // Normalize to canonical item name when search pinpoints exactly 1 item
         const reportTerm = Array.isArray(matchedItems) && matchedItems.length === 1 ? matchedItems[0].n : clean;
         reportMarketEvent("search", reportTerm);
+      }
+
+      function pFmtChg(v) {
+        if (v == null || isNaN(v)) return '<span class="pbadge flat">持平</span>';
+        if (v > 0.2) return `<span class="pbadge up">↑${Math.abs(v).toFixed(1)}%</span>`;
+        if (v < -0.2) return `<span class="pbadge down">↓${Math.abs(v).toFixed(1)}%</span>`;
+        return '<span class="pbadge flat">持平</span>';
+      }
+
+      function renderPulseSpark(vals, color, w, h) {
+        w = w || 62;
+        h = h || 24;
+        if (!vals || vals.length < 2) return "";
+        const mn = Math.min(...vals);
+        const mx = Math.max(...vals);
+        const span = mx - mn || 1;
+        const pts = vals.map((v, i) => {
+          const x = 2 + (i / (vals.length - 1)) * (w - 4);
+          const y = h - 3 - ((v - mn) / span) * (h - 6);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        const last = pts[pts.length - 1].split(",");
+        return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex-shrink:0" aria-hidden="true">
+          <polyline fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />
+          <circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="${color}" />
+        </svg>`;
+      }
+
+      function renderBreadthBarHtml(b) {
+        const tot = Math.max(1, (b.up || 0) + (b.down || 0) + (b.flat || 0));
+        const upW = ((b.up || 0) / tot * 100).toFixed(1);
+        const flW = ((b.flat || 0) / tot * 100).toFixed(1);
+        const dnW = ((b.down || 0) / tot * 100).toFixed(1);
+        return `
+          <div class="breadth-bar">
+            <div class="b-up" style="width:${upW}%"></div>
+            <div class="b-flat" style="width:${flW}%"></div>
+            <div class="b-down" style="width:${dnW}%"></div>
+          </div>
+          <div class="breadth-nums">
+            <span class="u">涨 ${b.up || 0}</span>
+            <span class="f">平 ${b.flat || 0}</span>
+            <span class="d">跌 ${b.down || 0}</span>
+          </div>`;
+      }
+
+      function renderPulseCatBars(pulse, mode) {
+        const list = (pulse.cat_activity || []).slice(0, 6).slice();
+        const key = mode === "gmv" ? "g_pct" : "t_pct";
+        list.sort((a, b) => b[key] - a[key]);
+        const maxV = Math.max(...list.map((x) => x[key]), 1);
+        const colors = ["#0f766e", "#d97706", "#2563eb", "#7c3aed", "#059669", "#64748b"];
+        return `<div class="cat-bar-list">${list
+          .map(
+            (x, idx) => `
+          <div class="cat-bar-row">
+            <div class="cat-bar-meta">
+              <span>${esc(x.c)}</span>
+              <span><b>${x[key]}%</b>${mode === "gmv" ? " 金币流向" : " 成交笔数"}</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${(x[key] / maxV * 100).toFixed(1)}%;background:${colors[idx % colors.length]}"></div>
+            </div>
+          </div>`
+          )
+          .join("")}</div>`;
+      }
+
+      function mountInteractiveCpiChart(container, pulse) {
+        const ds = pulse.daily || [];
+        if (ds.length < 2) {
+          container.innerHTML = '<div class="empty" style="padding:16px">历史天数积累中...</div>';
+          return;
+        }
+        const W = 520, H = 195;
+        const padL = 40, padR = 14, padT = 16, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const allVals = [100];
+        ds.forEach((p) => allVals.push(p.cpi, p.cpi_sup, p.cpi_scr, p.cpi_mat));
+        const yMin = Math.min(...allVals) - 1.6;
+        const yMax = Math.max(...allVals) + 1.6;
+        const xAt = (i) => padL + (i / (ds.length - 1)) * pw;
+        const yAt = (v) => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+        let grid = "";
+        for (let i = 0; i <= 3; i++) {
+          const y = padT + (i / 3) * ph;
+          const v = yMax - (i / 3) * (yMax - yMin);
+          grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+          grid += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#64748b">${v.toFixed(0)}</text>`;
+        }
+        const y100 = yAt(100);
+        grid += `<line x1="${padL}" y1="${y100.toFixed(1)}" x2="${W - padR}" y2="${y100.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="5,3" stroke-width="1.2"/>`;
+        grid += `<text x="${W - padR - 2}" y="${(y100 - 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748b">基期100</text>`;
+
+        let xLab = "";
+        const step = Math.max(1, Math.ceil((ds.length - 1) / 5));
+        ds.forEach((p, i) => {
+          if (i === 0 || i === ds.length - 1 || (i % step === 0 && ds.length - 1 - i >= 2)) {
+            xLab += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#64748b">${esc(p.d)}</text>`;
+          }
+        });
+        const poly = (k, col, w, dash) =>
+          `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linecap="round" stroke-linejoin="round" points="${ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p[k]).toFixed(1)}`).join(" ")}"/>`;
+        const mainPts = ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.cpi).toFixed(1)}`);
+        const areaPts = `${xAt(0).toFixed(1)},${(padT + ph).toFixed(1)} ${mainPts.join(" ")} ${xAt(ds.length - 1).toFixed(1)},${(padT + ph).toFixed(1)}`;
+        const dots = ds.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.cpi).toFixed(1)}" r="3.2" fill="#fff" stroke="#0f766e" stroke-width="2"/>`).join("");
+
+        container.innerHTML = `
+          <div class="dash-tip" id="cpiTip"></div>
+          <svg id="cpiSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;cursor:crosshair">
+            <defs><linearGradient id="cpiGradMain" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f766e" stop-opacity="0.16"/><stop offset="100%" stop-color="#0f766e" stop-opacity="0.01"/></linearGradient></defs>
+            ${grid}
+            <polygon points="${areaPts}" fill="url(#cpiGradMain)"/>
+            ${poly("cpi_sup", "#16a34a", 1.7, "4,3")}
+            ${poly("cpi_scr", "#d97706", 1.8, "5,3")}
+            ${poly("cpi_mat", "#6366f1", 1.6, "2,3")}
+            ${poly("cpi", "#0f766e", 2.8, "")}
+            ${dots}
+            <line id="cpiCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
+            ${xLab}
+          </svg>`;
+
+        const tip = container.querySelector("#cpiTip");
+        const svg = container.querySelector("#cpiSvg");
+        const ch = container.querySelector("#cpiCross");
+        function pick(idx) {
+          const p = ds[idx];
+          const x = xAt(idx);
+          ch.setAttribute("x1", x.toFixed(1));
+          ch.setAttribute("x2", x.toFixed(1));
+          ch.style.display = "block";
+          tip.innerHTML = `<span>📅 <b>${esc(p.d)}</b></span><span style="color:#0f766e">总指数 <b>${p.cpi}</b></span><span style="color:#16a34a">补给 <b>${p.cpi_sup}</b></span><span style="color:#d97706">卷轴 <b>${p.cpi_scr}</b></span><span style="color:#6366f1">材料 <b>${p.cpi_mat}</b></span>`;
+        }
+        pick(ds.length - 1);
+        const onMove = (cx) => {
+          const r = svg.getBoundingClientRect();
+          const rx = ((cx - r.left) / r.width) * W;
+          let bi = 0, bd = Infinity;
+          ds.forEach((_p, i) => { const d = Math.abs(xAt(i) - rx); if (d < bd) { bd = d; bi = i; } });
+          pick(bi);
+        };
+        svg.addEventListener("mousemove", (e) => onMove(e.clientX));
+        svg.addEventListener("touchstart", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+        svg.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+      }
+
+      function mountInteractiveHeatChart(container, pulse) {
+        const ds = pulse.daily || [];
+        if (ds.length < 2) {
+          container.innerHTML = '<div class="empty" style="padding:16px">历史天数积累中...</div>';
+          return;
+        }
+        const W = 520, H = 195;
+        const padL = 34, padR = 34, padT = 16, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const yMin = 30, yMax = 100;
+        const xAt = (i) => padL + (i / (ds.length - 1)) * pw;
+        const yAt = (v) => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+        let grid = "";
+        for (const v of [40, 60, 80, 100]) {
+          const y = yAt(v);
+          grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+          grid += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v}</text>`;
+        }
+        grid += `<text x="${W - padR + 4}" y="${padT + 6}" font-size="9.5" fill="#3b82f6">动销%</text>`;
+
+        let xLab = "";
+        const step = Math.max(1, Math.ceil((ds.length - 1) / 5));
+        ds.forEach((p, i) => {
+          if (i === 0 || i === ds.length - 1 || (i % step === 0 && ds.length - 1 - i >= 2)) {
+            xLab += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#64748b">${esc(p.d)}</text>`;
+          }
+        });
+        const barW = Math.min(20, (pw / ds.length) * 0.48);
+        const bars = ds
+          .map((p, i) => {
+            const bh = Math.max(3, (Math.min(20, p.sell_rate) / 20) * ph * 0.62);
+            return `<rect x="${(xAt(i) - barW / 2).toFixed(1)}" y="${(padT + ph - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="rgba(59,130,246,0.20)" stroke="rgba(59,130,246,0.40)" stroke-width="1"/>`;
+          })
+          .join("");
+        const pts = ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.heat).toFixed(1)}`).join(" ");
+        const dots = ds.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.heat).toFixed(1)}" r="3.2" fill="#fff" stroke="#ea580c" stroke-width="2"/>`).join("");
+
+        container.innerHTML = `
+          <div class="dash-tip" id="heatTip"></div>
+          <svg id="heatSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;cursor:crosshair">
+            ${grid}
+            ${bars}
+            <polyline fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+            ${dots}
+            <line id="heatCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
+            ${xLab}
+          </svg>`;
+
+        const tip = container.querySelector("#heatTip");
+        const svg = container.querySelector("#heatSvg");
+        const ch = container.querySelector("#heatCross");
+        function pick(idx) {
+          const p = ds[idx];
+          const x = xAt(idx);
+          ch.setAttribute("x1", x.toFixed(1));
+          ch.setAttribute("x2", x.toFixed(1));
+          ch.style.display = "block";
+          tip.innerHTML = `<span>📅 <b>${esc(p.d)}</b></span><span style="color:#c2410c">热度 <b>${p.heat}</b></span><span>开摊饱满 <b>${p.stall_pct}%</b></span><span style="color:#2563eb">货架动销 <b>${p.sell_rate}%</b></span>`;
+        }
+        pick(ds.length - 1);
+        const onMove = (cx) => {
+          const r = svg.getBoundingClientRect();
+          const rx = ((cx - r.left) / r.width) * W;
+          let bi = 0, bd = Infinity;
+          ds.forEach((_p, i) => { const d = Math.abs(xAt(i) - rx); if (d < bd) { bd = d; bi = i; } });
+          pick(bi);
+        };
+        svg.addEventListener("mousemove", (e) => onMove(e.clientX));
+        svg.addEventListener("touchstart", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+        svg.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+      }
+
+      function openMarketDashboardModal() {
+        const pulse = state.latest && state.latest.pulse;
+        if (!pulse) return;
+        state.activeItem = null;
+        $("modalSheet").classList.add("dash-modal");
+        $("mIcon").innerHTML = '<span class="item-ico lg" aria-hidden="true"><span class="ico-fallback">📊</span></span>';
+        $("mTitle").textContent = "MapleSchool 全服市场深度看板";
+        $("mSub").innerHTML = `<span class="pbadge hot">热度 ${pulse.heat} · ${esc(pulse.heat_lbl)}</span><span>近 ${pulse.days || (pulse.daily || []).length} 日大盘指数 · 板块资金流向 · 硬通货基准</span>`;
+
+        const b = pulse.breadth || { up: 0, down: 0, flat: 0, mood: "均衡" };
+        const topCatGmv = (pulse.cat_activity || []).slice().sort((a, x) => x.g_pct - a.g_pct)[0];
+        const anchorsHtml = (pulse.anchors || [])
+          .map(
+            (a) => `
+          <div class="pb-anchor-item" data-pulse-q="${esc(a.q)}">
+            ${renderItemIcon(a.ico || a.q, "", "sm")}
+            <div class="pb-anchor-mid">
+              <div class="pb-anchor-name">${esc(a.lbl)}</div>
+              <div class="pb-anchor-tag">${esc(a.tag)} · 近7日走势</div>
+            </div>
+            ${renderPulseSpark(a.spark, a.chg7 > 0.3 ? "#dc2626" : a.chg7 < -0.3 ? "#059669" : "#0f766e", 52, 20)}
+            <div class="pb-anchor-val">
+              <div class="pb-anchor-p">${fmtMeso(a.p)}</div>
+              <div>${pFmtChg(a.chg7)}</div>
+            </div>
+          </div>`
+          )
+          .join("");
+
+        $("modalBody").innerHTML = `
+          <div class="dash-kpis">
+            <div class="dash-kpi">
+              <div class="dk-l">🌡️ 市场活跃温度</div>
+              <div class="dk-v" style="color:#c2410c">${pulse.heat} <span class="pbadge hot">${esc(pulse.heat_lbl)}</span></div>
+              <div class="dk-s">开摊饱满 ${pulse.stall_pct}% · 货架动销 ${pulse.sell_rate}%</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="dk-l">📈 大盘物价指数</div>
+              <div class="dk-v" style="color:#0f766e">${pulse.cpi} ${pFmtChg(pulse.cpi_chg7)}</div>
+              <div class="dk-s">补给 ${pulse.cpi_sup} · 卷轴 ${pulse.cpi_scr} · 材料 ${pulse.cpi_mat}</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="dk-l">⚖️ 今日涨跌宽度</div>
+              <div class="dk-v" style="font-size:15.5px">涨${b.up} / 跌${b.down} <span class="pbadge down">${esc(b.mood)}</span></div>
+              <div class="dk-s">持平 ${b.flat} 种（常规商品日环比）</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="dk-l">🔥 近 7 日资金主导</div>
+              <div class="dk-v" style="font-size:15.5px">${topCatGmv ? esc(topCatGmv.c) : "-"}</div>
+              <div class="dk-s">${topCatGmv ? `占成交金币流向 ${topCatGmv.g_pct}%` : ""}</div>
+            </div>
+          </div>
+          <div class="dash-grid">
+            <div class="dash-card">
+              <div class="pb-head">
+                <div class="pb-title">📈 近 ${pulse.days || (pulse.daily || []).length} 日大盘物价指数</div>
+                <span style="font-size:11px;color:var(--muted)">悬停/滑动查看每日</span>
+              </div>
+              <div id="dashCpiWrap"></div>
+            </div>
+            <div class="dash-card">
+              <div class="pb-head">
+                <div class="pb-title">🌡️ 市场热度 &amp; 货架动销率</div>
+                <span style="font-size:11px;color:var(--muted)">综合人气走势</span>
+              </div>
+              <div id="dashHeatWrap"></div>
+            </div>
+            <div class="dash-card">
+              <div class="pb-head">
+                <div class="pb-title">🔥 近 7 日板块成交热力</div>
+                <div class="pb-tabs" id="dashCatTabs">
+                  <button type="button" class="pb-tab active" data-cm="gmv">金币流向</button>
+                  <button type="button" class="pb-tab" data-cm="cnt">成交笔数</button>
+                </div>
+              </div>
+              <div id="dashCatBars">${renderPulseCatBars(pulse, "gmv")}</div>
+              <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #e2e8f0">
+                <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:4px">⚖️ 今日常规商品涨跌分布（${esc(b.mood)}）</div>
+                ${renderBreadthBarHtml(b)}
+              </div>
+            </div>
+            <div class="dash-card">
+              <div class="pb-head">
+                <div class="pb-title">💎 全服硬通货风向标</div>
+                <span style="font-size:11px;color:var(--muted)">点击一键查价</span>
+              </div>
+              <div class="pb-anchor-grid">${anchorsHtml}</div>
+            </div>
+          </div>`;
+
+        mountInteractiveCpiChart($("dashCpiWrap"), pulse);
+        mountInteractiveHeatChart($("dashHeatWrap"), pulse);
+        $("modalBody").querySelectorAll("[data-cm]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const m = btn.dataset.cm;
+            $("modalBody").querySelectorAll("[data-cm]").forEach((x) => x.classList.toggle("active", x === btn));
+            $("dashCatBars").innerHTML = renderPulseCatBars(pulse, m);
+          });
+        });
+        $("modalBody").querySelectorAll("[data-pulse-q]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const q = el.dataset.pulseQ || "";
+            if (!q) return;
+            closeModal();
+            state.tab = "summary";
+            $("searchInput").value = q;
+            state.query = q;
+            state.cat = "";
+            $("catStrip").querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === ""));
+            $("clearBtn").classList.add("show");
+            state.limit = 60;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+        $("modalMask").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function renderMarketPulseBar() {
+        const root = $("pulseRoot");
+        if (!root || !state.latest || !state.latest.pulse) {
+          if (root) root.innerHTML = "";
+          return;
+        }
+        const hasFilter = Boolean(state.query.trim() || state.cat || state.room || state.floor || countActiveEquipFilters() > 0);
+        if (state.tab !== "summary" || hasFilter) {
+          root.innerHTML = "";
+          return;
+        }
+        const p = state.latest.pulse;
+        const heatVals = (p.daily || []).map((x) => x.heat);
+        const cpiVals = (p.daily || []).map((x) => x.cpi);
+        const top3 = (p.anchors || []).slice(0, 3);
+        const b = p.breadth || { up: 0, down: 0, flat: 0, mood: "均衡" };
+        root.innerHTML = `
+          <section class="pulse-bar" id="pulseBar" title="点击打开全服市场深度看板">
+            <div class="pcell warm">
+              <div class="pcell-top"><span>🌡️ 市场热度</span><span class="pbadge hot">${esc(p.heat_lbl)}</span></div>
+              <div class="pcell-mid">
+                <div class="pcell-val warm">${p.heat}</div>
+                ${renderPulseSpark(heatVals, "#ea580c", 60, 24)}
+              </div>
+              <div class="pcell-sub"><span>开摊 ${p.stall_pct}% · 动销 ${p.sell_rate}%</span></div>
+            </div>
+            <div class="pcell cool">
+              <div class="pcell-top"><span>📈 物价指数</span>${pFmtChg(p.cpi_chg7)}</div>
+              <div class="pcell-mid">
+                <div class="pcell-val teal">${p.cpi}</div>
+                ${renderPulseSpark(cpiVals, "#0f766e", 60, 24)}
+              </div>
+              <div class="pcell-sub"><span style="overflow:hidden;text-overflow:ellipsis">补给 ${p.cpi_sup} · 卷轴 ${p.cpi_scr}</span><span class="pcell-mob-cta">看板 ›</span></div>
+            </div>
+            <div class="pcell desk-only">
+              <div class="pcell-top"><span>⚖️ 今日涨跌</span><span class="pbadge down">${esc(b.mood)}</span></div>
+              ${renderBreadthBarHtml(b)}
+              <div class="pcell-sub">基于全服常规商品日环比</div>
+            </div>
+            <div class="pcell desk-only">
+              <div class="pcell-top"><span>💎 硬通货风向标</span><span class="pbadge cta">深度看板 ›</span></div>
+              <div class="anchor-mini-list">
+                ${top3
+                  .map(
+                    (a) => `
+                  <div class="anchor-mini-row">
+                    <span class="an-l">${esc(a.slbl || a.lbl)}</span>
+                    <span class="an-r">${fmtMeso(a.p)} ${pFmtChg(a.chg7)}</span>
+                  </div>`
+                  )
+                  .join("")}
+              </div>
+            </div>
+          </section>`;
+        const bar = $("pulseBar");
+        if (bar) bar.addEventListener("click", openMarketDashboardModal);
       }
 
       function renderBentoSpotlight() {
@@ -2858,6 +3516,7 @@
           date: "2027-01-02",
           latest: true,
           notes: [
+            "新增首页「大盘晴雨表」与「全服市场深度看板」：实时呈现市场活跃温度、大盘物价指数（补给/卷轴/材料）、今日涨跌宽度、板块资金流向与硬通货风向标（手机端精简为市场热度与物价指数双卡，点击直达完整看板）",
             "新增当前无货历史商品展示与定向搜索：此前售空成交或曾有摊位挂售的商品均会收录并排在有货商品之后，以「当前无货」灰底样式清晰区分，可直接查看历史成交 / 挂单参考价与走势",
           ],
         },
@@ -2919,6 +3578,7 @@
 
       function openChangelogModal() {
         state.activeItem = null;
+        $("modalSheet").classList.remove("dash-modal");
         $("mIcon").innerHTML = '<span class="item-ico lg" aria-hidden="true"><span class="ico-fallback">📝</span></span>';
         $("mTitle").textContent = "更新日志";
         $("mSub").innerHTML = '<span>MapleSchool市场查价助手 · 功能迭代记录</span>';
@@ -3652,6 +4312,7 @@
         $("roomSelect").style.display = isListings ? "inline-block" : "none";
         $("floorSelect").style.display = isListings ? "inline-block" : "none";
         updateEquipFilterUI();
+        renderMarketPulseBar();
         renderBentoSpotlight();
 
         document.querySelectorAll(".dtab, .mnav-btn").forEach((b) => {
@@ -3832,6 +4493,7 @@
 
       function openItemModal(itemName) {
         state.activeItem = itemName;
+        $("modalSheet").classList.remove("dash-modal");
         reportMarketEvent("click", itemName);
         const sum = state.latest.summary.find((x) => x.n === itemName);
         const attrRank = isAttrRankSort(state.sort);
@@ -4010,6 +4672,7 @@
 
       function closeModal() {
         $("modalMask").classList.remove("open");
+        $("modalSheet").classList.remove("dash-modal");
         document.body.style.overflow = "";
       }
 
