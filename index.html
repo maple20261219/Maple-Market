@@ -2855,10 +2855,10 @@
 
       const CHANGELOG_ITEMS = [
         {
-          date: "2027-01-01",
+          date: "2027-01-02",
           latest: true,
           notes: [
-            "新增历史无货商品展示与搜索：当前暂无在售但曾有成交记录的物品也会收录并排在有货商品之后，以「当前无货」灰底样式清晰区分，可直接查看历史成交参考价与价格走势",
+            "新增当前无货历史商品展示与定向搜索：此前售空成交或曾有摊位挂售的商品均会收录并排在有货商品之后，以「当前无货」灰底样式清晰区分，可直接查看历史成交 / 挂单参考价与走势",
           ],
         },
         {
@@ -3192,7 +3192,7 @@
             (a, b) =>
               oosCmp(a, b) ||
               (a.oos
-                ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0) || a.min - b.min
+                ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0)
                 : b.cnt - a.cnt || a.min - b.min)
           );
         else if (state.sort === "min_asc") sorted.sort((a, b) => oosCmp(a, b) || a.min - b.min);
@@ -3202,7 +3202,7 @@
             (a, b) =>
               oosCmp(a, b) ||
               (a.oos
-                ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0) || a.min - b.min
+                ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0)
                 : (b.stk || 0) - (a.stk || 0) || a.min - b.min)
           );
         else if (state.sort === "chg_asc")
@@ -3261,12 +3261,13 @@
           const oosItems = items.filter((x) => x.oos);
           if (!activeItems.length) {
             const topOos = oosItems[0];
+            const anySold = oosItems.some((x) => (x.so || 0) > 0 || (x.hso || 0) > 0);
             const histPs = oosItems.map((x) => Number(x.tmed || x.ref || x.min || 0)).filter((v) => v > 0);
             const minHist = histPs.length ? Math.min(...histPs) : null;
             kpi.innerHTML = `
-              <div class="kpi-card"><div class="kpi-label">🕘 当前市场状态</div><div class="kpi-val navy">暂无在售</div><div class="kpi-sub">命中 ${oosItems.length} 种历史售出物品</div></div>
-              <div class="kpi-card"><div class="kpi-label">🏷️ 历史成交参考</div><div class="kpi-val" style="color:#b45309">${fmtMeso(minHist)}</div><div class="kpi-sub">${topOos && topOos.last ? "最近活跃：" + esc(topOos.last) : "仅供参考"}</div></div>
-              <div class="kpi-card wide"><div class="kpi-label">💡 查价提示</div><div class="kpi-val navy" style="font-size:13.5px">当前无摊位在售，点击下方卡片可查历史成交与走势</div><div class="kpi-sub">${topOos ? esc(topOos.n) : ""}</div></div>
+              <div class="kpi-card"><div class="kpi-label">🕘 当前市场状态</div><div class="kpi-val navy">暂无在售</div><div class="kpi-sub">命中 ${oosItems.length} 种历史无货物品</div></div>
+              <div class="kpi-card"><div class="kpi-label">${anySold ? "🏷️ 历史成交参考" : "📋 历史挂单参考"}</div><div class="kpi-val" style="color:${anySold ? "#b45309" : "#475569"}">${fmtMeso(minHist)}</div><div class="kpi-sub">${topOos && topOos.last ? "最近活跃：" + esc(topOos.last) : "仅供参考"}</div></div>
+              <div class="kpi-card wide"><div class="kpi-label">💡 查价提示</div><div class="kpi-val navy" style="font-size:13.5px">当前无摊位在售，点击下方卡片可查历史行情与走势</div><div class="kpi-sub">${topOos ? esc(topOos.n) : ""}</div></div>
             `;
             return;
           }
@@ -3311,7 +3312,7 @@
               : `共 ${list.length} 种物品`;
         const root = $("viewRoot");
         if (!list.length) {
-          root.innerHTML = `<div class="empty">没有找到匹配「${esc(state.query)}」的在售或历史售出物品，试试换个更短的关键词~</div>`;
+          root.innerHTML = `<div class="empty">没有找到匹配「${esc(state.query)}」的在售或历史商品，试试换个更短的关键词~</div>`;
           return;
         }
         const shown = list.slice(0, state.limit);
@@ -3330,22 +3331,25 @@
                 oosDividerShown = true;
                 dividerHtml = `
                   <div class="oos-divider">
-                    <span>🕘 ${inStockTotal > 0 ? "以下为当前无货 · 历史售出商品" : "当前市场无货 · 历史售出记录"}（共 ${oosTotal} 种）</span>
-                    <span class="oos-div-sub">暂无摊位在售，展示历史成交参考价</span>
+                    <span>🕘 ${inStockTotal > 0 ? "以下为当前无货 · 历史行情商品" : "当前市场无货 · 历史行情记录"}（共 ${oosTotal} 种）</span>
+                    <span class="oos-div-sub">暂无摊位在售，展示历史成交 / 挂单参考价</span>
                   </div>`;
               }
+              const hasSale = (x.so || 0) > 0 || (x.hso || 0) > 0;
               const dispP = x.tmed != null ? x.tmed : x.ref != null ? x.ref : x.min;
-              const priceLbl = x.tmed != null ? "历史成交参考" : x.ref != null ? "历史综合参考" : "历史售出价";
+              const priceLbl = x.tmed != null ? "历史成交参考" : x.ref != null ? "历史参考价" : "历史挂单参考";
               const spotLine =
                 x.so > 0 && x.best
                   ? `🏷️ 近期售空：${esc(x.best)}`
-                  : `🕘 最近售出：${esc(x.last || "近期")}（当前无摊位在售）`;
+                  : hasSale
+                    ? `🕘 最近售出：${esc(x.last || "近期")}（当前无摊位在售）`
+                    : `🕘 最近挂单：${esc(x.last || "近期")}（当前无摊位在售）`;
               const soldBadge =
                 x.so > 0
                   ? `<span class="tag sold">本期售空 ${x.so}</span>`
                   : x.hso > 0
                     ? `<span class="tag hsold">历史售出 ${x.hso} 次</span>`
-                    : "";
+                    : `<span class="tag hsold">历史曾挂售</span>`;
               return (
                 dividerHtml +
                 `
@@ -3466,7 +3470,7 @@
               )
             : [];
           if (oosMatches.length) {
-            root.innerHTML = `<div class="empty">当前暂无「${esc(state.query)}」的在售摊位，但查到 <b>${oosMatches.length}</b> 种历史售出记录<div style="margin-top:10px"><button type="button" class="btn-more" id="goOosSummaryBtn">查看历史售出参考价 ›</button></div></div>`;
+            root.innerHTML = `<div class="empty">当前暂无「${esc(state.query)}」的在售摊位，但查到 <b>${oosMatches.length}</b> 种历史无货记录<div style="margin-top:10px"><button type="button" class="btn-more" id="goOosSummaryBtn">查看历史行情参考价 ›</button></div></div>`;
             const gbtn = $("goOosSummaryBtn");
             if (gbtn) {
               gbtn.addEventListener("click", () => {
@@ -3850,6 +3854,7 @@
 
         const catHint = sum ? sum.c : (stalls[0] ? stalls[0][4] : (sold[0] ? sold[0][4] : ""));
         const meta = getItemMeta(itemName);
+        const oosHasSale = Boolean(sum && ((sum.so || 0) > 0 || (sum.hso || 0) > 0));
         $("mIcon").innerHTML = renderItemIcon(itemName, catHint, "lg");
         $("mTitle").textContent = itemName;
         $("mSub").innerHTML = sum && sum.oos
@@ -3857,7 +3862,7 @@
           <span class="tag oos">当前无货</span>
           <span class="tag">${esc(sum.c)}</span>
           ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
-          <span>${sum.so > 0 && sum.best ? `近期售空：<b>${esc(sum.best)}</b>` : `最近售出：<b>${esc(sum.last || "近期")}</b>`}</span>`
+          <span>${sum.so > 0 && sum.best ? `近期售空：<b>${esc(sum.best)}</b>` : oosHasSale ? `最近售出：<b>${esc(sum.last || "近期")}</b>` : `最近挂单：<b>${esc(sum.last || "近期")}</b>`}</span>`
           : `
           ${sum ? `<span class="tag">${esc(sum.c)}</span> ${chgBadge(sum.chg)}` : ""}
           ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
@@ -3870,13 +3875,17 @@
           ? sum.oos
             ? `<div class="stat-strip">
                 <div class="stat-pill"><div class="lbl">当前状态</div><div class="val" style="color:#64748b">暂无在售</div><div class="sub">0 摊在售</div></div>
-                <div class="stat-pill"><div class="lbl">历史成交参考</div><div class="val amber">${fmtMeso(sum.tmed != null ? sum.tmed : sum.med)}</div><div class="sub">${sum.hso ? `历史售出 ${sum.hso} 次` : "近期售空参考"}</div></div>
                 ${
-                  sum.ref != null
-                    ? `<div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>`
-                    : `<div class="stat-pill"><div class="lbl">历史售出区间</div><div class="val">${fmtMeso(sum.lo != null ? sum.lo : sum.min)}${sum.max > (sum.lo != null ? sum.lo : sum.min) ? " ~ " + fmtMeso(sum.max) : ""}</div><div class="sub">仅供参考</div></div>`
+                  oosHasSale
+                    ? `<div class="stat-pill"><div class="lbl">历史成交参考</div><div class="val amber">${fmtMeso(sum.tmed != null ? sum.tmed : sum.med)}</div><div class="sub">${sum.hso ? `历史售出 ${sum.hso} 次` : "近期售空参考"}</div></div>`
+                    : `<div class="stat-pill"><div class="lbl">历史挂单参考</div><div class="val" style="color:#475569">${fmtMeso(sum.ref != null ? sum.ref : sum.med)}</div><div class="sub">暂无确认成交</div></div>`
                 }
-                <div class="stat-pill"><div class="lbl">最近活跃</div><div class="val navy" style="font-size:15px">${esc(sum.last || "近期")}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so} 摊</div>` : `<div class="sub">历史有成交</div>`}</div>
+                ${
+                  sum.ref != null && oosHasSale
+                    ? `<div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>`
+                    : `<div class="stat-pill"><div class="lbl">${oosHasSale ? "历史售出区间" : "历史挂价区间"}</div><div class="val">${fmtMeso(sum.lo != null ? sum.lo : sum.min)}${sum.max > (sum.lo != null ? sum.lo : sum.min) ? " ~ " + fmtMeso(sum.max) : ""}</div><div class="sub">${sum.sc ? `${sum.sc}位卖家曾挂售` : "仅供参考"}</div></div>`
+                }
+                <div class="stat-pill"><div class="lbl">最近活跃</div><div class="val navy" style="font-size:15px">${esc(sum.last || "近期")}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so} 摊</div>` : oosHasSale ? `<div class="sub">历史有成交</div>` : `<div class="sub">历史曾挂售</div>`}</div>
               </div>`
             : sum.ref != null
               ? `<div class="stat-strip">
