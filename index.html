@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' https://tenhzesporiwfxqlfwuu.supabase.co; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
   <meta name="theme-color" content="#1E3A5F" />
   <meta name="description" content="MapleSchool 冒险岛自由市场实时查价、洞内楼层直达、剩余库存与历史价格走势分析" />
   <meta property="og:title" content="MapleSchool市场查价助手" />
@@ -15,17 +16,17 @@
       --card: #ffffff;
       --ink: #0f172a;
       --ink-2: #334155;
-      --muted: #64748b;
+      --muted: #526071;
       --line: #e2e8f0;
       --navy: #1e3a5f;
       --navy-2: #164e63;
       --price: #0f766e;
       --price-bg: #ecfdf5;
-      --gold: #d97706;
+      --gold: #b45309;
       --gold-bg: #fef3c7;
-      --down: #059669;
+      --down: #047857;
       --down-bg: #d1fae5;
-      --up: #dc2626;
+      --up: #b91c1c;
       --up-bg: #fee2e2;
       --blue: #1d4ed8;
       --blue-bg: #dbeafe;
@@ -36,6 +37,8 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
     html, body {
       margin: 0;
       padding: 0;
@@ -363,14 +366,14 @@
     }
     .search-clear {
       position: absolute;
-      right: 8px;
-      width: 26px;
-      height: 26px;
+      right: 5px;
+      width: 32px;
+      height: 32px;
       border: none;
       border-radius: 50%;
       background: #e2e8f0;
-      color: #475569;
-      font-size: 15px;
+      color: #334155;
+      font-size: 16px;
       cursor: pointer;
       display: none;
       align-items: center;
@@ -378,6 +381,12 @@
       padding: 0;
     }
     .search-clear.show { display: inline-flex; }
+    @media (max-width: 767px) {
+      .dock.eq-open { position: static; }
+      .chip { padding: 6px 12px; min-height: 32px; }
+      .sel { height: 34px; }
+      .eq-toggle-btn { min-height: 34px; padding: 6px 11px; }
+    }
 
     /* Desktop Segmented Nav Tabs inside Dock (Version C structure, Version A navy tone) */
     .desktop-tabs {
@@ -451,12 +460,13 @@
       flex-shrink: 0;
       border: none;
       background: transparent;
-      color: #94a3b8;
-      font-size: 11.5px;
+      color: #526071;
+      font-size: 12px;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 4px 8px;
+      min-height: 30px;
     }
-    .strip-clear:hover { color: #475569; }
+    .strip-clear:hover { color: #1e293b; }
     .mini-ico-wrap {
       width: 17px;
       height: 17px;
@@ -519,7 +529,7 @@
     /* Homepage Bento Spotlight (Left/Top: Hot & Recent, Right/Bottom: Top Bargains) */
     .bento-spotlight {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 11px;
       margin-bottom: 14px;
     }
@@ -531,6 +541,7 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
+      min-width: 0;
     }
     .bento-box.bargain-bento {
       background: linear-gradient(155deg, #ffffff 0%, #ecfdf5 100%);
@@ -653,7 +664,7 @@
     /* KPI Strip */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -663,6 +674,7 @@
       border-radius: 12px;
       padding: 9px 11px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
     .kpi-card.wide { grid-column: span 2; }
     .kpi-label {
@@ -688,7 +700,7 @@
     /* Summary Item Cards */
     .cards-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 9px;
     }
     .item-card {
@@ -702,6 +714,27 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
+      min-width: 0;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 138px;
+    }
+    .listing-row {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 84px;
+    }
+    .flat-spark {
+      width: 58px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .flat-spark::before {
+      content: "";
+      width: 50px;
+      height: 0;
+      border-top: 1.5px dashed #cbd5e1;
+      margin: 0 auto;
     }
     .item-card:hover {
       border-color: #93c5fd;
@@ -795,7 +828,7 @@
     .tag.delta-hi { background: #dcfce7; color: #15803d; font-weight: 700; }
     .tag.delta-mid { background: #ecfeff; color: #0e7490; font-weight: 600; }
     .tag.delta-eq { background: #f1f5f9; color: #475569; font-weight: 600; }
-    .tag.delta-lo { background: #f8fafc; color: #94a3b8; font-weight: 500; }
+    .tag.delta-lo { background: #f8fafc; color: #526071; font-weight: 500; }
 
     /* Crisp Item Icon Tile (WebP Sprite Atlas) */
     .item-ico {
@@ -1315,9 +1348,12 @@
     }
     .modal-title {
       margin: 0;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--ink);
+    }
+    @media (min-width: 520px) {
+      .modal-title { font-size: 17px; }
     }
     .modal-sub {
       font-size: 12px;
@@ -1329,12 +1365,12 @@
       align-items: center;
     }
     .modal-close {
-      width: 32px;
-      height: 32px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: 1px solid var(--line);
       background: #fff;
-      font-size: 18px;
+      font-size: 20px;
       color: var(--ink-2);
       cursor: pointer;
       flex-shrink: 0;
@@ -1351,7 +1387,7 @@
     }
     .stat-strip {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
     }
     @media (max-width: 560px) {
@@ -1468,26 +1504,26 @@
       .desktop-tabs { display: flex; }
       .mobile-nav { display: none; }
       .main { padding: 14px 24px 32px; }
-      .bento-spotlight { grid-template-columns: 1fr 1.12fr; gap: 12px; }
-      .kpi-grid { grid-template-columns: repeat(5, 1fr); gap: 10px; }
+      .bento-spotlight { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 12px; }
+      .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
       .kpi-card.wide { grid-column: span 1; }
-      .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 11px; }
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
       .modal-mask { align-items: center; padding: 20px; }
       .modal-sheet { border-radius: 18px; max-height: 88vh; }
     }
     @media (min-width: 1100px) {
-      .cards-grid { grid-template-columns: repeat(3, 1fr); }
+      .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
 
-    /* Homepage Market Pulse Barometer (Scheme A: 2-col mobile, 4-col desktop + Deep Dashboard Modal) */
+    /* Homepage Market Pulse Barometer (Scheme A: 2-col mobile, 2x2 tablet, 4-col desktop + Deep Dashboard Modal) */
     .pulse-bar {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 10px;
     }
     @media (min-width: 860px) {
-      .pulse-bar { grid-template-columns: 1.05fr 1.08fr 0.98fr 1.28fr; gap: 10px; margin-bottom: 11px; }
+      .pulse-bar { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.08fr) minmax(0, 0.98fr) minmax(0, 1.28fr); gap: 10px; margin-bottom: 11px; }
     }
     .pcell {
       background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
@@ -1524,10 +1560,13 @@
       margin-left: auto;
       flex-shrink: 0;
     }
-    @media (min-width: 860px) {
+    @media (min-width: 768px) {
       .pcell { padding: 9px 12px; }
       .pcell.desk-only { display: flex; }
       .pcell-mob-cta { display: none; }
+    }
+    @media (max-width: 359px) {
+      .pb-anchor-item svg { display: none; }
     }
     .pcell-top {
       display: flex;
@@ -1575,10 +1614,10 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .pbadge.hot { background: #ffedd5; color: #c2410c; }
-    .pbadge.up { background: #fee2e2; color: #dc2626; }
+    .pbadge.hot { background: #ffedd5; color: #9a3412; }
+    .pbadge.up { background: #fee2e2; color: #b91c1c; }
     .pbadge.down { background: #dcfce7; color: #047857; }
-    .pbadge.flat { background: #e2e8f0; color: #475569; }
+    .pbadge.flat { background: #e2e8f0; color: #334155; }
     .pbadge.cta { background: #e0f2fe; color: #0369a1; }
     .breadth-bar {
       display: flex;
@@ -1617,12 +1656,12 @@
     .modal-sheet.dash-modal { max-width: 920px; }
     .dash-kpis {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
     @media (min-width: 720px) {
-      .dash-kpis { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .dash-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     }
     .dash-kpi {
       background: #ffffff;
@@ -1651,11 +1690,35 @@
     .dash-kpi .dk-s { font-size: 11px; color: var(--muted); line-height: 1.35; }
     .dash-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
     }
     @media (min-width: 820px) {
-      .dash-grid { grid-template-columns: 1fr 1fr; }
+      .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .dash-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .dash-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dash-leg-line {
+      width: 14px;
+      height: 0;
+      display: inline-block;
+    }
+    .dash-leg-box {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
     }
     .dash-card {
       background: #ffffff;
@@ -1769,7 +1832,7 @@
               <line x1="14" y1="25.2" x2="14" y2="30.2" stroke="#f87171" stroke-width="1.6" stroke-linecap="round" />
               <line x1="12" y1="25.4" x2="11.2" y2="29.4" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round" />
               <line x1="16" y1="25.4" x2="16.8" y2="29.4" stroke="#fbbf24" stroke-width="1.1" stroke-linecap="round" />
-              <circle class="xmas-orn o1" cx="4.2" cy="7.2" r="1.35" fill="#fde047" />
+              <circle class="xmas-orn" cx="4.2" cy="7.2" r="1.35" fill="#fde047" />
               <circle class="xmas-orn o2" cx="24.2" cy="8.4" r="1.25" fill="#fef08a" />
               <circle class="xmas-orn o3" cx="3.8" cy="22.8" r="1.15" fill="#fca5a5" />
               <circle class="xmas-orn o4" cx="24.0" cy="23.2" r="1.3" fill="#fde047" />
@@ -1793,7 +1856,7 @@
       <div class="search-row">
         <div class="search-box">
           <span class="s-icon">🔍</span>
-          <input id="searchInput" type="search" placeholder="搜物品/商人/洞口（空格分词，如：30 拳套、7洞 火腿）" autocomplete="off" />
+          <input id="searchInput" type="search" aria-label="搜索物品、商人或洞口" placeholder="搜物品/商人/洞口（空格分词，如：30 拳套、7洞 火腿）" autocomplete="off" />
           <button id="clearBtn" class="search-clear" title="清空" aria-label="清空">×</button>
         </div>
         <div class="desktop-tabs" id="desktopTabs">
@@ -1912,7 +1975,7 @@
   </nav>
 
   <!-- Item Detail & Historical Trend Modal -->
-  <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true">
+  <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="mTitle">
     <div class="modal-sheet" id="modalSheet">
       <div class="modal-head">
         <div class="modal-head-left">
@@ -1934,9 +1997,22 @@
       const DATA_BASE = ASSET_PREFIX + "data";
       const state = {
         latest: null,
+        allSummary: [],
+        summaryByName: new Map(),
         history: null,
-        historyPromise: null,
-        historyError: null,
+        histShards: new Map(),
+        histPromises: new Map(),
+        oosLoaded: false,
+        oosPromise: null,
+        listingsLoaded: false,
+        listingsPromise: null,
+        detailLoaded: false,
+        detailPromise: null,
+        loadedRev: null,
+        lastOpener: null,
+        lastChromeSig: "",
+        currentList: [],
+        renderedCount: 0,
         tab: "summary",
         moverTab: "bargains",
         query: "",
@@ -1967,13 +2043,13 @@
         },
       };
 
-      const CACHE_KEY_LATEST = "ms_market_latest_v8";
-      const CACHE_KEY_HIST = "ms_market_history_v2";
+      const CACHE_KEY_LATEST = "ms_market_latest_v9";
       const CACHE_KEY_RECENT = "ms_market_recent_v1";
       const CACHE_KEY_CLOUD_HOT = "ms_market_cloud_hot_v1";
       const TELEM_COOLDOWN_KEY = "ms_telem_cooldown_v1";
       const TELEM_VISIT_KEY = "ms_telem_visit_v1";
       const TELEM_DEDUP_KEY = "ms_telem_dedup_v1";
+      const SAFE_SHEET_URL_RE = /^(data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+|data\/icons_\d+\.webp(?:\?v=[a-f0-9]+)?)$/;
       // Supabase anonymous telemetry config (public publishable key; direct table access locked via RLS)
       const TELEMETRY_CFG = Object.assign(
         {
@@ -1984,11 +2060,26 @@
       );
       const ICON_DB_NAME = "ms_icon_cache_v1";
       const ICON_STORE = "sheets";
+      let activeIconDb = null;
       const loadedSheetVars = new Map();
       const activeSheetUrls = new Map();
       const activeBlobUrls = new Map();
       const inflightSheetUrls = new Set();
       const $ = (id) => document.getElementById(id);
+
+      function num(v, def) {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : (def !== undefined ? def : 0);
+      }
+
+      function histShardId(name, nShards) {
+        const n = nShards || 16;
+        let h = 2166136261 >>> 0;
+        for (const ch of String(name || "")) {
+          h = Math.imul((h ^ ch.codePointAt(0)) >>> 0, 16777619) >>> 0;
+        }
+        return (h % n).toString(16);
+      }
 
       /* ===================== Fault-Isolated Cloud Telemetry (Zero-Blocking) ===================== */
       const telemDedupMem = new Map();
@@ -2159,6 +2250,7 @@
       }
 
       function openIconDb() {
+        if (activeIconDb) return Promise.resolve(activeIconDb);
         return new Promise((resolve) => {
           if (typeof indexedDB === "undefined") {
             resolve(null);
@@ -2172,7 +2264,14 @@
                 db.createObjectStore(ICON_STORE);
               }
             };
-            req.onsuccess = () => resolve(req.result);
+            req.onsuccess = () => {
+              activeIconDb = req.result;
+              activeIconDb.onversionchange = () => {
+                try { activeIconDb.close(); } catch (_e) {}
+                activeIconDb = null;
+              };
+              resolve(activeIconDb);
+            };
             req.onerror = () => resolve(null);
           } catch (_e) {
             resolve(null);
@@ -2214,17 +2313,22 @@
       }
 
       function setSheetCssVar(sIdx, cssUrl, isBlob) {
-        const prevBlob = activeBlobUrls.get(sIdx);
+        const idx = num(sIdx, -1);
+        if (idx < 0) return;
+        const prevBlob = activeBlobUrls.get(idx);
         if (prevBlob && prevBlob !== cssUrl) {
           try { URL.revokeObjectURL(prevBlob); } catch (_e) {}
-          activeBlobUrls.delete(sIdx);
+          activeBlobUrls.delete(idx);
         }
         if (!cssUrl) {
-          document.documentElement.style.setProperty(`--ico-sheet-${sIdx}`, "none");
+          document.documentElement.style.setProperty(`--ico-sheet-${idx}`, "none");
           return;
         }
-        if (isBlob) activeBlobUrls.set(sIdx, cssUrl);
-        document.documentElement.style.setProperty(`--ico-sheet-${sIdx}`, `url("${cssUrl}")`);
+        const safeStr = String(cssUrl);
+        if (!isBlob && !SAFE_SHEET_URL_RE.test(safeStr.replace(/^\.\//, ""))) return;
+        if (isBlob && !safeStr.startsWith("blob:")) return;
+        if (isBlob) activeBlobUrls.set(idx, safeStr);
+        document.documentElement.style.setProperty(`--ico-sheet-${idx}`, `url("${safeStr.replace(/["\\]/g, "")}")`);
       }
 
       function fetchBlobWithTimeout(url, timeoutMs) {
@@ -2242,78 +2346,80 @@
           });
       }
 
-      function initIconSheets() {
-        const sheets = (state.latest && state.latest.icon_sheets) || [];
-        const externalEntries = [];
-        sheets.forEach((entry, sIdx) => {
-          const rawUrl = entry && entry[0];
-          if (!rawUrl) return;
-          activeSheetUrls.set(sIdx, rawUrl);
-          if (loadedSheetVars.get(sIdx) === rawUrl) return;
-          if (rawUrl.startsWith("data:")) {
-            // Sheet 0 inline WebP Data URL -> instant 0ms paint with zero network wait!
-            setSheetCssVar(sIdx, rawUrl, false);
-            loadedSheetVars.set(sIdx, rawUrl);
-          } else if (location.protocol === "file:") {
-            setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl, false);
-            loadedSheetVars.set(sIdx, rawUrl);
-          } else {
-            // Immediately clear any stale previous sheet version so new (x, y) coordinates can
-            // NEVER slice the wrong monster/item out of an outdated sprite sheet!
-            if (loadedSheetVars.get(sIdx) && loadedSheetVars.get(sIdx) !== rawUrl) {
-              setSheetCssVar(sIdx, "", false);
-              loadedSheetVars.delete(sIdx);
-            }
-            if (inflightSheetUrls.has(rawUrl)) return;
-            inflightSheetUrls.add(rawUrl);
-            externalEntries.push([sIdx, rawUrl]);
-          }
-        });
-
-        if (!externalEntries.length) return;
-        const keepKeys = new Set(externalEntries.map(([, u]) => u));
+      function ensureIconSheetLoaded(sIdx) {
+        const idx = num(sIdx, -1);
+        if (idx < 0) return;
+        const rawUrl = activeSheetUrls.get(idx);
+        if (!rawUrl || !SAFE_SHEET_URL_RE.test(rawUrl)) return;
+        if (loadedSheetVars.get(idx) === rawUrl) return;
+        if (rawUrl.startsWith("data:")) {
+          setSheetCssVar(idx, rawUrl, false);
+          loadedSheetVars.set(idx, rawUrl);
+          return;
+        }
+        if (location.protocol === "file:") {
+          setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
+          loadedSheetVars.set(idx, rawUrl);
+          return;
+        }
+        if (inflightSheetUrls.has(rawUrl)) return;
+        inflightSheetUrls.add(rawUrl);
+        const keepKeys = new Set(activeSheetUrls.values());
         openIconDb().then((db) => {
-          externalEntries.forEach(([sIdx, rawUrl]) => {
-            if (activeSheetUrls.get(sIdx) !== rawUrl) {
+          if (activeSheetUrls.get(idx) !== rawUrl) {
+            inflightSheetUrls.delete(rawUrl);
+            return;
+          }
+          idbGetBlob(db, rawUrl).then((cachedBlob) => {
+            if (activeSheetUrls.get(idx) !== rawUrl) {
               inflightSheetUrls.delete(rawUrl);
               return;
             }
-            idbGetBlob(db, rawUrl).then((cachedBlob) => {
-              if (activeSheetUrls.get(sIdx) !== rawUrl) {
+            if (cachedBlob instanceof Blob && cachedBlob.size > 100) {
+              const objUrl = URL.createObjectURL(cachedBlob);
+              setSheetCssVar(idx, objUrl, true);
+              loadedSheetVars.set(idx, rawUrl);
+              inflightSheetUrls.delete(rawUrl);
+              return;
+            }
+            fetchBlobWithTimeout(ASSET_PREFIX + rawUrl, 10000)
+              .then((blob) => {
                 inflightSheetUrls.delete(rawUrl);
-                return;
-              }
-              if (cachedBlob instanceof Blob && cachedBlob.size > 100) {
-                const objUrl = URL.createObjectURL(cachedBlob);
-                setSheetCssVar(sIdx, objUrl, true);
-                loadedSheetVars.set(sIdx, rawUrl);
+                if (activeSheetUrls.get(idx) !== rawUrl) return;
+                if (!(blob instanceof Blob) || blob.size < 100) {
+                  setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
+                  loadedSheetVars.set(idx, rawUrl);
+                  return;
+                }
+                const objUrl = URL.createObjectURL(blob);
+                setSheetCssVar(idx, objUrl, true);
+                loadedSheetVars.set(idx, rawUrl);
+                idbPutBlob(db, rawUrl, blob, keepKeys);
+              })
+              .catch(() => {
                 inflightSheetUrls.delete(rawUrl);
-                return;
-              }
-              // Cold sheet fetch (~100KB quantized WebP, with timeout + direct CSS fallback)
-              fetchBlobWithTimeout(ASSET_PREFIX + rawUrl, 10000)
-                .then((blob) => {
-                  inflightSheetUrls.delete(rawUrl);
-                  if (activeSheetUrls.get(sIdx) !== rawUrl) return;
-                  if (!(blob instanceof Blob) || blob.size < 100) {
-                    setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl, false);
-                    loadedSheetVars.set(sIdx, rawUrl);
-                    return;
-                  }
-                  const objUrl = URL.createObjectURL(blob);
-                  setSheetCssVar(sIdx, objUrl, true);
-                  loadedSheetVars.set(sIdx, rawUrl);
-                  idbPutBlob(db, rawUrl, blob, keepKeys);
-                })
-                .catch(() => {
-                  inflightSheetUrls.delete(rawUrl);
-                  if (activeSheetUrls.get(sIdx) !== rawUrl) return;
-                  setSheetCssVar(sIdx, ASSET_PREFIX + rawUrl, false);
-                  loadedSheetVars.set(sIdx, rawUrl);
-                });
-            });
+                if (activeSheetUrls.get(idx) !== rawUrl) return;
+                setSheetCssVar(idx, ASSET_PREFIX + rawUrl, false);
+                loadedSheetVars.set(idx, rawUrl);
+              });
           });
         });
+      }
+
+      function initIconSheets() {
+        const sheets = (state.latest && state.latest.icon_sheets) || [];
+        sheets.forEach((entry, sIdx) => {
+          const rawUrl = entry && typeof entry[0] === "string" ? entry[0] : "";
+          if (!rawUrl || !SAFE_SHEET_URL_RE.test(rawUrl)) return;
+          activeSheetUrls.set(sIdx, rawUrl);
+          if (loadedSheetVars.get(sIdx) && loadedSheetVars.get(sIdx) !== rawUrl) {
+            setSheetCssVar(sIdx, "", false);
+            loadedSheetVars.delete(sIdx);
+          }
+        });
+        // Eagerly load ONLY Sheet 0 (~27 KB, covers 100% of first-page UI + dashboard);
+        // Sheet 1 & Sheet 2 (~232 KB) load strictly on-demand when an item references them!
+        if (sheets.length > 0) ensureIconSheetLoaded(0);
       }
 
       function getItemMeta(itemName) {
@@ -2329,8 +2435,13 @@
       function renderMiniIcon(itemName, cat) {
         const meta = getItemMeta(itemName);
         const sheets = (state.latest && state.latest.icon_sheets) || [];
-        if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[meta.ic[0]]) {
-          const [sIdx, x, y, w, h] = meta.ic;
+        if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[num(meta.ic[0], -1)]) {
+          const sIdx = num(meta.ic[0], 0);
+          const x = num(meta.ic[1], 0);
+          const y = num(meta.ic[2], 0);
+          const w = Math.max(1, num(meta.ic[3], 1));
+          const h = Math.max(1, num(meta.ic[4], 1));
+          if (sIdx > 0) ensureIconSheetLoaded(sIdx);
           const scale = Math.min(1, 16 / Math.max(w, h, 1));
           return `<span class="mini-ico-wrap" aria-hidden="true"><span class="ico-sprite" style="width:${w}px;height:${h}px;background-image:var(--ico-sheet-${sIdx});background-position:-${x}px -${y}px;transform:scale(${scale.toFixed(3)})"></span></span>`;
         }
@@ -2338,24 +2449,21 @@
       }
 
       function computeHotMarketItems() {
-        const summary = (state.latest && state.latest.summary) || [];
+        const summary = state.allSummary.length ? state.allSummary : ((state.latest && state.latest.summary) || []);
         if (!summary.length) return [];
-        const summaryByName = new Map(summary.map((x) => [x.n, x]));
+        const summaryByName = state.summaryByName.size ? state.summaryByName : new Map(summary.map((x) => [x.n, x]));
         const out = [];
         const usedNames = new Set();
 
-        // 1. Prioritize real cloud search/click leaderboard (only items/keywords matching current market!)
+        // 1. Prioritize real cloud search/click leaderboard (STRICT canonical item match only — blocks token spam!)
         const cloudList = Array.isArray(state.cloudHot) ? state.cloudHot : [];
         for (const row of cloudList) {
           if (out.length >= 14) break;
           const kw = String(row.n || "").trim();
           if (!kw || usedNames.has(kw)) continue;
           const exact = summaryByName.get(kw);
-          if (exact) {
-            out.push(Object.assign({}, exact, { _cloudHits: row.th || 0, _cloudHot: true }));
-            usedNames.add(kw);
-          } else if (summary.some((x) => matchTokens(`${x.n} ${x.c}`, kw))) {
-            out.push({ n: kw, c: "", so: 0, _cloudHits: row.th || 0, _cloudHot: true, _isKw: true });
+          if (exact && !exact.oos) {
+            out.push(Object.assign({}, exact, { _cloudHits: num(row.th, 0), _cloudHot: true }));
             usedNames.add(kw);
           }
         }
@@ -2363,15 +2471,15 @@
 
         // 2. Seamlessly pad remaining slots with local market supply/sold heat (also serves as 100% fallback!)
         const heatScore = (x) => {
-          const minP = Number(x.min || 0);
+          const minP = num(x.min, 0);
           const valBoost = minP < 10000 ? 0 : Math.min(8, Math.log10(Math.max(minP, 10000)) - 3.5) * 2.2;
           const bargainBoost = x.cmt && x.cmt.includes("捡漏") ? 3 : 0;
-          return Number(x.so || 0) * 4 + Number(x.cnt || 0) * 1.15 + valBoost + bargainBoost;
+          return num(x.so, 0) * 4 + num(x.cnt, 0) * 1.15 + valBoost + bargainBoost;
         };
         const byCat = new Map();
         for (const x of summary) {
           if (x.oos || usedNames.has(x.n)) continue;
-          if (Number(x.min || 0) < 5000 && Number(x.so || 0) < 20) continue;
+          if (num(x.min, 0) < 5000 && num(x.so, 0) < 20) continue;
           if (!byCat.has(x.c)) byCat.set(x.c, []);
           byCat.get(x.c).push({ sc: heatScore(x), x });
         }
@@ -2419,39 +2527,6 @@
         return out.concat(picked.map((p) => p.x));
       }
 
-      function renderHotChips() {
-        const el = $("hotChips");
-        if (!el) return;
-        const hots = computeHotMarketItems();
-        if (!hots.length) {
-          el.style.display = "none";
-          return;
-        }
-        el.style.display = "flex";
-        el.innerHTML =
-          '<span class="strip-label">🔥 当前热门：</span>' +
-          hots
-            .map((x) => {
-              const tag = x.so >= 5 ? `<span class="hot-badge">热卖</span>` : "";
-              return `<button type="button" class="chip hot" data-q="${esc(x.n)}">${renderMiniIcon(x.n, x.c)}<span>${esc(x.n)}</span>${tag}</button>`;
-            })
-            .join("");
-        el.querySelectorAll(".chip.hot").forEach((ch) => {
-          ch.addEventListener("click", () => {
-            const q = ch.dataset.q || "";
-            if (!q) return;
-            const inp = $("searchInput");
-            inp.value = q;
-            state.query = q;
-            state.cat = "";
-            $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
-            $("clearBtn").classList.add("show");
-            state.limit = 60;
-            render();
-          });
-        });
-      }
-
       function readRecentList() {
         const arr = readCache(CACHE_KEY_RECENT);
         return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x.trim()) : [];
@@ -2469,23 +2544,32 @@
         reportMarketEvent("search", reportTerm);
       }
 
+      function moodBadgeCls(mood) {
+        if (mood === "偏卖方") return "up";
+        if (mood === "偏买方") return "down";
+        return "flat";
+      }
+
       function pFmtChg(v) {
-        if (v == null || isNaN(v)) return '<span class="pbadge flat">持平</span>';
-        if (v > 0.2) return `<span class="pbadge up">↑${Math.abs(v).toFixed(1)}%</span>`;
-        if (v < -0.2) return `<span class="pbadge down">↓${Math.abs(v).toFixed(1)}%</span>`;
+        if (v == null || !Number.isFinite(Number(v))) return '<span class="pbadge flat">持平</span>';
+        const n = Number(v);
+        if (n > 0.2) return `<span class="pbadge up">↑${Math.abs(n).toFixed(1)}%</span>`;
+        if (n < -0.2) return `<span class="pbadge down">↓${Math.abs(n).toFixed(1)}%</span>`;
         return '<span class="pbadge flat">持平</span>';
       }
 
       function renderPulseSpark(vals, color, w, h) {
-        w = w || 62;
-        h = h || 24;
-        if (!vals || vals.length < 2) return "";
-        const mn = Math.min(...vals);
-        const mx = Math.max(...vals);
-        const span = mx - mn || 1;
-        const pts = vals.map((v, i) => {
-          const x = 2 + (i / (vals.length - 1)) * (w - 4);
-          const y = h - 3 - ((v - mn) / span) * (h - 6);
+        w = num(w, 62);
+        h = num(h, 24);
+        const clean = Array.isArray(vals) ? vals.map((v) => Number(v)).filter(Number.isFinite) : [];
+        if (clean.length < 2) return "";
+        const mn = Math.min(...clean);
+        const mx = Math.max(...clean);
+        const flat = mx === mn;
+        const span = flat ? 1 : mx - mn;
+        const pts = clean.map((v, i) => {
+          const x = 2 + (i / (clean.length - 1)) * (w - 4);
+          const y = flat ? h / 2 : h - 3 - ((v - mn) / span) * (h - 6);
           return `${x.toFixed(1)},${y.toFixed(1)}`;
         });
         const last = pts[pts.length - 1].split(",");
@@ -2496,10 +2580,13 @@
       }
 
       function renderBreadthBarHtml(b) {
-        const tot = Math.max(1, (b.up || 0) + (b.down || 0) + (b.flat || 0));
-        const upW = ((b.up || 0) / tot * 100).toFixed(1);
-        const flW = ((b.flat || 0) / tot * 100).toFixed(1);
-        const dnW = ((b.down || 0) / tot * 100).toFixed(1);
+        const up = Math.max(0, num(b && b.up, 0));
+        const down = Math.max(0, num(b && b.down, 0));
+        const flat = Math.max(0, num(b && b.flat, 0));
+        const tot = Math.max(1, up + down + flat);
+        const upW = ((up / tot) * 100).toFixed(1);
+        const flW = ((flat / tot) * 100).toFixed(1);
+        const dnW = ((down / tot) * 100).toFixed(1);
         return `
           <div class="breadth-bar">
             <div class="b-up" style="width:${upW}%"></div>
@@ -2507,36 +2594,72 @@
             <div class="b-down" style="width:${dnW}%"></div>
           </div>
           <div class="breadth-nums">
-            <span class="u">涨 ${b.up || 0}</span>
-            <span class="f">平 ${b.flat || 0}</span>
-            <span class="d">跌 ${b.down || 0}</span>
+            <span class="u">涨 ${up}</span>
+            <span class="f">平 ${flat}</span>
+            <span class="d">跌 ${down}</span>
           </div>`;
       }
 
       function renderPulseCatBars(pulse, mode) {
-        const list = (pulse.cat_activity || []).slice(0, 6).slice();
+        const list = Array.isArray(pulse && pulse.cat_activity) ? pulse.cat_activity.slice() : [];
         const key = mode === "gmv" ? "g_pct" : "t_pct";
-        list.sort((a, b) => b[key] - a[key]);
-        const maxV = Math.max(...list.map((x) => x[key]), 1);
-        const colors = ["#0f766e", "#d97706", "#2563eb", "#7c3aed", "#059669", "#64748b"];
+        list.sort((a, b) => num(b[key], 0) - num(a[key], 0));
+        const maxV = Math.max(...list.map((x) => num(x[key], 0)), 1);
+        const colors = ["#0f766e", "#d97706", "#2563eb", "#7c3aed", "#059669", "#526071", "#0284c7"];
         return `<div class="cat-bar-list">${list
-          .map(
-            (x, idx) => `
+          .map((x, idx) => {
+            const val = num(x[key], 0);
+            return `
           <div class="cat-bar-row">
             <div class="cat-bar-meta">
               <span>${esc(x.c)}</span>
-              <span><b>${x[key]}%</b>${mode === "gmv" ? " 金币流向" : " 成交笔数"}</span>
+              <span><b>${val}%</b>${mode === "gmv" ? " 金币流向" : " 成交笔数"}</span>
             </div>
             <div class="cat-bar-track">
-              <div class="cat-bar-fill" style="width:${(x[key] / maxV * 100).toFixed(1)}%;background:${colors[idx % colors.length]}"></div>
+              <div class="cat-bar-fill" style="width:${(val / maxV * 100).toFixed(1)}%;background:${colors[idx % colors.length]}"></div>
             </div>
-          </div>`
-          )
+          </div>`;
+          })
           .join("")}</div>`;
       }
 
+      function attachChartPointer(svg, W, xAt, count, pick) {
+        const locate = (clientX) => {
+          const r = svg.getBoundingClientRect();
+          if (!r.width) return 0;
+          const rx = ((clientX - r.left) / r.width) * W;
+          let bi = 0;
+          let bd = Infinity;
+          for (let i = 0; i < count; i++) {
+            const d = Math.abs(xAt(i) - rx);
+            if (d < bd) { bd = d; bi = i; }
+          }
+          return bi;
+        };
+        svg.addEventListener("mousemove", (e) => pick(locate(e.clientX)));
+        let sx = 0, sy = 0, moved = false, scrubbing = false;
+        svg.addEventListener("touchstart", (e) => {
+          if (!e.touches[0]) return;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          moved = false;
+          scrubbing = false;
+        }, { passive: true });
+        svg.addEventListener("touchmove", (e) => {
+          if (!e.touches[0]) return;
+          const dx = Math.abs(e.touches[0].clientX - sx);
+          const dy = Math.abs(e.touches[0].clientY - sy);
+          if (dx > 6 || dy > 6) moved = true;
+          if (!scrubbing && dx > dy && dx > 8) scrubbing = true;
+          if (scrubbing) pick(locate(e.touches[0].clientX));
+        }, { passive: true });
+        svg.addEventListener("touchend", () => {
+          if (!moved && sx) pick(locate(sx));
+        }, { passive: true });
+      }
+
       function mountInteractiveCpiChart(container, pulse) {
-        const ds = pulse.daily || [];
+        const ds = Array.isArray(pulse && pulse.daily) ? pulse.daily : [];
         if (ds.length < 2) {
           container.innerHTML = '<div class="empty" style="padding:16px">历史天数积累中...</div>';
           return;
@@ -2545,123 +2668,166 @@
         const padL = 40, padR = 14, padT = 16, padB = 26;
         const pw = W - padL - padR, ph = H - padT - padB;
         const allVals = [100];
-        ds.forEach((p) => allVals.push(p.cpi, p.cpi_sup, p.cpi_scr, p.cpi_mat));
-        const yMin = Math.min(...allVals) - 1.6;
-        const yMax = Math.max(...allVals) + 1.6;
+        ds.forEach((p) => {
+          for (const k of ["cpi", "cpi_sup", "cpi_scr", "cpi_mat"]) {
+            if (p[k] !== null && p[k] !== undefined && Number.isFinite(Number(p[k]))) {
+              allVals.push(Number(p[k]));
+            }
+          }
+        });
+        const rawMin = Math.min(...allVals);
+        const rawMax = Math.max(...allVals);
+        const tickStep = rawMax - rawMin > 14 ? 5 : rawMax - rawMin > 7 ? 3 : 2;
+        const yMin = Math.floor((rawMin - 1) / tickStep) * tickStep;
+        const yMax = Math.ceil((rawMax + 1) / tickStep) * tickStep;
+        const ySpan = Math.max(1, yMax - yMin);
         const xAt = (i) => padL + (i / (ds.length - 1)) * pw;
-        const yAt = (v) => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+        const yAt = (v) => padT + ph - ((v - yMin) / ySpan) * ph;
 
         let grid = "";
-        for (let i = 0; i <= 3; i++) {
-          const y = padT + (i / 3) * ph;
-          const v = yMax - (i / 3) * (yMax - yMin);
+        for (let v = yMin; v <= yMax + 0.001; v += tickStep) {
+          const y = yAt(v);
           grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
-          grid += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#64748b">${v.toFixed(0)}</text>`;
+          grid += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#526071">${v.toFixed(0)}</text>`;
         }
         const y100 = yAt(100);
         grid += `<line x1="${padL}" y1="${y100.toFixed(1)}" x2="${W - padR}" y2="${y100.toFixed(1)}" stroke="#94a3b8" stroke-dasharray="5,3" stroke-width="1.2"/>`;
-        grid += `<text x="${W - padR - 2}" y="${(y100 - 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748b">基期100</text>`;
+        grid += `<rect x="${padL + 3}" y="${(y100 - 13).toFixed(1)}" width="40" height="12" rx="3" fill="rgba(255,255,255,0.88)"/>`;
+        grid += `<text x="${padL + 6}" y="${(y100 - 3.5).toFixed(1)}" text-anchor="start" font-size="9.5" font-weight="600" fill="#526071">基期100</text>`;
 
         let xLab = "";
         const step = Math.max(1, Math.ceil((ds.length - 1) / 5));
+        const minGapEnd = Math.max(2, Math.ceil(step * 0.7));
         ds.forEach((p, i) => {
-          if (i === 0 || i === ds.length - 1 || (i % step === 0 && ds.length - 1 - i >= 2)) {
-            xLab += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#64748b">${esc(p.d)}</text>`;
+          if (i === 0 || i === ds.length - 1 || (i % step === 0 && ds.length - 1 - i >= minGapEnd)) {
+            xLab += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#526071">${esc(p.d)}</text>`;
           }
         });
-        const poly = (k, col, w, dash) =>
-          `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linecap="round" stroke-linejoin="round" points="${ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p[k]).toFixed(1)}`).join(" ")}"/>`;
-        const mainPts = ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.cpi).toFixed(1)}`);
-        const areaPts = `${xAt(0).toFixed(1)},${(padT + ph).toFixed(1)} ${mainPts.join(" ")} ${xAt(ds.length - 1).toFixed(1)},${(padT + ph).toFixed(1)}`;
-        const dots = ds.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.cpi).toFixed(1)}" r="3.2" fill="#fff" stroke="#0f766e" stroke-width="2"/>`).join("");
+        const poly = (k, col, w, dash) => {
+          const pts = ds
+            .map((p, i) => (p[k] !== null && p[k] !== undefined && Number.isFinite(Number(p[k])) ? `${xAt(i).toFixed(1)},${yAt(Number(p[k])).toFixed(1)}` : null))
+            .filter(Boolean);
+          if (pts.length < 2) return "";
+          return `<polyline fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}"/>`;
+        };
+        const mainCoords = ds.map((p, i) => [xAt(i), yAt(num(p.cpi, 100))]);
+        const mainPts = mainCoords.map((c) => `${c[0].toFixed(1)},${c[1].toFixed(1)}`);
+        const areaPts = `${mainCoords[0][0].toFixed(1)},${(padT + ph).toFixed(1)} ${mainPts.join(" ")} ${mainCoords[mainCoords.length - 1][0].toFixed(1)},${(padT + ph).toFixed(1)}`;
+        const dots = mainCoords.map((c) => `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="3.1" fill="#fff" stroke="#0f766e" stroke-width="2"/>`).join("");
 
         container.innerHTML = `
           <div class="dash-tip" id="cpiTip"></div>
-          <svg id="cpiSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;cursor:crosshair">
-            <defs><linearGradient id="cpiGradMain" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f766e" stop-opacity="0.16"/><stop offset="100%" stop-color="#0f766e" stop-opacity="0.01"/></linearGradient></defs>
-            ${grid}
-            <polygon points="${areaPts}" fill="url(#cpiGradMain)"/>
-            ${poly("cpi_sup", "#16a34a", 1.7, "4,3")}
-            ${poly("cpi_scr", "#d97706", 1.8, "5,3")}
-            ${poly("cpi_mat", "#6366f1", 1.6, "2,3")}
-            ${poly("cpi", "#0f766e", 2.8, "")}
-            ${dots}
-            <line id="cpiCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
-            ${xLab}
-          </svg>`;
+          <div class="chart-wrap">
+            <svg id="cpiSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;cursor:crosshair">
+              <defs><linearGradient id="cpiGradMain" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f766e" stop-opacity="0.16"/><stop offset="100%" stop-color="#0f766e" stop-opacity="0.01"/></linearGradient></defs>
+              ${grid}
+              <polygon points="${areaPts}" fill="url(#cpiGradMain)"/>
+              ${poly("cpi_sup", "#15803d", 1.7, "6,3")}
+              ${poly("cpi_scr", "#b45309", 1.8, "2,2")}
+              ${poly("cpi_mat", "#4f46e5", 1.7, "8,3,2,3")}
+              ${poly("cpi", "#0f766e", 2.8, "")}
+              ${dots}
+              <line id="cpiCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
+              ${xLab}
+            </svg>
+          </div>
+          <div class="dash-legend" aria-hidden="true">
+            <span><i class="dash-leg-line" style="border-top:2.5px solid #0f766e"></i>总指数</span>
+            <span><i class="dash-leg-line" style="border-top:2px dashed #15803d"></i>补给</span>
+            <span><i class="dash-leg-line" style="border-top:2px dotted #b45309"></i>卷轴</span>
+            <span><i class="dash-leg-line" style="border-top:2px dashed #4f46e5"></i>材料</span>
+          </div>`;
 
         const tip = container.querySelector("#cpiTip");
         const svg = container.querySelector("#cpiSvg");
         const ch = container.querySelector("#cpiCross");
+        const fmtVal = (v) => (v !== null && v !== undefined && Number.isFinite(Number(v)) ? Number(v).toFixed(1) : "-");
         function pick(idx) {
           const p = ds[idx];
           const x = xAt(idx);
           ch.setAttribute("x1", x.toFixed(1));
           ch.setAttribute("x2", x.toFixed(1));
           ch.style.display = "block";
-          tip.innerHTML = `<span>📅 <b>${esc(p.d)}</b></span><span style="color:#0f766e">总指数 <b>${p.cpi}</b></span><span style="color:#16a34a">补给 <b>${p.cpi_sup}</b></span><span style="color:#d97706">卷轴 <b>${p.cpi_scr}</b></span><span style="color:#6366f1">材料 <b>${p.cpi_mat}</b></span>`;
+          tip.innerHTML = `<span>📅 <b>${esc(p.d)}</b></span><span style="color:#0f766e">总指数 <b>${fmtVal(p.cpi)}</b></span><span style="color:#15803d">补给 <b>${fmtVal(p.cpi_sup)}</b></span><span style="color:#b45309">卷轴 <b>${fmtVal(p.cpi_scr)}</b></span><span style="color:#4f46e5">材料 <b>${fmtVal(p.cpi_mat)}</b></span>`;
         }
         pick(ds.length - 1);
-        const onMove = (cx) => {
-          const r = svg.getBoundingClientRect();
-          const rx = ((cx - r.left) / r.width) * W;
-          let bi = 0, bd = Infinity;
-          ds.forEach((_p, i) => { const d = Math.abs(xAt(i) - rx); if (d < bd) { bd = d; bi = i; } });
-          pick(bi);
-        };
-        svg.addEventListener("mousemove", (e) => onMove(e.clientX));
-        svg.addEventListener("touchstart", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
-        svg.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+        attachChartPointer(svg, W, xAt, ds.length, pick);
       }
 
       function mountInteractiveHeatChart(container, pulse) {
-        const ds = pulse.daily || [];
+        const ds = Array.isArray(pulse && pulse.daily) ? pulse.daily : [];
         if (ds.length < 2) {
           container.innerHTML = '<div class="empty" style="padding:16px">历史天数积累中...</div>';
           return;
         }
         const W = 520, H = 195;
-        const padL = 34, padR = 34, padT = 16, padB = 26;
+        const padL = 34, padR = 40, padT = 16, padB = 26;
         const pw = W - padL - padR, ph = H - padT - padB;
-        const yMin = 30, yMax = 100;
-        const xAt = (i) => padL + (i / (ds.length - 1)) * pw;
-        const yAt = (v) => padT + ph - ((v - yMin) / (yMax - yMin)) * ph;
+        const minHeat = Math.min(...ds.map((p) => num(p.heat, 50)));
+        const yMin = minHeat < 35 ? Math.max(0, Math.floor((minHeat - 5) / 10) * 10) : 30;
+        const yMax = 100;
+        const ySpan = Math.max(10, yMax - yMin);
+        const barW = Math.min(18, (pw / Math.max(ds.length, 2)) * 0.45);
+        const xInset = barW / 2 + 4;
+        const xAt = (i) => padL + xInset + (i / (ds.length - 1)) * Math.max(1, pw - xInset * 2);
+        const yAt = (v) => padT + ph - ((v - yMin) / ySpan) * ph;
+
+        const maxSellRaw = Math.max(...ds.map((p) => num(p.sell_rate, 0)), 10);
+        const maxSell = Math.max(20, Math.ceil(maxSellRaw / 5) * 5);
 
         let grid = "";
-        for (const v of [40, 60, 80, 100]) {
+        const tickVals = yMin <= 20 ? [20, 40, 60, 80, 100] : [40, 60, 80, 100];
+        for (const v of tickVals) {
+          if (v < yMin) continue;
           const y = yAt(v);
           grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
-          grid += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v}</text>`;
+          grid += `<text x="${padL - 5}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#526071">${v}</text>`;
         }
-        grid += `<text x="${W - padR + 4}" y="${padT + 6}" font-size="9.5" fill="#3b82f6">动销%</text>`;
+        // Explicit calibrated right-axis ticks for sell_rate bars (0% .. maxSell%)
+        const barMaxH = ph * 0.65;
+        const sellTicks = [
+          [0, padT + ph],
+          [Math.round(maxSell / 2), padT + ph - barMaxH * 0.5],
+          [maxSell, padT + ph - barMaxH],
+        ];
+        for (const [sv, sy] of sellTicks) {
+          grid += `<text x="${W - padR + 5}" y="${(sy + 3.5).toFixed(1)}" font-size="9.5" fill="#2563eb">${sv}%</text>`;
+        }
 
         let xLab = "";
         const step = Math.max(1, Math.ceil((ds.length - 1) / 5));
+        const minGapEnd = Math.max(2, Math.ceil(step * 0.7));
         ds.forEach((p, i) => {
-          if (i === 0 || i === ds.length - 1 || (i % step === 0 && ds.length - 1 - i >= 2)) {
-            xLab += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#64748b">${esc(p.d)}</text>`;
+          if (i === 0 || i === ds.length - 1 || (i % step === 0 && ds.length - 1 - i >= minGapEnd)) {
+            xLab += `<text x="${xAt(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="10" fill="#526071">${esc(p.d)}</text>`;
           }
         });
-        const barW = Math.min(20, (pw / ds.length) * 0.48);
         const bars = ds
           .map((p, i) => {
-            const bh = Math.max(3, (Math.min(20, p.sell_rate) / 20) * ph * 0.62);
-            return `<rect x="${(xAt(i) - barW / 2).toFixed(1)}" y="${(padT + ph - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="rgba(59,130,246,0.20)" stroke="rgba(59,130,246,0.40)" stroke-width="1"/>`;
+            const sr = Math.max(0, Math.min(maxSell, num(p.sell_rate, 0)));
+            const bh = Math.max(2, (sr / maxSell) * barMaxH);
+            return `<rect x="${(xAt(i) - barW / 2).toFixed(1)}" y="${(padT + ph - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="rgba(37,99,235,0.20)" stroke="rgba(37,99,235,0.45)" stroke-width="1"/>`;
           })
           .join("");
-        const pts = ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.heat).toFixed(1)}`).join(" ");
-        const dots = ds.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(p.heat).toFixed(1)}" r="3.2" fill="#fff" stroke="#ea580c" stroke-width="2"/>`).join("");
+        const pts = ds.map((p, i) => `${xAt(i).toFixed(1)},${yAt(num(p.heat, 50)).toFixed(1)}`).join(" ");
+        const dots = ds.map((p, i) => `<circle cx="${xAt(i).toFixed(1)}" cy="${yAt(num(p.heat, 50)).toFixed(1)}" r="3.1" fill="#fff" stroke="#ea580c" stroke-width="2"/>`).join("");
 
         container.innerHTML = `
           <div class="dash-tip" id="heatTip"></div>
-          <svg id="heatSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;cursor:crosshair">
-            ${grid}
-            ${bars}
-            <polyline fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
-            ${dots}
-            <line id="heatCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
-            ${xLab}
-          </svg>`;
+          <div class="chart-wrap">
+            <svg id="heatSvg" viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;cursor:crosshair">
+              ${grid}
+              ${bars}
+              <polyline fill="none" stroke="#ea580c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+              ${dots}
+              <line id="heatCross" x1="0" y1="${padT}" x2="0" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,2" style="display:none"/>
+              ${xLab}
+            </svg>
+          </div>
+          <div class="dash-legend" aria-hidden="true">
+            <span><i class="dash-leg-line" style="border-top:2.5px solid #ea580c"></i>市场热度（左轴）</span>
+            <span><i class="dash-leg-box" style="background:rgba(37,99,235,0.22);border:1px solid rgba(37,99,235,0.5)"></i>货架动销率（右轴）</span>
+          </div>`;
 
         const tip = container.querySelector("#heatTip");
         const svg = container.querySelector("#heatSvg");
@@ -2672,42 +2838,36 @@
           ch.setAttribute("x1", x.toFixed(1));
           ch.setAttribute("x2", x.toFixed(1));
           ch.style.display = "block";
-          tip.innerHTML = `<span>📅 <b>${esc(p.d)}</b></span><span style="color:#c2410c">热度 <b>${p.heat}</b></span><span>开摊饱满 <b>${p.stall_pct}%</b></span><span style="color:#2563eb">货架动销 <b>${p.sell_rate}%</b></span>`;
+          tip.innerHTML = `<span>📅 <b>${esc(p.d)}</b></span><span style="color:#c2410c">热度 <b>${num(p.heat, 0)}</b></span><span>开摊饱满 <b>${num(p.stall_pct, 0)}%</b></span><span style="color:#2563eb">货架动销 <b>${num(p.sell_rate, 0)}%</b></span>`;
         }
         pick(ds.length - 1);
-        const onMove = (cx) => {
-          const r = svg.getBoundingClientRect();
-          const rx = ((cx - r.left) / r.width) * W;
-          let bi = 0, bd = Infinity;
-          ds.forEach((_p, i) => { const d = Math.abs(xAt(i) - rx); if (d < bd) { bd = d; bi = i; } });
-          pick(bi);
-        };
-        svg.addEventListener("mousemove", (e) => onMove(e.clientX));
-        svg.addEventListener("touchstart", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
-        svg.addEventListener("touchmove", (e) => { if (e.touches[0]) onMove(e.touches[0].clientX); }, { passive: true });
+        attachChartPointer(svg, W, xAt, ds.length, pick);
       }
 
       function openMarketDashboardModal() {
         const pulse = state.latest && state.latest.pulse;
         if (!pulse) return;
+        state.lastOpener = document.activeElement;
         state.activeItem = null;
         $("modalSheet").classList.add("dash-modal");
         $("mIcon").innerHTML = '<span class="item-ico lg" aria-hidden="true"><span class="ico-fallback">📊</span></span>';
         $("mTitle").textContent = "MapleSchool 全服市场深度看板";
-        $("mSub").innerHTML = `<span class="pbadge hot">热度 ${pulse.heat} · ${esc(pulse.heat_lbl)}</span><span>近 ${pulse.days || (pulse.daily || []).length} 日大盘指数 · 板块资金流向 · 硬通货基准</span>`;
+        const daysCnt = num(pulse.days, (pulse.daily || []).length);
+        $("mSub").innerHTML = `<span class="pbadge hot">热度 ${num(pulse.heat, 0)} · ${esc(pulse.heat_lbl)}</span><span>近 ${daysCnt} 日大盘指数 · 板块资金流向 · 硬通货基准</span>`;
 
-        const b = pulse.breadth || { up: 0, down: 0, flat: 0, mood: "均衡" };
-        const topCatGmv = (pulse.cat_activity || []).slice().sort((a, x) => x.g_pct - a.g_pct)[0];
+        const b = pulse.breadth || { up: 0, down: 0, flat: 0, mood: "多空均衡" };
+        const moodCls = moodBadgeCls(b.mood);
+        const topCatGmv = (pulse.cat_activity || []).slice().sort((a, x) => num(x.g_pct, 0) - num(a.g_pct, 0))[0];
         const anchorsHtml = (pulse.anchors || [])
           .map(
             (a) => `
-          <div class="pb-anchor-item" data-pulse-q="${esc(a.q)}">
-            ${renderItemIcon(a.ico || a.q, "", "sm")}
+          <div class="pb-anchor-item" role="button" tabindex="0" data-pulse-q="${esc(a.q)}">
+            ${renderItemIcon(a.icon_n || a.ico || a.q, "", "sm")}
             <div class="pb-anchor-mid">
               <div class="pb-anchor-name">${esc(a.lbl)}</div>
               <div class="pb-anchor-tag">${esc(a.tag)} · 近7日走势</div>
             </div>
-            ${renderPulseSpark(a.spark, a.chg7 > 0.3 ? "#dc2626" : a.chg7 < -0.3 ? "#059669" : "#0f766e", 52, 20)}
+            ${renderPulseSpark(a.spark, num(a.chg7, 0) > 0.3 ? "#b91c1c" : num(a.chg7, 0) < -0.3 ? "#047857" : "#0f766e", 52, 20)}
             <div class="pb-anchor-val">
               <div class="pb-anchor-p">${fmtMeso(a.p)}</div>
               <div>${pFmtChg(a.chg7)}</div>
@@ -2720,30 +2880,30 @@
           <div class="dash-kpis">
             <div class="dash-kpi">
               <div class="dk-l">🌡️ 市场活跃温度</div>
-              <div class="dk-v" style="color:#c2410c">${pulse.heat} <span class="pbadge hot">${esc(pulse.heat_lbl)}</span></div>
-              <div class="dk-s">开摊饱满 ${pulse.stall_pct}% · 货架动销 ${pulse.sell_rate}%</div>
+              <div class="dk-v" style="color:#c2410c">${num(pulse.heat, 0)} <span class="pbadge hot">${esc(pulse.heat_lbl)}</span></div>
+              <div class="dk-s">开摊饱满 ${num(pulse.stall_pct, 0)}% · 货架动销 ${num(pulse.sell_rate, 0)}%</div>
             </div>
             <div class="dash-kpi">
               <div class="dk-l">📈 大盘物价指数</div>
-              <div class="dk-v" style="color:#0f766e">${pulse.cpi} ${pFmtChg(pulse.cpi_chg7)}</div>
-              <div class="dk-s">补给 ${pulse.cpi_sup} · 卷轴 ${pulse.cpi_scr} · 材料 ${pulse.cpi_mat}</div>
+              <div class="dk-v" style="color:#0f766e">${num(pulse.cpi, 100)} ${pFmtChg(pulse.cpi_chg7)}</div>
+              <div class="dk-s">补给 ${num(pulse.cpi_sup, 100)} · 卷轴 ${num(pulse.cpi_scr, 100)} · 材料 ${num(pulse.cpi_mat, 100)}</div>
             </div>
             <div class="dash-kpi">
               <div class="dk-l">⚖️ 今日涨跌宽度</div>
-              <div class="dk-v" style="font-size:15.5px">涨${b.up} / 跌${b.down} <span class="pbadge down">${esc(b.mood)}</span></div>
-              <div class="dk-s">持平 ${b.flat} 种（常规商品日环比）</div>
+              <div class="dk-v" style="font-size:15.5px">涨${num(b.up, 0)} / 跌${num(b.down, 0)} <span class="pbadge ${moodCls}">${esc(b.mood)}</span></div>
+              <div class="dk-s">持平 ${num(b.flat, 0)} 种（常规流动商品日环比）</div>
             </div>
             <div class="dash-kpi">
               <div class="dk-l">🔥 近 7 日资金主导</div>
               <div class="dk-v" style="font-size:15.5px">${topCatGmv ? esc(topCatGmv.c) : "-"}</div>
-              <div class="dk-s">${topCatGmv ? `占成交金币流向 ${topCatGmv.g_pct}%` : ""}</div>
+              <div class="dk-s">${topCatGmv ? `占成交金币流向 ${num(topCatGmv.g_pct, 0)}%` : ""}</div>
             </div>
           </div>
           <div class="dash-grid">
             <div class="dash-card">
               <div class="pb-head">
-                <div class="pb-title">📈 近 ${pulse.days || (pulse.daily || []).length} 日大盘物价指数</div>
-                <span style="font-size:11px;color:var(--muted)">悬停/滑动查看每日</span>
+                <div class="pb-title">📈 近 ${daysCnt} 日大盘物价指数</div>
+                <span style="font-size:11px;color:var(--muted)">悬停/横滑查看每日</span>
               </div>
               <div id="dashCpiWrap"></div>
             </div>
@@ -2777,6 +2937,7 @@
             </div>
           </div>`;
 
+        $("modalBody").scrollTop = 0;
         mountInteractiveCpiChart($("dashCpiWrap"), pulse);
         mountInteractiveHeatChart($("dashHeatWrap"), pulse);
         $("modalBody").querySelectorAll("[data-cm]").forEach((btn) => {
@@ -2791,11 +2952,10 @@
             const q = el.dataset.pulseQ || "";
             if (!q) return;
             closeModal();
+            clearAllFilters(true);
             state.tab = "summary";
             $("searchInput").value = q;
             state.query = q;
-            state.cat = "";
-            $("catStrip").querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c.dataset.cat === ""));
             $("clearBtn").classList.add("show");
             state.limit = 60;
             render();
@@ -2803,7 +2963,9 @@
           });
         });
         $("modalMask").classList.add("open");
+        $("modalBody").scrollTop = 0;
         document.body.style.overflow = "hidden";
+        setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
       }
 
       function renderMarketPulseBar() {
@@ -2818,32 +2980,33 @@
           return;
         }
         const p = state.latest.pulse;
-        const heatVals = (p.daily || []).map((x) => x.heat);
-        const cpiVals = (p.daily || []).map((x) => x.cpi);
+        const heatVals = (p.daily || []).map((x) => num(x.heat, 50));
+        const cpiVals = (p.daily || []).map((x) => num(x.cpi, 100));
         const top3 = (p.anchors || []).slice(0, 3);
-        const b = p.breadth || { up: 0, down: 0, flat: 0, mood: "均衡" };
+        const b = p.breadth || { up: 0, down: 0, flat: 0, mood: "多空均衡" };
+        const moodCls = moodBadgeCls(b.mood);
         root.innerHTML = `
-          <section class="pulse-bar" id="pulseBar" title="点击打开全服市场深度看板">
+          <section class="pulse-bar" id="pulseBar" role="button" tabindex="0" aria-label="打开MapleSchool全服市场深度看板" title="点击打开全服市场深度看板">
             <div class="pcell warm">
               <div class="pcell-top"><span>🌡️ 市场热度</span><span class="pbadge hot">${esc(p.heat_lbl)}</span></div>
               <div class="pcell-mid">
-                <div class="pcell-val warm">${p.heat}</div>
+                <div class="pcell-val warm">${num(p.heat, 0)}</div>
                 ${renderPulseSpark(heatVals, "#ea580c", 60, 24)}
               </div>
-              <div class="pcell-sub"><span>开摊 ${p.stall_pct}% · 动销 ${p.sell_rate}%</span></div>
+              <div class="pcell-sub"><span>开摊 ${num(p.stall_pct, 0)}% · 动销 ${num(p.sell_rate, 0)}%</span></div>
             </div>
             <div class="pcell cool">
               <div class="pcell-top"><span>📈 物价指数</span>${pFmtChg(p.cpi_chg7)}</div>
               <div class="pcell-mid">
-                <div class="pcell-val teal">${p.cpi}</div>
+                <div class="pcell-val teal">${num(p.cpi, 100)}</div>
                 ${renderPulseSpark(cpiVals, "#0f766e", 60, 24)}
               </div>
-              <div class="pcell-sub"><span style="overflow:hidden;text-overflow:ellipsis">补给 ${p.cpi_sup} · 卷轴 ${p.cpi_scr}</span><span class="pcell-mob-cta">看板 ›</span></div>
+              <div class="pcell-sub"><span style="overflow:hidden;text-overflow:ellipsis">补 ${num(p.cpi_sup, 100)} · 卷 ${num(p.cpi_scr, 100)}</span><span class="pcell-mob-cta">看板 ›</span></div>
             </div>
             <div class="pcell desk-only">
-              <div class="pcell-top"><span>⚖️ 今日涨跌</span><span class="pbadge down">${esc(b.mood)}</span></div>
+              <div class="pcell-top"><span>⚖️ 今日涨跌</span><span class="pbadge ${moodCls}">${esc(b.mood)}</span></div>
               ${renderBreadthBarHtml(b)}
-              <div class="pcell-sub">基于全服常规商品日环比</div>
+              <div class="pcell-sub">基于全服流动商品日环比</div>
             </div>
             <div class="pcell desk-only">
               <div class="pcell-top"><span>💎 硬通货风向标</span><span class="pbadge cta">深度看板 ›</span></div>
@@ -2876,9 +3039,9 @@
         const allBargains = (state.latest.movers && state.latest.movers.bargains) || [];
         const isFeaturedBargain = (b) => {
           if (!b) return false;
-          const refP = Math.max(Number(b.med || 0), Number(b.hmed || 0));
-          const disc = Number(b.disc || 0);
-          return refP >= 3000000 || (disc >= 80 && refP >= 500000);
+          const refP = Math.max(num(b.med, 0), num(b.hmed, 0));
+          const disc = num(b.disc, 0);
+          return refP >= 3000000 || (disc >= 45 && refP >= 500000);
         };
         const bargains = allBargains.filter(isFeaturedBargain).slice(0, 4);
         const totalBargains = allBargains.length;
@@ -2896,7 +3059,6 @@
               </div>
             </div>`;
 
-        // Left / Top: 热搜风向
         const hotCard = `
           <div class="bento-box">
             <div class="bento-head">
@@ -2907,20 +3069,18 @@
               ${hots
                 .map((x) => {
                   const tag =
-                    x._cloudHot && x._cloudHits >= 3
+                    x._cloudHot && num(x._cloudHits, 0) >= 3
                       ? '<span class="hot-badge trend">热搜</span>'
-                      : x.so >= 5
+                      : num(x.so, 0) >= 5
                         ? '<span class="hot-badge">热卖</span>'
                         : "";
-                  const ico = x._isKw ? '<span aria-hidden="true">🔍</span>' : renderMiniIcon(x.n, x.c);
-                  return `<button type="button" class="chip hot" data-q="${esc(x.n)}">${ico}<span>${esc(x.n)}</span>${tag}</button>`;
+                  return `<button type="button" class="chip hot" data-q="${esc(x.n)}">${renderMiniIcon(x.n, x.c)}<span>${esc(x.n)}</span>${tag}</button>`;
                 })
                 .join("")}
             </div>
             ${lowerBlock}
           </div>`;
 
-        // Right / Bottom: 精选捡漏 (ref >= 300w OR disc >= 80% & ref >= 50w)
         const bargainCard = `
           <div class="bento-box bargain-bento">
             <div class="bento-head">
@@ -2933,7 +3093,7 @@
                   ? bargains
                       .map(
                         (b) => `
-                <div class="spot-item" data-item="${esc(b.n)}">
+                <div class="spot-item" role="button" tabindex="0" data-item="${esc(b.n)}">
                   ${renderItemIcon(b.n, b.c, "sm")}
                   <div class="spot-mid">
                     <div class="spot-name"><span>${esc(b.n)}</span>${b.spec ? `<span class="tag job">${esc(b.spec)}</span>` : ""}${b.low ? '<span class="tag down">破历史低</span>' : ""}</div>
@@ -2941,7 +3101,7 @@
                   </div>
                   <div class="spot-right">
                     <div class="spot-price">${fmtMeso(b.min)}</div>
-                    <span class="tag bargain">-${b.disc}%</span>
+                    <span class="tag bargain">-${num(b.disc, 0)}%</span>
                   </div>
                 </div>`
                       )
@@ -2965,7 +3125,7 @@
           return;
         }
         el.style.display = "flex";
-        const summaryMap = new Map(((state.latest && state.latest.summary) || []).map((x) => [x.n, x]));
+        const summaryMap = state.summaryByName.size ? state.summaryByName : new Map(((state.latest && state.latest.summary) || []).map((x) => [x.n, x]));
         el.innerHTML =
           '<span class="strip-label">🕒 最近搜过：</span>' +
           list
@@ -2981,6 +3141,7 @@
           ch.addEventListener("click", () => {
             const q = ch.dataset.q || "";
             if (!q) return;
+            clearAllFilters(true);
             const inp = $("searchInput");
             inp.value = q;
             state.query = q;
@@ -3004,8 +3165,13 @@
         const boxSize = sizeClass === "lg" ? 50 : sizeClass === "sm" ? 38 : 42;
         const maxDraw = boxSize - 6;
         const cls = sizeClass ? `item-ico ${sizeClass}` : "item-ico";
-        if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[meta.ic[0]]) {
-          const [sIdx, x, y, w, h] = meta.ic;
+        if (meta && Array.isArray(meta.ic) && meta.ic.length === 5 && sheets[num(meta.ic[0], -1)]) {
+          const sIdx = num(meta.ic[0], 0);
+          const x = num(meta.ic[1], 0);
+          const y = num(meta.ic[2], 0);
+          const w = Math.max(1, num(meta.ic[3], 1));
+          const h = Math.max(1, num(meta.ic[4], 1));
+          if (sIdx > 0) ensureIconSheetLoaded(sIdx);
           const scale = Math.min(1, maxDraw / Math.max(w, h, 1));
           const tf = scale < 0.999 ? `transform:scale(${scale.toFixed(3)});` : "";
           return `<span class="${cls}" aria-hidden="true"><span class="ico-sprite" style="width:${w}px;height:${h}px;background-image:var(--ico-sheet-${sIdx});background-position:-${x}px -${y}px;${tf}"></span></span>`;
@@ -3048,18 +3214,15 @@
       }
 
       function isFixedBaseEquip(meta) {
-        if (!meta || meta.make) return false;
-        if (meta.fixed) return true;
-        const hasDrops = Array.isArray(meta.drops) && meta.drops.length > 0;
-        const lv = meta.lv != null ? Number(meta.lv) : 0;
-        return !hasDrops && lv < 70;
+        if (!meta || meta.make || meta.mk) return false;
+        return Boolean(meta.fixed);
       }
 
       function formatBaseStatRanges(meta) {
         const base = meta && meta.base;
         if (!base || typeof base !== "object") return "";
         const fixed = isFixedBaseEquip(meta);
-        const canCraft = Boolean(meta && meta.make);
+        const canCraft = Boolean(meta && (meta.make || meta.mk));
         // mode: "atk" (+5 drop / +3 craft), "main" (+5 drop / +5 craft), "other" (standard roll)
         const labels = [
           ["atk", "攻击", "atk"],
@@ -3104,14 +3267,15 @@
         if (!meta || !meta.base || isFixedBaseEquip(meta)) return "";
         // Only compare un-scrolled equipment (allow hammered/forged extra slots sl >= tuc)
         if (meta.tuc != null && eqd.sl != null && Number(eqd.sl) < Number(meta.tuc)) return "";
-        const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖";
-        const canCraft = Boolean(meta.make);
+        const canCraft = Boolean(meta.make || meta.mk);
         const isWeapon =
+          Boolean(meta.w) ||
           (meta.id != null && Number(meta.id) >= 1300000 && Number(meta.id) < 1500000) ||
           Boolean(meta.spd);
+        const isMageWeapon = meta.sub === "短杖" || meta.sub === "长杖" || (isWeapon && Number(meta.base.matk || 0) >= 50);
         const badges = [];
 
-        // 1. ATK / MATK roll evaluation
+        // 1. ATK / MATK roll evaluation (calibrated for low-base accessories & dual ATK+MATK weapons like 黑雨伞)
         let kindLbl = "";
         let stdVal = null;
         let curVal = null;
@@ -3130,23 +3294,30 @@
         }
 
         if (stdVal != null && curVal != null) {
-          const b = statRollBounds(stdVal, canCraft, 3);
+          const isLowBaseAcc = !isWeapon && !canCraft && stdVal <= 5;
+          const b = isLowBaseAcc
+            ? { base: stdVal, lo: Math.max(1, stdVal - 1), dropHi: stdVal + 3, craftHi: stdVal + 3, maxHi: stdVal + 3 }
+            : statRollBounds(stdVal, canCraft, 3);
           const cap = b.maxHi;
-          const gap = cap - curVal;
-          const capTip = canCraft
-            ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
-            : `掉落白板参考 ${b.lo}~${b.dropHi}`;
-          if (!isWeapon) {
-            if (gap <= 0) badges.push(`<span class="tag delta-god" title="${capTip}">极品${kindLbl} (上限${cap})</span>`);
-            else if (gap <= 3) badges.push(`<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`);
-            else if (curVal >= b.lo) badges.push(`<span class="tag delta-eq" title="${capTip}">常规${kindLbl} (${b.lo}~${cap})</span>`);
-            else badges.push(`<span class="tag delta-lo" title="${capTip}">偏低${kindLbl} (${b.lo}~${cap})</span>`);
-          } else {
-            if (gap <= 3) badges.push(`<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`);
-            else if (gap <= 5) badges.push(`<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`);
-            else if (curVal > b.base) badges.push(`<span class="tag delta-mid" title="${capTip}">偏高 (${b.lo}~${cap})</span>`);
-            else if (curVal >= b.lo) badges.push(`<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`);
-            else badges.push(`<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`);
+          // OCR digit-merge sanity guard: skip unrealistic clean stat exceeding cap + 5
+          if (curVal <= cap + 5) {
+            const gap = cap - curVal;
+            const capTip = canCraft
+              ? `掉落白板参考 ${b.lo}~${b.dropHi}，锻造上限参考 ${b.craftHi}`
+              : `掉落白板参考 ${b.lo}~${b.dropHi}`;
+            if (!isWeapon) {
+              const hiGap = isLowBaseAcc ? 1 : 3;
+              if (gap <= 0) badges.push(`<span class="tag delta-god" title="${capTip}">极品${kindLbl} (上限${cap})</span>`);
+              else if (gap <= hiGap) badges.push(`<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`);
+              else if (curVal >= b.lo) badges.push(`<span class="tag delta-eq" title="${capTip}">常规${kindLbl} (${b.lo}~${cap})</span>`);
+              else badges.push(`<span class="tag delta-lo" title="${capTip}">偏低${kindLbl} (${b.lo}~${cap})</span>`);
+            } else {
+              if (gap <= 3) badges.push(`<span class="tag delta-god" title="${capTip}">极品 (上限${cap})</span>`);
+              else if (gap <= 5) badges.push(`<span class="tag delta-hi" title="${capTip}">高${kindLbl} (上限${cap})</span>`);
+              else if (curVal > b.base) badges.push(`<span class="tag delta-mid" title="${capTip}">偏高 (${b.lo}~${cap})</span>`);
+              else if (curVal >= b.lo) badges.push(`<span class="tag delta-eq" title="${capTip}">常规 (${b.lo}~${cap})</span>`);
+              else badges.push(`<span class="tag delta-lo" title="${capTip}">偏低 (${b.lo}~${cap})</span>`);
+            }
           }
         }
 
@@ -3213,19 +3384,20 @@
         const meta = getItemMeta(itemName);
         if (!meta) return "";
         const chips = [];
-        if (meta.lv != null) chips.push(`<span class="info-chip">等级要求 <b>Lv.${meta.lv}</b></span>`);
+        if (meta.lv != null) chips.push(`<span class="info-chip">等级要求 <b>Lv.${num(meta.lv, 0)}</b></span>`);
         if (meta.sub) chips.push(`<span class="info-chip">部位 <b>${esc(meta.sub)}</b></span>`);
         if (Array.isArray(meta.jobs) && meta.jobs.length) chips.push(`<span class="info-chip">职业 <b>${esc(meta.jobs.join("/"))}</b></span>`);
         if (meta.spd) chips.push(`<span class="info-chip">攻速 <b>${esc(meta.spd)}</b></span>`);
-        if (meta.tuc != null) chips.push(`<span class="info-chip">默认可砸 <b>${meta.tuc}次</b></span>`);
+        if (meta.tuc != null) chips.push(`<span class="info-chip">默认可砸 <b>${num(meta.tuc, 0)}次</b></span>`);
         if (meta.make) {
+          const gems = num(meta.make.gems, 0);
           chips.push(
-            `<span class="info-chip" style="background:#fff7ed;border-color:#fed7aa;color:#c2410c">🔨 <b>可锻造${meta.make.gems ? `（${meta.make.gems}宝石槽）` : ""}</b></span>`
+            `<span class="info-chip" style="background:#fff7ed;border-color:#fed7aa;color:#c2410c">🔨 <b>可锻造${gems ? `（${gems}宝石槽）` : ""}</b></span>`
           );
         }
         if (meta.req && typeof meta.req === "object") {
           const rMap = [["str", "力量"], ["dex", "敏捷"], ["int", "智力"], ["luk", "运气"]];
-          const rParts = rMap.filter(([k]) => meta.req[k] > 0).map(([k, lbl]) => `${lbl}${meta.req[k]}`);
+          const rParts = rMap.filter(([k]) => num(meta.req[k], 0) > 0).map(([k, lbl]) => `${lbl}${num(meta.req[k], 0)}`);
           if (rParts.length) chips.push(`<span class="info-chip">佩戴要求 <b>${esc(rParts.join(" · "))}</b></span>`);
         }
         const baseStr = formatBaseStatRanges(meta);
@@ -3238,7 +3410,7 @@
         let makeLine = "";
         if (meta.make && Array.isArray(meta.make.mats) && meta.make.mats.length) {
           const matBtns = meta.make.mats
-            .map(([mName, mCnt]) => `<button type="button" class="info-mat-btn" data-mat="${esc(mName)}" title="点击搜索该锻造材料行情">${esc(mName)}×${mCnt}</button>`)
+            .map(([mName, mCnt]) => `<button type="button" class="info-mat-btn" data-mat="${esc(mName)}" title="点击搜索该锻造材料行情">${esc(mName)}×${num(mCnt, 1)}</button>`)
             .join("");
           const catBtn = meta.make.cat
             ? `<button type="button" class="info-mat-btn" data-mat="${esc(meta.make.cat)}" title="点击搜索辅助剂行情">可选：${esc(meta.make.cat)}</button>`
@@ -3263,7 +3435,7 @@
       }
 
       function fmtMeso(v) {
-        if (v === null || v === undefined || isNaN(v)) return "-";
+        if (v === null || v === undefined || !Number.isFinite(Number(v))) return "-";
         const n = Number(v);
         if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, "") + "亿";
         if (n >= 1e4) {
@@ -3274,7 +3446,7 @@
       }
 
       function fmtExact(v) {
-        if (v === null || v === undefined || isNaN(v)) return "-";
+        if (v === null || v === undefined || !Number.isFinite(Number(v))) return "-";
         return Math.round(Number(v)).toLocaleString("zh-CN");
       }
 
@@ -3283,39 +3455,52 @@
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
-      function matchTokens(haystack, query) {
-        const q = query.trim().toLowerCase();
-        if (!q) return true;
-        const h = haystack.toLowerCase();
-        return q.split(/\s+/).every((tok) => {
-          if (h.includes(tok)) return true;
-          // Support shorthand compound queries like '耳环必成' / '耳环必成100%' / '拳套必成'
+      const PIG_FOOD_ALIAS = ["焦鲑鱼", "蒸螃蟹", "鲜奶蛋糕", "圣诞火腿"];
+
+      function matchTokensLower(haystackLower, tokens) {
+        if (!tokens.length) return true;
+        return tokens.every((tok) => {
+          if (haystackLower.includes(tok)) return true;
+          if (tok === "猪食") {
+            return PIG_FOOD_ALIAS.some((pf) => haystackLower.includes(pf));
+          }
           if (tok.includes("必成") && tok !== "必成") {
             const parts = tok.split("必成").filter(Boolean);
-            return h.includes("必成") && parts.every((p) => h.includes(p));
+            return haystackLower.includes("必成") && parts.every((p) => haystackLower.includes(p));
           }
           return false;
         });
       }
 
+      function matchTokens(haystack, query) {
+        const q = String(query || "").trim().toLowerCase();
+        if (!q) return true;
+        return matchTokensLower(String(haystack || "").toLowerCase(), q.split(/\s+/));
+      }
+
       function renderSparkline(arr) {
-        if (!arr || arr.length < 2) {
-          return '<svg width="58" height="22" viewBox="0 0 58 22"><line x1="4" y1="11" x2="54" y2="11" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="3,2"/></svg>';
+        const clean = Array.isArray(arr) ? arr.map((v) => Number(v)).filter(Number.isFinite) : [];
+        if (clean.length < 2) {
+          return '<span class="flat-spark" aria-hidden="true"></span>';
         }
-        const mn = Math.min(...arr);
-        const mx = Math.max(...arr);
-        const span = mx - mn || 1;
-        const pts = arr.map((v, i) => {
-          const x = 3 + (i / (arr.length - 1)) * 52;
+        const mn = Math.min(...clean);
+        const mx = Math.max(...clean);
+        if (mx === mn) {
+          return '<span class="flat-spark" aria-hidden="true"></span>';
+        }
+        const span = mx - mn;
+        const pts = clean.map((v, i) => {
+          const x = 3 + (i / (clean.length - 1)) * 52;
           const y = 19 - ((v - mn) / span) * 15;
           return `${x.toFixed(1)},${y.toFixed(1)}`;
         });
-        const last = arr[arr.length - 1];
-        const first = arr[0];
-        const stroke = last < first ? "#059669" : last > first ? "#dc2626" : "#0f766e";
+        const last = clean[clean.length - 1];
+        const first = clean[0];
+        const stroke = last < first ? "#047857" : last > first ? "#b91c1c" : "#0f766e";
         const lastPt = pts[pts.length - 1].split(",");
         return `<svg width="58" height="22" viewBox="0 0 58 22" aria-label="价格走势">
           <polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />
@@ -3324,9 +3509,10 @@
       }
 
       function chgBadge(chg) {
-        if (chg === null || chg === undefined) return '<span class="tag flat">新记录</span>';
-        if (chg <= -0.5) return `<span class="tag down">↓${Math.abs(chg)}%</span>`;
-        if (chg >= 0.5) return `<span class="tag up">↑${chg}%</span>`;
+        if (chg === null || chg === undefined || !Number.isFinite(Number(chg))) return '<span class="tag flat">持平</span>';
+        const n = Number(chg);
+        if (n <= -0.5) return `<span class="tag down">↓${Math.abs(n)}%</span>`;
+        if (n >= 0.5) return `<span class="tag up">↑${n}%</span>`;
         return '<span class="tag flat">持平</span>';
       }
 
@@ -3340,20 +3526,28 @@
       }
 
       function writeCache(key, obj) {
+        const serialized = JSON.stringify(obj);
         try {
-          localStorage.setItem(key, JSON.stringify(obj));
+          localStorage.setItem(key, serialized);
         } catch (_e) {
-          /* ignore quota errors in private browsing */
+          // Never retain stale cache on QuotaExceededError: evict secondary caches & retry, else remove key
+          try {
+            localStorage.removeItem(CACHE_KEY_CLOUD_HOT);
+            localStorage.setItem(key, serialized);
+          } catch (_e2) {
+            try { localStorage.removeItem(key); } catch (_e3) {}
+          }
         }
       }
 
-      function fetchJsonWithRetry(url, timeoutMs, retries) {
+      function fetchJsonWithRetry(url, timeoutMs, retries, fetchOpts) {
         let attempt = 0;
         function run() {
           attempt += 1;
           const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
           const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-          return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+          const opts = Object.assign({}, fetchOpts || {}, ctrl ? { signal: ctrl.signal } : {});
+          return fetch(url, opts)
             .then((r) => {
               if (timer) clearTimeout(timer);
               if (!r.ok) throw new Error("HTTP " + r.status);
@@ -3384,33 +3578,226 @@
         });
       }
 
-      function ensureHistoryLoaded() {
-        if (state.history) return Promise.resolve(state.history);
-        if (state.historyPromise) return state.historyPromise;
-        const bust = "?v=" + Math.floor(Date.now() / 60000);
-        state.historyError = null;
-        state.historyPromise = fetchJsonWithRetry(DATA_BASE + "/history.json" + bust, 12000, 2)
-          .then((hist) => {
-            state.history = hist;
-            writeCache(CACHE_KEY_HIST, hist);
-            // If user already has an item modal open, refresh its chart immediately
-            if (state.activeItem && $("modalMask").classList.contains("open")) {
-              const ca = $("chartArea");
-              if (ca) buildTrendChart(ca, state.activeItem);
+      function isValidLatestPayload(obj) {
+        return Boolean(
+          obj &&
+          typeof obj === "object" &&
+          obj.meta &&
+          typeof obj.meta === "object" &&
+          Array.isArray(obj.summary) &&
+          obj.movers &&
+          typeof obj.movers === "object"
+        );
+      }
+
+      function normalizeSummaryItem(x, infoMap) {
+        const mn = num(x.min, 0);
+        const md = x.med != null ? num(x.med, mn) : mn;
+        const av = x.avg != null ? num(x.avg, md) : md;
+        const mx = x.max != null ? num(x.max, mn) : mn;
+        x.min = mn;
+        x.med = md;
+        x.avg = av;
+        x.max = mx;
+        x.so = num(x.so, 0);
+        x.cnt = num(x.cnt, 0);
+        const inf = infoMap && infoMap[x.n];
+        const sub = inf && inf.sub ? inf.sub : "";
+        const jobs = Array.isArray(x.jobs) ? x.jobs.join(" ") : (inf && Array.isArray(inf.jobs) ? inf.jobs.join(" ") : "");
+        const eqTxt = [x.eq || "", x.eqs || "", jobs, sub].filter(Boolean).join(" ");
+        x._hay = `${x.n} ${x.c} ${x.best || ""} ${equipSearchAliases(eqTxt)}`.toLowerCase();
+        return x;
+      }
+
+      function normalizeListingRow(r) {
+        if (!Array.isArray(r)) return r;
+        // Reconstruct omitted default listing note ("单卖 xx / 个") transparently
+        if (!r[7] && !r[9] && r[5] != null) {
+          r[7] = `单卖 ${fmtMeso(r[5])} / 个`;
+        }
+        const d = listingEquipData(r);
+        const jtxt = d && Array.isArray(d.jobs) ? d.jobs.join(" ") : "";
+        const sub = d && d.sub ? d.sub : "";
+        r._hay = `${r[3] || ""} ${r[2] || ""} ${r[0] || ""} ${r[1] || ""} ${r[4] || ""} ${r[8] || ""} ${jtxt} ${sub} ${equipSearchAliases(r[9] || r[7] || "")}`.toLowerCase();
+        return r;
+      }
+
+      function hydrateLatest(rawLatest) {
+        const isSplit = Boolean(rawLatest.meta && rawLatest.meta.split);
+        const rev = (rawLatest.meta && rawLatest.meta.rev) || "";
+        const revChanged = rev !== state.loadedRev;
+        if (!rawLatest.info) rawLatest.info = {};
+        if (!Array.isArray(rawLatest.listings)) rawLatest.listings = [];
+        if (!Array.isArray(rawLatest.sold_out)) rawLatest.sold_out = [];
+
+        if (isSplit) {
+          if (revChanged) {
+            state.oosLoaded = false;
+            state.oosPromise = null;
+            state.listingsLoaded = false;
+            state.listingsPromise = null;
+            state.detailLoaded = false;
+            state.detailPromise = null;
+            state.histShards.clear();
+            state.histPromises.clear();
+          } else if (state.latest) {
+            // Preserve already lazy-loaded chunks for the same rev
+            if (state.listingsLoaded && state.latest.listings.length) {
+              rawLatest.listings = state.latest.listings;
+              rawLatest.sold_out = state.latest.sold_out;
             }
-            return hist;
+            if (state.detailLoaded || state.oosLoaded) {
+              for (const [k, v] of Object.entries(state.latest.info || {})) {
+                rawLatest.info[k] = Object.assign({}, v, rawLatest.info[k] || {});
+              }
+            }
+          }
+        } else {
+          state.oosLoaded = true;
+          state.listingsLoaded = true;
+          state.detailLoaded = true;
+          rawLatest.listings.forEach(normalizeListingRow);
+        }
+
+        state.latest = rawLatest;
+        state.loadedRev = rev;
+
+        const baseSummary = rawLatest.summary.map((x) => normalizeSummaryItem(x, rawLatest.info));
+        if (isSplit && !revChanged && state.oosLoaded && state.allSummary.length > baseSummary.length) {
+          const existingOos = state.allSummary.filter((x) => x.oos);
+          state.allSummary = baseSummary.concat(existingOos);
+        } else {
+          state.allSummary = baseSummary;
+        }
+        state.summaryByName = new Map(state.allSummary.map((x) => [x.n, x]));
+      }
+
+      function revQuery() {
+        const rev = state.latest && state.latest.meta && state.latest.meta.rev;
+        return rev ? "?v=" + encodeURIComponent(rev) : "";
+      }
+
+      function ensureOosLoaded() {
+        if (state.oosLoaded || !state.latest || !state.latest.meta.split) return Promise.resolve();
+        if (state.oosPromise) return state.oosPromise;
+        const targetRev = state.loadedRev;
+        state.oosPromise = fetchJsonWithRetry(DATA_BASE + "/oos.json" + revQuery(), 10000, 1)
+          .then((oos) => {
+            if (state.loadedRev !== targetRev) return;
+            if (oos && oos.info && typeof oos.info === "object") {
+              for (const [k, v] of Object.entries(oos.info)) {
+                state.latest.info[k] = Object.assign({}, state.latest.info[k] || {}, v);
+              }
+            }
+            const oosArr = Array.isArray(oos && oos.summary) ? oos.summary : [];
+            const inStockOnly = state.allSummary.filter((x) => !x.oos);
+            const normOos = oosArr.map((x) => normalizeSummaryItem(x, state.latest.info));
+            state.allSummary = inStockOnly.concat(normOos);
+            state.summaryByName = new Map(state.allSummary.map((x) => [x.n, x]));
+            state.oosLoaded = true;
+            // Refresh UI only if user is actively searching, viewing listings empty-state, or scrolled past in-stock
+            if (state.query.trim() || (state.tab === "summary" && state.limit >= inStockOnly.length)) {
+              render();
+            } else if (state.tab === "summary") {
+              const inC = inStockOnly.length;
+              const oosC = normOos.length;
+              if (!state.cat && countActiveEquipFilters() === 0) {
+                $("resultMeta").textContent = `共 ${inC} 种在售 · ${oosC} 种历史无货`;
+              }
+            }
+          })
+          .catch(() => {
+            state.oosPromise = null;
+          });
+        return state.oosPromise;
+      }
+
+      function ensureListingsLoaded() {
+        if (state.listingsLoaded || !state.latest || !state.latest.meta.split) return Promise.resolve();
+        if (state.listingsPromise) return state.listingsPromise;
+        const targetRev = state.loadedRev;
+        state.listingsPromise = fetchJsonWithRetry(DATA_BASE + "/listings.json" + revQuery(), 10000, 2)
+          .then((data) => {
+            if (state.loadedRev !== targetRev) return;
+            state.latest.listings = Array.isArray(data && data.listings) ? data.listings.map(normalizeListingRow) : [];
+            state.latest.sold_out = Array.isArray(data && data.sold_out) ? data.sold_out : [];
+            state.listingsLoaded = true;
+            if (state.tab === "listings" || countActiveEquipFilters() > 0 || isEquipSort(state.sort)) {
+              render();
+            }
+            if (state.activeItem && $("modalMask").classList.contains("open")) {
+              openItemModal(state.activeItem, true);
+            }
+          })
+          .catch(() => {
+            state.listingsPromise = null;
+          });
+        return state.listingsPromise;
+      }
+
+      function ensureDetailLoaded() {
+        if (state.detailLoaded || !state.latest || !state.latest.meta.split) return Promise.resolve();
+        if (state.detailPromise) return state.detailPromise;
+        const targetRev = state.loadedRev;
+        state.detailPromise = fetchJsonWithRetry(DATA_BASE + "/info_detail.json" + revQuery(), 10000, 1)
+          .then((data) => {
+            if (state.loadedRev !== targetRev) return;
+            const detMap = (data && data.detail) || {};
+            for (const [k, v] of Object.entries(detMap)) {
+              state.latest.info[k] = Object.assign({}, state.latest.info[k] || {}, v);
+            }
+            state.detailLoaded = true;
+            if (state.activeItem && $("modalMask").classList.contains("open")) {
+              const box = $("infoEncycWrap");
+              if (box) {
+                box.innerHTML = renderItemEncyclopediaBox(state.activeItem);
+                wireModalMatButtons(box);
+              }
+            }
+          })
+          .catch(() => {
+            state.detailPromise = null;
+          });
+        return state.detailPromise;
+      }
+
+      function ensureItemHistoryLoaded(itemName) {
+        if (state.history) return Promise.resolve(state.history);
+        const nShards = (state.latest && state.latest.meta && state.latest.meta.hist_shards) || 16;
+        const sid = histShardId(itemName, nShards);
+        if (state.histShards.has(sid)) return Promise.resolve(state.histShards.get(sid));
+        if (state.histPromises.has(sid)) return state.histPromises.get(sid);
+        const targetRev = state.loadedRev;
+        const p = fetchJsonWithRetry(DATA_BASE + `/hist/${sid}.json` + revQuery(), 10000, 2)
+          .then((shard) => {
+            if (state.loadedRev === targetRev) {
+              state.histShards.set(sid, shard);
+            }
+            state.histPromises.delete(sid);
+            if (state.activeItem === itemName && $("modalMask").classList.contains("open")) {
+              const ca = $("chartArea");
+              if (ca) buildTrendChart(ca, itemName);
+            }
+            return shard;
           })
           .catch((err) => {
-            state.historyPromise = null;
-            state.historyError = err;
-            const cachedHist = readCache(CACHE_KEY_HIST);
-            if (cachedHist) {
-              state.history = cachedHist;
-              return cachedHist;
-            }
+            state.histPromises.delete(sid);
             throw err;
           });
-        return state.historyPromise;
+        state.histPromises.set(sid, p);
+        return p;
+      }
+
+      function scheduleIdlePrefetch() {
+        if (!state.latest || !state.latest.meta.split || location.protocol === "file:") return;
+        const run = () => {
+          ensureOosLoaded();
+        };
+        if (typeof requestIdleCallback === "function") {
+          requestIdleCallback(run, { timeout: 2200 });
+        } else {
+          setTimeout(run, 1200);
+        }
       }
 
       function setSyncNotice(msg, isWarn) {
@@ -3434,7 +3821,6 @@
               k &&
               k.startsWith("ms_market_") &&
               k !== CACHE_KEY_LATEST &&
-              k !== CACHE_KEY_HIST &&
               k !== CACHE_KEY_RECENT &&
               k !== CACHE_KEY_CLOUD_HOT
             ) {
@@ -3448,7 +3834,7 @@
       }
 
       function clearAllSiteCache() {
-        if (!window.confirm("确认清除本站本地缓存（约 0.8MB 行情与图标缓存）并重新加载最新数据吗？")) {
+        if (!window.confirm("确认清除本站本地缓存（行情与图标缓存）并重新加载最新数据吗？")) {
           return;
         }
         try {
@@ -3458,10 +3844,20 @@
             if (k && k.startsWith("ms_market_")) toDel.push(k);
           }
           for (const k of toDel) localStorage.removeItem(k);
+          for (const sk of [TELEM_COOLDOWN_KEY, TELEM_VISIT_KEY, TELEM_DEDUP_KEY]) {
+            sessionStorage.removeItem(sk);
+          }
         } catch (_e) {
           /* ignore */
         }
+        if (activeIconDb) {
+          try { activeIconDb.close(); } catch (_e) {}
+          activeIconDb = null;
+        }
+        let done = false;
         const finish = () => {
+          if (done) return;
+          done = true;
           loadedSheetVars.clear();
           inflightSheetUrls.clear();
           location.reload();
@@ -3516,8 +3912,10 @@
           date: "2027-01-02",
           latest: true,
           notes: [
-            "新增首页「大盘晴雨表」与「全服市场深度看板」：实时呈现市场活跃温度、大盘物价指数（补给/卷轴/材料）、今日涨跌宽度、板块资金流向与硬通货风向标（手机端精简为市场热度与物价指数双卡，点击直达完整看板）",
-            "新增当前无货历史商品展示与定向搜索：此前售空成交或曾有摊位挂售的商品均会收录并排在有货商品之后，以「当前无货」灰底样式清晰区分，可直接查看历史成交 / 挂单参考价与走势",
+            "全面升级首屏加载速度：核心行情瘦身并支持在售明细、图鉴详情、历史走势与图标按需分片加载，移动端冷启动流量减少约 80%",
+            "优化大盘晴雨表、板块资金流向、白板武器捡漏与综合参考价算法，进一步减少极端标价与长期未售摊位的干扰",
+            "新增首页「大盘晴雨表」与「全服市场深度看板」：实时呈现市场活跃温度、大盘物价指数（补给/卷轴/材料）、今日涨跌宽度、板块资金流向与硬通货风向标",
+            "新增当前无货历史商品展示与定向搜索：此前售空成交或曾有摊位挂售的商品均会收录并排在有货商品之后，方便查看历史参考价与走势",
           ],
         },
         {
@@ -3577,6 +3975,7 @@
       ];
 
       function openChangelogModal() {
+        state.lastOpener = document.activeElement;
         state.activeItem = null;
         $("modalSheet").classList.remove("dash-modal");
         $("mIcon").innerHTML = '<span class="item-ico lg" aria-hidden="true"><span class="ico-fallback">📝</span></span>';
@@ -3593,7 +3992,53 @@
           </div>`
         ).join("")}</div>`;
         $("modalMask").classList.add("open");
+        $("modalBody").scrollTop = 0;
         document.body.style.overflow = "hidden";
+        setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
+      }
+
+      function clearAllFilters(keepTab) {
+        state.cat = "";
+        state.room = "";
+        state.floor = "";
+        state.eqOpen = false;
+        state.eq = {
+          job: "",
+          jobOnly: false,
+          sub: "",
+          up: "",
+          slot: "",
+          lvMin: null,
+          lvMax: null,
+          atk: null,
+          matk: null,
+          str: null,
+          dex: null,
+          int: null,
+          luk: null,
+          extraKey: "wdef",
+          extraVal: null,
+        };
+        const catStrip = $("catStrip");
+        if (catStrip) {
+          catStrip.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
+        }
+        if ($("roomSelect")) $("roomSelect").value = "";
+        if ($("floorSelect")) $("floorSelect").value = "";
+        if ($("eqJobSelect")) $("eqJobSelect").value = "";
+        if ($("eqJobOnly")) $("eqJobOnly").checked = false;
+        if ($("eqSubSelect")) $("eqSubSelect").value = "";
+        if ($("eqUpSelect")) $("eqUpSelect").value = "";
+        if ($("eqSlotSelect")) $("eqSlotSelect").value = "";
+        if ($("eqExtraKey")) $("eqExtraKey").value = "wdef";
+        for (const id of ["eqLvMin", "eqLvMax", "eqAtk", "eqMatk", "eqStr", "eqDex", "eqInt", "eqLuk", "eqExtraVal"]) {
+          if ($(id)) $(id).value = "";
+        }
+        if (isEquipSort(state.sort)) {
+          state.sort = "cnt_desc";
+          if ($("sortSelect")) $("sortSelect").value = "cnt_desc";
+        }
+        if (!keepTab) state.tab = "summary";
       }
 
       function initMeta() {
@@ -3602,22 +4047,22 @@
         $("heroSub").textContent = `更新时间：${m.scanned_at} · 覆盖 ${formatRoomRanges(m.rooms)}`;
         $("heroBadges").innerHTML = [
           `<button type="button" class="hbadge hbadge-btn" id="changelogBtn">📝 更新日志</button>`,
-          `<button type="button" class="hbadge hbadge-btn" id="clearCacheBtn" title="清除本站约 0.8MB 本地行情与图标缓存并重新加载">🧹 清理缓存</button>`,
+          `<button type="button" class="hbadge hbadge-btn" id="clearCacheBtn" title="清除本站本地行情与图标缓存并重新加载">🧹 清理缓存</button>`,
         ].join("");
         const clBtn = $("changelogBtn");
         if (clBtn) clBtn.addEventListener("click", openChangelogModal);
         const ccBtn = $("clearCacheBtn");
         if (ccBtn) ccBtn.addEventListener("click", clearAllSiteCache);
 
-        renderHotChips();
         renderRecentStrip();
 
-        // Category pills
-        const cats = Array.from(new Set(state.latest.summary.map((x) => x.c)));
+        // Category pills (preserve active state.cat across background rev refreshes!)
+        const cats = Array.from(new Set((state.allSummary.length ? state.allSummary : state.latest.summary).map((x) => x.c)));
+        if (state.cat && !cats.includes(state.cat)) state.cat = "";
         const catStrip = $("catStrip");
         catStrip.innerHTML =
-          `<button class="chip active" data-cat="">全部分类</button>` +
-          cats.map((c) => `<button class="chip" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
+          `<button class="chip${state.cat === "" ? " active" : ""}" data-cat="">全部分类</button>` +
+          cats.map((c) => `<button class="chip${state.cat === c ? " active" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
         catStrip.querySelectorAll(".chip").forEach((btn) => {
           btn.addEventListener("click", () => {
             state.cat = btn.dataset.cat;
@@ -3625,27 +4070,45 @@
             catStrip.querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b === btn));
             if (state.cat && state.cat.includes("装备")) {
               state.eqOpen = true;
+              ensureListingsLoaded();
+            } else if (state.cat) {
+              if (countActiveEquipFilters() === 0) state.eqOpen = false;
+              if (isEquipSort(state.sort)) {
+                state.sort = "cnt_desc";
+                $("sortSelect").value = "cnt_desc";
+              }
             }
             render();
           });
         });
 
-        // Room options
+        // Room options (from meta.rooms — no longer requires listings.json upfront; preserve state.room!)
         const roomSel = $("roomSelect");
-        const rooms = Array.from(new Set(state.latest.listings.map((r) => r[0]))).sort((a, b) => parseInt(a) - parseInt(b));
+        const metaRooms = Array.isArray(m.rooms) && m.rooms.length
+          ? m.rooms.map((rm) => (String(rm).endsWith("洞") ? String(rm) : `${rm}洞`))
+          : Array.from(new Set((state.latest.listings || []).map((r) => r[0])));
+        const rooms = Array.from(new Set(metaRooms)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+        const prevRoom = state.room;
         roomSel.innerHTML =
           '<option value="">全部洞口</option>' +
           rooms.map((rm) => `<option value="${esc(rm)}">${esc(rm)}</option>`).join("");
+        if (prevRoom && rooms.includes(prevRoom)) {
+          roomSel.value = prevRoom;
+        } else if (prevRoom) {
+          state.room = "";
+        }
 
-        // Equipment sub-category options (e.g. 双手斧/手套/盾牌/鞋子/套服...)
+        // Equipment sub-category options (from meta.subs — no longer requires listings.json upfront!)
         const subSel = $("eqSubSelect");
-        const subs = Array.from(
-          new Set(
-            state.latest.listings
-              .map((r) => (r[10] && r[10].sub ? String(r[10].sub) : ""))
-              .filter(Boolean)
-          )
-        ).sort((a, b) => a.localeCompare(b, "zh-CN"));
+        const subs = Array.isArray(m.subs) && m.subs.length
+          ? m.subs.slice()
+          : Array.from(
+              new Set(
+                (state.latest.listings || [])
+                  .map((r) => (r[10] && r[10].sub ? String(r[10].sub) : ""))
+                  .filter(Boolean)
+              )
+            ).sort((a, b) => a.localeCompare(b, "zh-CN"));
         const prevSub = state.eq.sub;
         subSel.innerHTML =
           '<option value="">全部装备部位</option>' +
@@ -3750,18 +4213,31 @@
         return "";
       }
 
-      function updateEquipFilterUI() {
+      function updateEquipFilterUI(matchedEqCount) {
         const cnt = countActiveEquipFilters();
+        const isMovers = state.tab === "movers";
         const btn = $("eqToggleBtn");
         const panel = $("eqFilterPanel");
-        panel.classList.toggle("open", state.eqOpen);
-        btn.classList.toggle("active", state.eqOpen || cnt > 0);
+        const dock = document.querySelector(".dock");
+        const panelOpen = state.eqOpen && !isMovers;
+        panel.classList.toggle("open", panelOpen);
+        if (dock) dock.classList.toggle("eq-open", panelOpen);
+        btn.classList.toggle("active", panelOpen || cnt > 0);
         btn.textContent = cnt > 0 ? `⚔️ 装备属性筛选 (${cnt})` : "⚔️ 装备属性筛选";
         $("eqJobOnlyWrap").style.display = state.eq.job && state.eq.job !== "全职业" ? "inline-flex" : "none";
 
         const hintBar = $("eqHintBar");
-        if (cnt > 0 && state.latest) {
-          const matchedListings = state.latest.listings.filter((r) => matchesEquipFilter(r)).length;
+        if (cnt > 0 && state.latest && !isMovers) {
+          if (!state.listingsLoaded) {
+            hintBar.style.display = "flex";
+            $("eqHintText").textContent = `⏳ 正在加载全服在售装备明细进行精确筛选...`;
+            $("eqGoListingsBtn").style.display = "none";
+            ensureListingsLoaded();
+            return;
+          }
+          const matchedListings = matchedEqCount != null
+            ? matchedEqCount
+            : (state.latest.listings || []).filter((r) => matchesEquipFilter(r)).length;
           hintBar.style.display = "flex";
           $("eqHintText").textContent = `✨ 已启用 ${cnt} 项装备属性筛选，全服共匹配 ${matchedListings} 件在售装备`;
           $("eqGoListingsBtn").style.display = state.tab === "listings" ? "none" : "inline-block";
@@ -3783,10 +4259,13 @@
       }
 
       function getFilteredSummary() {
-        let list = state.latest.summary;
+        if (!state.latest) return [];
+        let list = state.allSummary.length ? state.allSummary : state.latest.summary;
         if (state.cat) list = list.filter((x) => x.c === state.cat);
-        if (state.query.trim()) {
-          list = list.filter((x) => matchTokens(`${x.n} ${x.c} ${x.best} ${equipSearchAliases(x.eqs || x.eq || "")}`, state.query));
+        const q = state.query.trim().toLowerCase();
+        if (q) {
+          const toks = q.split(/\s+/);
+          list = list.filter((x) => matchTokensLower(x._hay || `${x.n} ${x.c} ${x.best || ""}`.toLowerCase(), toks));
         }
 
         const hasEqFilter = countActiveEquipFilters() > 0;
@@ -3795,13 +4274,22 @@
         let itemMaxScore = null;
         let itemMatchCount = null;
         let itemTopRow = null;
-        if (needEqScore) {
+        let matchedEqRows = null;
+        let allEqMatchedCount = 0;
+
+        if (needEqScore && state.listingsLoaded) {
           itemMaxScore = new Map();
           itemMatchCount = new Map();
           itemTopRow = new Map();
-          for (const r of state.latest.listings) {
+          matchedEqRows = [];
+          const allowedNames = new Set(list.map((x) => x.n));
+          for (const r of state.latest.listings || []) {
             if (!matchesEquipFilter(r)) continue;
+            allEqMatchedCount += 1;
             const nm = r[3];
+            if (hasEqFilter && allowedNames.has(nm)) {
+              matchedEqRows.push(r);
+            }
             itemMatchCount.set(nm, (itemMatchCount.get(nm) || 0) + 1);
             const sc = equipSortScore(listingEquipData(r), state.sort, nm);
             const prevRow = itemTopRow.get(nm);
@@ -3829,10 +4317,21 @@
           if (hasEqFilter) {
             list = list.filter((x) => itemMatchCount.has(x.n));
           }
+        } else if (needEqScore && !state.listingsLoaded) {
+          ensureListingsLoaded();
         }
         state.summaryTopRows = itemTopRow;
         state.summaryMatchCounts = itemMatchCount;
+        state.summaryMatchedRows = matchedEqRows;
+        state.lastEqMatchedTotal = allEqMatchedCount;
 
+        const effPrice = (x) => {
+          if (hasEqFilter && itemTopRow) {
+            const tr = itemTopRow.get(x.n);
+            if (tr && tr[5] != null) return Number(tr[5]);
+          }
+          return x.noref ? 1e18 : num(x.min, 0);
+        };
         const sorted = list.slice();
         const oosCmp = (a, b) => (a.oos ? 1 : 0) - (b.oos ? 1 : 0);
         if (isEquipSort(state.sort) && itemMaxScore) {
@@ -3841,11 +4340,7 @@
             if (od !== 0) return od;
             const diff = (itemMaxScore.get(b.n) ?? -1) - (itemMaxScore.get(a.n) ?? -1);
             if (diff !== 0) return diff;
-            const ra = itemTopRow && itemTopRow.get(a.n);
-            const rb = itemTopRow && itemTopRow.get(b.n);
-            const pa = ra && ra[5] != null ? Number(ra[5]) : a.min;
-            const pb = rb && rb[5] != null ? Number(rb[5]) : b.min;
-            return pa - pb;
+            return effPrice(a) - effPrice(b);
           });
         } else if (state.sort === "cnt_desc")
           sorted.sort(
@@ -3855,8 +4350,8 @@
                 ? (b.so || 0) - (a.so || 0) || (b.hso || 0) - (a.hso || 0)
                 : b.cnt - a.cnt || a.min - b.min)
           );
-        else if (state.sort === "min_asc") sorted.sort((a, b) => oosCmp(a, b) || a.min - b.min);
-        else if (state.sort === "min_desc") sorted.sort((a, b) => oosCmp(a, b) || b.min - a.min);
+        else if (state.sort === "min_asc") sorted.sort((a, b) => oosCmp(a, b) || effPrice(a) - effPrice(b));
+        else if (state.sort === "min_desc") sorted.sort((a, b) => oosCmp(a, b) || (b.noref ? -1 : effPrice(b)) - (a.noref ? -1 : effPrice(a)));
         else if (state.sort === "stk_desc")
           sorted.sort(
             (a, b) =>
@@ -3876,6 +4371,7 @@
       }
 
       function getFilteredListings() {
+        if (!state.latest || !Array.isArray(state.latest.listings)) return [];
         let list = state.latest.listings;
         if (state.cat) list = list.filter((r) => r[4] === state.cat);
         if (state.room) list = list.filter((r) => r[0] === state.room);
@@ -3883,12 +4379,10 @@
         if (countActiveEquipFilters() > 0) {
           list = list.filter((r) => matchesEquipFilter(r));
         }
-        if (state.query.trim()) {
-          list = list.filter((r) => {
-            const d = listingEquipData(r);
-            const jtxt = d && Array.isArray(d.jobs) ? d.jobs.join(" ") : "";
-            return matchTokens(`${r[3]} ${r[2]} ${r[0]} ${r[1]} ${r[4]} ${r[8]} ${jtxt} ${equipSearchAliases(r[9] || r[7] || "")}`, state.query);
-          });
+        const q = state.query.trim().toLowerCase();
+        if (q) {
+          const toks = q.split(/\s+/);
+          list = list.filter((r) => matchTokensLower(r._hay || `${r[3]} ${r[2]} ${r[0]} ${r[1]} ${r[4]} ${r[8]}`.toLowerCase(), toks));
         }
         const sorted = list.slice();
         if (isEquipSort(state.sort)) {
@@ -3922,17 +4416,34 @@
           if (!activeItems.length) {
             const topOos = oosItems[0];
             const anySold = oosItems.some((x) => (x.so || 0) > 0 || (x.hso || 0) > 0);
-            const histPs = oosItems.map((x) => Number(x.tmed || x.ref || x.min || 0)).filter((v) => v > 0);
+            const histPs = oosItems.filter((x) => !x.noref).map((x) => Number(x.tmed || x.ref || x.min || 0)).filter((v) => v > 0);
             const minHist = histPs.length ? Math.min(...histPs) : null;
             kpi.innerHTML = `
               <div class="kpi-card"><div class="kpi-label">🕘 当前市场状态</div><div class="kpi-val navy">暂无在售</div><div class="kpi-sub">命中 ${oosItems.length} 种历史无货物品</div></div>
-              <div class="kpi-card"><div class="kpi-label">${anySold ? "🏷️ 历史成交参考" : "📋 历史挂单参考"}</div><div class="kpi-val" style="color:${anySold ? "#b45309" : "#475569"}">${fmtMeso(minHist)}</div><div class="kpi-sub">${topOos && topOos.last ? "最近活跃：" + esc(topOos.last) : "仅供参考"}</div></div>
+              <div class="kpi-card"><div class="kpi-label">${anySold ? "🏷️ 历史成交参考" : "📋 历史挂单参考"}</div><div class="kpi-val" style="color:${anySold ? "#b45309" : "#475569"}">${minHist != null ? fmtMeso(minHist) : "暂无参考价"}</div><div class="kpi-sub">${topOos && topOos.last ? "最近活跃：" + esc(topOos.last) : "仅供参考"}</div></div>
               <div class="kpi-card wide"><div class="kpi-label">💡 查价提示</div><div class="kpi-val navy" style="font-size:13.5px">当前无摊位在售，点击下方卡片可查历史行情与走势</div><div class="kpi-sub">${topOos ? esc(topOos.n) : ""}</div></div>
             `;
             return;
           }
-          const totalListings = activeItems.reduce((acc, x) => acc + x.cnt, 0);
-          const totalStock = activeItems.reduce((acc, x) => acc + (x.stk || 0), 0);
+          // When equipment filters are active, compute KPIs strictly over MATCHED equipment rows!
+          const hasEqFilter = countActiveEquipFilters() > 0 && Array.isArray(state.summaryMatchedRows) && state.summaryMatchedRows.length > 0;
+          if (hasEqFilter) {
+            const eqRows = state.summaryMatchedRows;
+            const valid = eqRows.filter((r) => r[5] != null);
+            const minRow = valid.length ? valid.reduce((a, b) => (b[5] < a[5] ? b : a), valid[0]) : null;
+            const avgP = valid.length ? valid.reduce((acc, r) => acc + r[5], 0) / valid.length : null;
+            const maxP = valid.length ? Math.max(...valid.map((r) => r[5])) : null;
+            kpi.innerHTML = `
+              <div class="kpi-card"><div class="kpi-label">⚔️ 匹配装备</div><div class="kpi-val navy">${activeItems.length} 种 · ${eqRows.length} 件</div><div class="kpi-sub">满足当前属性筛选条件</div></div>
+              <div class="kpi-card"><div class="kpi-label">💰 匹配最低单价</div><div class="kpi-val">${fmtMeso(minRow ? minRow[5] : null)}</div><div class="kpi-sub">${minRow ? fmtExact(minRow[5]) + " 金币" : "-"}</div></div>
+              <div class="kpi-card"><div class="kpi-label">📊 匹配均价</div><div class="kpi-val">${fmtMeso(avgP)}</div><div class="kpi-sub">符合属性条件的挂单均价</div></div>
+              <div class="kpi-card"><div class="kpi-label">📈 匹配最高挂价</div><div class="kpi-val">${fmtMeso(maxP)}</div><div class="kpi-sub">满足条件的最高单价</div></div>
+              <div class="kpi-card wide"><div class="kpi-label">🧭 达标最便宜直达</div><div class="kpi-val navy" style="font-size:14px">${minRow ? esc(`${minRow[0]} ${minRow[1]} · ${minRow[2]}`) : "-"}</div><div class="kpi-sub">${minRow ? esc(minRow[3]) : ""}</div></div>
+            `;
+            return;
+          }
+          const totalListings = activeItems.reduce((acc, x) => acc + num(x.cnt, 0), 0);
+          const totalStock = activeItems.reduce((acc, x) => acc + num(x.stk, 0), 0);
           let cheapest = activeItems[0];
           for (const x of activeItems) if (x.min < cheapest.min) cheapest = x;
           const avgMin = activeItems.reduce((acc, x) => acc + x.min, 0) / activeItems.length;
@@ -3945,7 +4456,7 @@
           `;
         } else {
           const valid = items.filter((r) => r[5] != null);
-          const totalStock = items.reduce((acc, r) => acc + (r[6] || 0), 0);
+          const totalStock = items.reduce((acc, r) => acc + num(r[6], 0), 0);
           const minRow = valid.length ? valid.reduce((a, b) => (b[5] < a[5] ? b : a), valid[0]) : null;
           const avgP = valid.length ? valid.reduce((acc, r) => acc + r[5], 0) / valid.length : null;
           const maxP = valid.length ? Math.max(...valid.map((r) => r[5])) : null;
@@ -3959,229 +4470,300 @@
         }
       }
 
+      function buildSummaryCardHtml(x, ctx) {
+        const meta = getItemMeta(x.n);
+        const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${num(meta.lv, 0)}</span>` : "";
+
+        if (x.oos) {
+          let dividerHtml = "";
+          if (!ctx.oosDividerShown) {
+            ctx.oosDividerShown = true;
+            dividerHtml = `
+              <div class="oos-divider">
+                <span>🕘 ${ctx.inStockTotal > 0 ? "以下为当前无货 · 历史行情商品" : "当前市场无货 · 历史行情记录"}（共 ${ctx.oosTotal} 种）</span>
+                <span class="oos-div-sub">暂无摊位在售，展示历史成交 / 挂单参考价</span>
+              </div>`;
+          }
+          const hasSale = num(x.so, 0) > 0 || num(x.hso, 0) > 0;
+          const noRef = Boolean(x.noref);
+          const dispP = noRef ? null : (x.tmed != null ? x.tmed : x.ref != null ? x.ref : x.min);
+          const priceLbl = noRef ? "样本不足" : (x.tmed != null ? "历史成交参考" : x.ref != null ? "历史参考价" : "历史挂单参考");
+          const spotLine =
+            num(x.so, 0) > 0 && x.best
+              ? `🏷️ 近期售空：${esc(x.best)}`
+              : hasSale
+                ? `🕘 最近售出：${esc(x.last || "近期")}（当前无摊位在售）`
+                : `🕘 最近挂单：${esc(x.last || "近期")}（当前无摊位在售）`;
+          const soldBadge =
+            num(x.so, 0) > 0
+              ? `<span class="tag sold">本期售空 ${num(x.so, 0)}</span>`
+              : num(x.hso, 0) > 0
+                ? `<span class="tag hsold">历史售出 ${num(x.hso, 0)} 次</span>`
+                : `<span class="tag hsold">历史曾挂售</span>`;
+          return (
+            dividerHtml +
+            `
+        <article class="item-card is-oos" role="button" tabindex="0" data-item="${esc(x.n)}">
+          <div class="ic-head">
+            ${renderItemIcon(x.n, x.c, "")}
+            <div class="ic-title-wrap">
+              <div class="ic-name">${esc(x.n)}</div>
+              <div class="ic-tags">
+                <span class="tag oos">当前无货</span>
+                <span class="tag">${esc(x.c)}</span>
+                ${lvTag}
+                ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
+                ${soldBadge}
+              </div>
+            </div>
+            <div class="ic-price-box">
+              <div class="ic-min${num(x.so, 0) > 0 ? " has-cur-so" : ""}"${noRef ? ' style="font-size:13.5px"' : ""}>${noRef ? "暂无参考价" : fmtMeso(dispP)}</div>
+              <div class="ic-exact">${priceLbl}</div>
+            </div>
+          </div>
+          <div class="ic-mid">
+            <div class="ic-spot">${spotLine}</div>
+            <div class="ic-spark">${renderSparkline(x.spark)}</div>
+          </div>
+          <div class="ic-foot">
+            <span class="ic-cmt">${esc(x.cmt)}</span>
+            <span class="ic-cta">历史走势 &amp; 详情 ›</span>
+          </div>
+        </article>`
+          );
+        }
+
+        const isBargain = x.cmt && x.cmt.includes("捡漏");
+        const topRow = state.summaryTopRows ? state.summaryTopRows.get(x.n) : null;
+        const topScore = topRow ? equipSortScore(listingEquipData(topRow), state.sort, x.n) : -1;
+        const useTopRow = Boolean(topRow && (ctx.hasEqFilter || (ctx.attrRank && topScore > 0)));
+        const matchCnt = state.summaryMatchCounts ? (state.summaryMatchCounts.get(x.n) || 0) : 0;
+
+        const dispPrice = useTopRow && topRow[5] != null ? topRow[5] : x.min;
+        let dispSub = x.ref != null ? `参考 ${fmtMeso(x.ref)}` : `中位 ${fmtMeso(x.med)}`;
+        if (useTopRow) {
+          if (ctx.attrRank) {
+            dispSub = x.cnt > 1 && dispPrice !== x.min
+              ? `${ctx.rankLbl} · 最低 ${fmtMeso(x.min)}`
+              : `${ctx.rankLbl}挂价`;
+          } else if (ctx.hasEqFilter) {
+            dispSub = matchCnt > 1 ? `匹配${matchCnt}件 · 全服最低 ${fmtMeso(x.min)}` : `匹配挂价 · 最低 ${fmtMeso(x.min)}`;
+          }
+        }
+        const dispSpot = useTopRow ? `${topRow[0]} ${topRow[1]} · ${topRow[2]}` : x.best;
+        let eqHtml = "";
+        if (useTopRow && topRow[9]) {
+          const dBadge = renderCleanDeltaBadge(x.n, listingEquipData(topRow));
+          const moreNote = matchCnt > 1 ? ` · 共${matchCnt}件` : "";
+          eqHtml = `<div class="eq-pill">✨ ${esc(topRow[9])}${moreNote}</div>${dBadge ? ` ${dBadge}` : ""}`;
+        } else if (x.eq) {
+          eqHtml = `<div class="eq-pill">✨ ${esc(x.eq)}</div>`;
+        }
+        const topTag = useTopRow && ctx.attrRank && x.cnt > 1 ? `<span class="tag delta-god">🏆 ${ctx.rankLbl}</span>` : "";
+        return `
+        <article class="item-card" role="button" tabindex="0" data-item="${esc(x.n)}">
+          <div class="ic-head">
+            ${renderItemIcon(x.n, x.c, "")}
+            <div class="ic-title-wrap">
+              <div class="ic-name">${esc(x.n)}</div>
+              <div class="ic-tags">
+                <span class="tag">${esc(x.c)}</span>
+                ${lvTag}
+                ${topTag}
+                ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
+                ${chgBadge(x.chg)}
+                <span class="tag stock">在售 ${num(x.cnt, 0)} 摊${x.stk != null ? " · 剩 " + fmtExact(x.stk) : ""}</span>
+                ${num(x.so, 0) > 0 ? `<span class="tag sold">已售空 ${num(x.so, 0)}</span>` : ""}
+              </div>
+              ${eqHtml}
+            </div>
+            <div class="ic-price-box">
+              <div class="ic-min">${fmtMeso(dispPrice)}</div>
+              <div class="ic-exact">${dispSub}</div>
+            </div>
+          </div>
+          <div class="ic-mid">
+            <div class="ic-spot">🧭 ${esc(dispSpot)}</div>
+            <div class="ic-spark">${renderSparkline(x.spark)}</div>
+          </div>
+          <div class="ic-foot">
+            <span class="ic-cmt">${isBargain ? '<span class="tag bargain">捡漏</span> ' : ""}${esc(x.cmt)}</span>
+            <span class="ic-cta">走势 &amp; 比价 ›</span>
+          </div>
+        </article>`;
+      }
+
       function renderSummary() {
+        const hasEqOrSort = countActiveEquipFilters() > 0 || isEquipSort(state.sort);
+        if (hasEqOrSort && !state.listingsLoaded) {
+          ensureListingsLoaded();
+          $("viewRoot").innerHTML = '<div class="empty">⏳ 正在载入在售装备明细进行精确筛选与排序...</div>';
+          return;
+        }
+        if (state.query.trim() && !state.oosLoaded) ensureOosLoaded();
+
         const list = getFilteredSummary();
         renderKPIs(list, false);
         const inStockTotal = list.filter((x) => !x.oos).length;
         const oosTotal = list.length - inStockTotal;
+        const metaOos = !state.oosLoaded && !state.cat && !state.query.trim() && countActiveEquipFilters() === 0
+          ? num(state.latest.meta && state.latest.meta.oos_count, 0)
+          : oosTotal;
         $("resultMeta").textContent =
-          inStockTotal > 0 && oosTotal > 0
-            ? `共 ${inStockTotal} 种在售 · ${oosTotal} 种历史无货`
+          inStockTotal > 0 && metaOos > 0
+            ? `共 ${inStockTotal} 种在售 · ${metaOos} 种历史无货`
             : oosTotal > 0
               ? `共 ${oosTotal} 种历史无货（当前暂无在售）`
               : `共 ${list.length} 种物品`;
         const root = $("viewRoot");
         if (!list.length) {
+          if (!state.oosLoaded && state.query.trim()) {
+            root.innerHTML = `<div class="empty">⏳ 正在检索历史无货商品「${esc(state.query)}」...</div>`;
+            ensureOosLoaded();
+            return;
+          }
           root.innerHTML = `<div class="empty">没有找到匹配「${esc(state.query)}」的在售或历史商品，试试换个更短的关键词~</div>`;
           return;
         }
+
+        const ctx = {
+          hasEqFilter: countActiveEquipFilters() > 0,
+          attrRank: isAttrRankSort(state.sort),
+          rankLbl: attrRankLabel(state.sort),
+          inStockTotal,
+          oosTotal,
+          oosDividerShown: false,
+        };
         const shown = list.slice(0, state.limit);
-        const hasEqFilter = countActiveEquipFilters() > 0;
-        const attrRank = isAttrRankSort(state.sort);
-        const rankLbl = attrRankLabel(state.sort);
-        let oosDividerShown = false;
-        const cards = shown
-          .map((x) => {
-            const meta = getItemMeta(x.n);
-            const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : "";
+        state.currentList = list;
+        state.renderedCount = shown.length;
+        state.summaryRenderCtx = ctx;
 
-            if (x.oos) {
-              let dividerHtml = "";
-              if (!oosDividerShown) {
-                oosDividerShown = true;
-                dividerHtml = `
-                  <div class="oos-divider">
-                    <span>🕘 ${inStockTotal > 0 ? "以下为当前无货 · 历史行情商品" : "当前市场无货 · 历史行情记录"}（共 ${oosTotal} 种）</span>
-                    <span class="oos-div-sub">暂无摊位在售，展示历史成交 / 挂单参考价</span>
-                  </div>`;
-              }
-              const hasSale = (x.so || 0) > 0 || (x.hso || 0) > 0;
-              const dispP = x.tmed != null ? x.tmed : x.ref != null ? x.ref : x.min;
-              const priceLbl = x.tmed != null ? "历史成交参考" : x.ref != null ? "历史参考价" : "历史挂单参考";
-              const spotLine =
-                x.so > 0 && x.best
-                  ? `🏷️ 近期售空：${esc(x.best)}`
-                  : hasSale
-                    ? `🕘 最近售出：${esc(x.last || "近期")}（当前无摊位在售）`
-                    : `🕘 最近挂单：${esc(x.last || "近期")}（当前无摊位在售）`;
-              const soldBadge =
-                x.so > 0
-                  ? `<span class="tag sold">本期售空 ${x.so}</span>`
-                  : x.hso > 0
-                    ? `<span class="tag hsold">历史售出 ${x.hso} 次</span>`
-                    : `<span class="tag hsold">历史曾挂售</span>`;
-              return (
-                dividerHtml +
-                `
-            <article class="item-card is-oos" data-item="${esc(x.n)}">
-              <div class="ic-head">
-                ${renderItemIcon(x.n, x.c, "")}
-                <div class="ic-title-wrap">
-                  <div class="ic-name">${esc(x.n)}</div>
-                  <div class="ic-tags">
-                    <span class="tag oos">当前无货</span>
-                    <span class="tag">${esc(x.c)}</span>
-                    ${lvTag}
-                    ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
-                    ${soldBadge}
-                  </div>
-                </div>
-                <div class="ic-price-box">
-                  <div class="ic-min${x.so > 0 ? " has-cur-so" : ""}">${fmtMeso(dispP)}</div>
-                  <div class="ic-exact">${priceLbl}</div>
-                </div>
-              </div>
-              <div class="ic-mid">
-                <div class="ic-spot">${spotLine}</div>
-                <div class="ic-spark">${renderSparkline(x.spark)}</div>
-              </div>
-              <div class="ic-foot">
-                <span class="ic-cmt">${esc(x.cmt)}</span>
-                <span class="ic-cta">历史走势 &amp; 详情 ›</span>
-              </div>
-            </article>`
-              );
-            }
+        const cards = shown.map((x) => buildSummaryCardHtml(x, ctx)).join("");
+        const rem = list.length - shown.length;
+        const moreBtn = rem > 0
+          ? `<div class="load-more-wrap" id="loadMoreWrap"><button type="button" class="btn-more" id="loadMoreBtn">加载更多（剩余 ${rem} 种）</button></div>`
+          : "";
+        root.innerHTML = `<div class="cards-grid" id="cardsGrid">${cards}</div>${moreBtn}`;
+      }
 
-            const isBargain = x.cmt && x.cmt.includes("捡漏");
-            const topRow = state.summaryTopRows ? state.summaryTopRows.get(x.n) : null;
-            const topScore = topRow ? equipSortScore(listingEquipData(topRow), state.sort, x.n) : -1;
-            const useTopRow = Boolean(topRow && (hasEqFilter || (attrRank && topScore > 0)));
-            const matchCnt = state.summaryMatchCounts ? (state.summaryMatchCounts.get(x.n) || 0) : 0;
+      function appendMoreSummary() {
+        const grid = $("cardsGrid");
+        if (!grid || !state.currentList.length) return;
+        const start = state.renderedCount;
+        const nextEnd = Math.min(state.currentList.length, start + 60);
+        if (nextEnd <= start) return;
+        state.limit = nextEnd;
+        const slice = state.currentList.slice(start, nextEnd);
+        const html = slice.map((x) => buildSummaryCardHtml(x, state.summaryRenderCtx)).join("");
+        grid.insertAdjacentHTML("beforeend", html);
+        state.renderedCount = nextEnd;
+        // If approaching end of in-stock items and OOS not loaded yet, trigger OOS load seamlessly
+        if (!state.oosLoaded && nextEnd >= state.currentList.length - 60) {
+          ensureOosLoaded();
+        }
+        const wrap = $("loadMoreWrap");
+        const rem = state.currentList.length - nextEnd;
+        if (wrap) {
+          if (rem > 0) {
+            const btn = $("loadMoreBtn");
+            if (btn) btn.textContent = `加载更多（剩余 ${rem} 种）`;
+          } else {
+            wrap.remove();
+          }
+        }
+      }
 
-            const dispPrice = useTopRow && topRow[5] != null ? topRow[5] : x.min;
-            let dispSub = x.ref != null ? `参考 ${fmtMeso(x.ref)}` : `中位 ${fmtMeso(x.med)}`;
-            if (useTopRow) {
-              if (attrRank) {
-                dispSub = x.cnt > 1 && dispPrice !== x.min
-                  ? `${rankLbl} · 最低 ${fmtMeso(x.min)}`
-                  : `${rankLbl}挂价`;
-              } else if (hasEqFilter) {
-                dispSub = matchCnt > 1 ? `匹配${matchCnt}件 · 全服最低 ${fmtMeso(x.min)}` : `匹配挂价 · 最低 ${fmtMeso(x.min)}`;
-              }
-            }
-            const dispSpot = useTopRow ? `${topRow[0]} ${topRow[1]} · ${topRow[2]}` : x.best;
-            let eqHtml = "";
-            if (useTopRow && topRow[9]) {
-              const dBadge = renderCleanDeltaBadge(x.n, listingEquipData(topRow));
-              const moreNote = matchCnt > 1 ? ` · 共${matchCnt}件` : "";
-              eqHtml = `<div class="eq-pill">✨ ${esc(topRow[9])}${moreNote}</div>${dBadge ? ` ${dBadge}` : ""}`;
-            } else if (x.eq) {
-              eqHtml = `<div class="eq-pill">✨ ${esc(x.eq)}</div>`;
-            }
-            const topTag = useTopRow && attrRank && x.cnt > 1 ? `<span class="tag delta-god">🏆 ${rankLbl}</span>` : "";
-            return `
-            <article class="item-card" data-item="${esc(x.n)}">
-              <div class="ic-head">
-                ${renderItemIcon(x.n, x.c, "")}
-                <div class="ic-title-wrap">
-                  <div class="ic-name">${esc(x.n)}</div>
-                  <div class="ic-tags">
-                    <span class="tag">${esc(x.c)}</span>
-                    ${lvTag}
-                    ${topTag}
-                    ${Array.isArray(x.jobs) && x.jobs.length ? `<span class="tag job">${esc(x.jobs.join("/"))}</span>` : ""}
-                    ${chgBadge(x.chg)}
-                    <span class="tag stock">在售 ${x.cnt} 摊${x.stk != null ? " · 剩 " + fmtExact(x.stk) : ""}</span>
-                    ${x.so > 0 ? `<span class="tag sold">已售空 ${x.so}</span>` : ""}
-                  </div>
-                  ${eqHtml}
-                </div>
-                <div class="ic-price-box">
-                  <div class="ic-min">${fmtMeso(dispPrice)}</div>
-                  <div class="ic-exact">${dispSub}</div>
-                </div>
-              </div>
-              <div class="ic-mid">
-                <div class="ic-spot">🧭 ${esc(dispSpot)}</div>
-                <div class="ic-spark">${renderSparkline(x.spark)}</div>
-              </div>
-              <div class="ic-foot">
-                <span class="ic-cmt">${isBargain ? '<span class="tag bargain">捡漏</span> ' : ""}${esc(x.cmt)}</span>
-                <span class="ic-cta">走势 &amp; 比价 ›</span>
-              </div>
-            </article>`;
-          })
-          .join("");
-        const moreBtn =
-          list.length > state.limit
-            ? `<div class="load-more-wrap"><button class="btn-more" id="loadMoreBtn">加载更多（剩余 ${list.length - state.limit} 种）</button></div>`
-            : "";
-        root.innerHTML = `<div class="cards-grid">${cards}</div>${moreBtn}`;
-        root.querySelectorAll(".item-card").forEach((el) => {
-          el.addEventListener("click", () => openItemModal(el.dataset.item));
-        });
-        const mb = $("loadMoreBtn");
-        if (mb) mb.addEventListener("click", () => { state.limit += 60; render(); });
+      function buildListingRowHtml(r) {
+        const meta = getItemMeta(r[3]);
+        const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${num(meta.lv, 0)}</span>` : "";
+        const deltaTag = renderCleanDeltaBadge(r[3], listingEquipData(r));
+        return `
+      <div class="listing-row" role="button" tabindex="0" data-item="${esc(r[3])}">
+        ${renderItemIcon(r[3], r[4], "sm")}
+        <div class="lr-left">
+          <div class="lr-name">
+            <span>${esc(r[3])}</span>
+            <span class="tag">${esc(r[4])}</span>
+            ${lvTag}
+            ${r[10] && Array.isArray(r[10].jobs) && r[10].jobs.length ? `<span class="tag job">${esc(r[10].jobs.join("/"))}</span>` : ""}
+            ${deltaTag}
+          </div>
+          <div class="lr-loc">🧭 ${esc(r[0])} ${esc(r[1])} · ${esc(r[2])}${r[8] ? ` <span style="color:#526071;font-weight:400">(${esc(r[8])})</span>` : ""}</div>
+          ${r[9] ? `<div class="eq-pill">✨ ${esc(r[9])}</div>` : `<div class="lr-note">${esc(r[7])}</div>`}
+        </div>
+        <div class="lr-right">
+          <div class="lr-price">${fmtMeso(r[5])}</div>
+          <div class="ic-exact">${fmtExact(r[5])} 金币</div>
+          ${r[6] != null ? `<div class="lr-qty">剩 ${fmtExact(r[6])}</div>` : ""}
+        </div>
+      </div>`;
       }
 
       function renderListings() {
+        if (!state.listingsLoaded) {
+          ensureListingsLoaded();
+          renderKPIs([], true);
+          $("resultMeta").textContent = "载入中...";
+          $("viewRoot").innerHTML = '<div class="empty">⏳ 正在载入全服在售明细...</div>';
+          return;
+        }
         const list = getFilteredListings();
         renderKPIs(list, true);
         $("resultMeta").textContent = `共 ${list.length} 条挂单`;
         const root = $("viewRoot");
         if (!list.length) {
-          const oosMatches = state.query.trim()
-            ? state.latest.summary.filter(
+          const allSum = state.allSummary.length ? state.allSummary : state.latest.summary;
+          const q = state.query.trim().toLowerCase();
+          if (q && !state.oosLoaded) {
+            ensureOosLoaded();
+          }
+          const oosMatches = q && countActiveEquipFilters() === 0
+            ? allSum.filter(
                 (x) =>
                   x.oos &&
                   (!state.cat || x.c === state.cat) &&
-                  matchTokens(`${x.n} ${x.c} ${x.best} ${equipSearchAliases(x.eqs || x.eq || "")}`, state.query)
+                  matchTokensLower(x._hay || `${x.n} ${x.c}`.toLowerCase(), q.split(/\s+/))
               )
             : [];
           if (oosMatches.length) {
             root.innerHTML = `<div class="empty">当前暂无「${esc(state.query)}」的在售摊位，但查到 <b>${oosMatches.length}</b> 种历史无货记录<div style="margin-top:10px"><button type="button" class="btn-more" id="goOosSummaryBtn">查看历史行情参考价 ›</button></div></div>`;
-            const gbtn = $("goOosSummaryBtn");
-            if (gbtn) {
-              gbtn.addEventListener("click", () => {
-                state.tab = "summary";
-                state.limit = 60;
-                render();
-              });
-            }
             return;
           }
           root.innerHTML = `<div class="empty">没有找到符合条件的在售明细~</div>`;
           return;
         }
         const shown = list.slice(0, state.limit);
-        const rows = shown
-          .map((r) => {
-            const meta = getItemMeta(r[3]);
-            const lvTag = meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : "";
-            const deltaTag = renderCleanDeltaBadge(r[3], listingEquipData(r));
-            return `
-          <div class="listing-row" data-item="${esc(r[3])}">
-            ${renderItemIcon(r[3], r[4], "sm")}
-            <div class="lr-left">
-              <div class="lr-name">
-                <span>${esc(r[3])}</span>
-                <span class="tag">${esc(r[4])}</span>
-                ${lvTag}
-                ${r[10] && Array.isArray(r[10].jobs) && r[10].jobs.length ? `<span class="tag job">${esc(r[10].jobs.join("/"))}</span>` : ""}
-                ${deltaTag}
-              </div>
-              <div class="lr-loc">🧭 ${esc(r[0])} ${esc(r[1])} · ${esc(r[2])}${r[8] ? ` <span style="color:#64748b;font-weight:400">(${esc(r[8])})</span>` : ""}</div>
-              ${r[9] ? `<div class="eq-pill">✨ ${esc(r[9])}</div>` : `<div class="lr-note">${esc(r[7])}</div>`}
-            </div>
-            <div class="lr-right">
-              <div class="lr-price">${fmtMeso(r[5])}</div>
-              <div class="ic-exact">${fmtExact(r[5])} 金币</div>
-              ${r[6] != null ? `<div class="lr-qty">剩 ${fmtExact(r[6])}</div>` : ""}
-            </div>
-          </div>`;
-          })
-          .join("");
-        const moreBtn =
-          list.length > state.limit
-            ? `<div class="load-more-wrap"><button class="btn-more" id="loadMoreBtn">加载更多（剩余 ${list.length - state.limit} 条）</button></div>`
-            : "";
-        root.innerHTML = `<div class="listing-list">${rows}</div>${moreBtn}`;
-        root.querySelectorAll(".listing-row").forEach((el) => {
-          el.addEventListener("click", () => openItemModal(el.dataset.item));
-        });
-        const mb = $("loadMoreBtn");
-        if (mb) mb.addEventListener("click", () => { state.limit += 80; render(); });
+        state.currentList = list;
+        state.renderedCount = shown.length;
+        const rows = shown.map(buildListingRowHtml).join("");
+        const rem = list.length - shown.length;
+        const moreBtn = rem > 0
+          ? `<div class="load-more-wrap" id="loadMoreWrap"><button type="button" class="btn-more" id="loadMoreBtn">加载更多（剩余 ${rem} 条）</button></div>`
+          : "";
+        root.innerHTML = `<div class="listing-list" id="listingList">${rows}</div>${moreBtn}`;
+      }
+
+      function appendMoreListings() {
+        const listEl = $("listingList");
+        if (!listEl || !state.currentList.length) return;
+        const start = state.renderedCount;
+        const nextEnd = Math.min(state.currentList.length, start + 80);
+        if (nextEnd <= start) return;
+        state.limit = nextEnd;
+        const html = state.currentList.slice(start, nextEnd).map(buildListingRowHtml).join("");
+        listEl.insertAdjacentHTML("beforeend", html);
+        state.renderedCount = nextEnd;
+        const wrap = $("loadMoreWrap");
+        const rem = state.currentList.length - nextEnd;
+        if (wrap) {
+          if (rem > 0) {
+            const btn = $("loadMoreBtn");
+            if (btn) btn.textContent = `加载更多（剩余 ${rem} 条）`;
+          } else {
+            wrap.remove();
+          }
+        }
       }
 
       function renderMovers() {
@@ -4217,29 +4799,30 @@
               const specTag = isEqSpec
                 ? `<span class="tag job">⚔️ 同属性 · ${esc(x.spec)}</span>`
                 : "";
-              const lowTag = x.low ? `<span class="tag drop">📉 破历史低</span>` : "";
+              const lowTag = x.low ? `<span class="tag down">📉 破历史低</span>` : "";
+              const disc = num(x.disc, 0);
               const discLbl = isEqSpec
-                ? `低于同属性参考 ${x.disc}%`
+                ? `低于同属性参考 ${disc}%`
                 : mode === "hist"
-                  ? `低于历史价 ${x.disc}%`
+                  ? `低于历史价 ${disc}%`
                   : mode === "both"
-                    ? `低于综合参考 ${x.disc}%`
-                    : `低于参考价 ${x.disc}%`;
+                    ? `低于综合参考 ${disc}%`
+                    : `低于参考价 ${disc}%`;
               let subLine = "";
               const tradeNote = x.tmed ? ` · 近期成交 ${fmtMeso(x.tmed)}` : "";
-              const sellerRef = x.sc && x.sc > x.cnt ? `${x.sc} 位独立卖家参考` : `${x.cnt} 位卖家在售`;
+              const sellerRef = num(x.sc, 0) > num(x.cnt, 0) ? `${num(x.sc, 0)} 位独立卖家参考` : `${num(x.cnt, 0)} 位卖家在售`;
               if (isEqSpec) {
-                subLine = `${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}<div class="lr-note">同属性白板参考价 ${fmtMeso(x.med)}${x.cnt ? `（${x.cnt} 位卖家参考）` : ""}</div>`;
+                subLine = `${x.eq ? `<div class="eq-pill">✨ ${esc(x.eq)}</div>` : ""}<div class="lr-note">同属性白板参考价 ${fmtMeso(x.med)}${x.cnt ? `（${num(x.cnt, 0)} 位卖家参考）` : ""}</div>`;
               } else if (mode === "hist") {
                 subLine = `<div class="lr-note">综合参考价 ${fmtMeso(x.med)}${tradeNote} · ${sellerRef}${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
               } else if (mode === "both" && x.hmed) {
-                const hNote = !tradeNote && Math.abs(x.hmed - x.med) / Math.max(1, x.med) >= 0.03 ? `（历史 ${fmtMeso(x.hmed)}）` : "";
+                const hNote = !tradeNote && Math.abs(num(x.hmed, 0) - num(x.med, 0)) / Math.max(1, num(x.med, 1)) >= 0.03 ? `（历史 ${fmtMeso(x.hmed)}）` : "";
                 subLine = `<div class="lr-note">综合参考价 ${fmtMeso(x.med)}${hNote}${tradeNote} · ${sellerRef}${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
               } else {
-                subLine = `<div class="lr-note">参考价 ${fmtMeso(x.med)}${tradeNote} · 共 ${x.cnt} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
+                subLine = `<div class="lr-note">参考价 ${fmtMeso(x.med)}${tradeNote} · 共 ${num(x.cnt, 0)} 位卖家在售${x.stk != null ? " · 总库存 " + fmtExact(x.stk) : ""}</div>`;
               }
               return `
-            <div class="listing-row" data-item="${esc(x.n)}">
+            <div class="listing-row" role="button" tabindex="0" data-item="${esc(x.n)}">
               ${renderItemIcon(x.n, x.c, "sm")}
               <div class="lr-left">
                 <div class="lr-name"><span>${esc(x.n)}</span>${specTag}<span class="tag bargain">${discLbl}</span>${lowTag}</div>
@@ -4257,7 +4840,7 @@
           bodyHtml = `<div class="listing-list">${arr
             .map(
               (x) => `
-            <div class="listing-row" data-item="${esc(x.n)}">
+            <div class="listing-row" role="button" tabindex="0" data-item="${esc(x.n)}">
               ${renderItemIcon(x.n, x.c, "sm")}
               <div class="lr-left">
                 <div class="lr-name"><span>${esc(x.n)}</span>${chgBadge(x.chg)}</div>
@@ -4275,10 +4858,10 @@
           bodyHtml = `<div class="listing-list">${arr
             .map(
               (x) => `
-            <div class="listing-row" data-item="${esc(x.n)}">
+            <div class="listing-row" role="button" tabindex="0" data-item="${esc(x.n)}">
               ${renderItemIcon(x.n, x.c, "sm")}
               <div class="lr-left">
-                <div class="lr-name"><span>${esc(x.n)}</span><span class="tag sold">${x.so} 家已售空</span></div>
+                <div class="lr-name"><span>${esc(x.n)}</span><span class="tag sold">${num(x.so, 0)} 家已售空</span></div>
                 <div class="lr-loc">参考摊位：${esc(x.sample)}</div>
                 <div class="lr-note">售出价区间：${fmtMeso(x.min)} ~ ${fmtMeso(x.max)}（中位 ${fmtMeso(x.med)}）</div>
               </div>
@@ -4291,57 +4874,87 @@
             .join("")}</div>`;
         }
 
-        const root = $("viewRoot");
-        root.innerHTML = tabsHtml + bodyHtml;
-        root.querySelectorAll(".stab").forEach((b) => {
-          b.addEventListener("click", () => {
-            state.moverTab = b.dataset.m;
-            renderMovers();
-          });
-        });
-        root.querySelectorAll(".listing-row").forEach((el) => {
-          el.addEventListener("click", () => openItemModal(el.dataset.item));
-        });
+        $("viewRoot").innerHTML = tabsHtml + bodyHtml;
       }
 
       function render() {
+        document.querySelectorAll(".dtab, .mnav-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === state.tab);
+        });
+        if (!state.latest) return;
+
         const isListings = state.tab === "listings";
         const isMovers = state.tab === "movers";
         $("sortSelect").style.display = isMovers ? "none" : "inline-block";
         $("eqToggleBtn").style.display = isMovers ? "none" : "inline-block";
         $("roomSelect").style.display = isListings ? "inline-block" : "none";
         $("floorSelect").style.display = isListings ? "inline-block" : "none";
-        updateEquipFilterUI();
-        renderMarketPulseBar();
-        renderBentoSpotlight();
 
-        document.querySelectorAll(".dtab, .mnav-btn").forEach((b) => {
-          b.classList.toggle("active", b.dataset.tab === state.tab);
-        });
+        const hasFilter = Boolean(state.query.trim() || state.cat || state.room || state.floor || countActiveEquipFilters() > 0);
+        const chromeSig = `${state.loadedRev}|${state.tab}|${hasFilter ? 1 : 0}|${(state.cloudHot || []).length}`;
+        if (chromeSig !== state.lastChromeSig) {
+          state.lastChromeSig = chromeSig;
+          renderMarketPulseBar();
+          renderBentoSpotlight();
+        }
 
-        if (state.tab === "summary") renderSummary();
-        else if (state.tab === "listings") renderListings();
-        else renderMovers();
+        if (state.tab === "summary") {
+          renderSummary();
+          updateEquipFilterUI(countActiveEquipFilters() > 0 && state.listingsLoaded ? state.lastEqMatchedTotal : null);
+        } else if (state.tab === "listings") {
+          renderListings();
+          updateEquipFilterUI();
+        } else {
+          updateEquipFilterUI();
+          renderMovers();
+        }
       }
 
       /* ===================== Interactive SVG Trend Chart ===================== */
+      function getItemHistorySource(itemName) {
+        if (state.history) return state.history;
+        const nShards = (state.latest && state.latest.meta && state.latest.meta.hist_shards) || 16;
+        const sid = histShardId(itemName, nShards);
+        return state.histShards.get(sid) || null;
+      }
+
+      function expandHistPoint(p) {
+        // Supports both compact 6-col shard [ts, min, med||null, avg||null, cnt, stk]
+        // and legacy 8-col bundle [ts, min, med, avg, max, cnt, stk, so]
+        if (p.length <= 6) {
+          const mn = num(p[1], 0);
+          const md = p[2] != null ? num(p[2], mn) : mn;
+          const av = p[3] != null ? num(p[3], md) : md;
+          return { ts: p[0], min: mn, med: md, avg: av, cnt: num(p[4], 0), stk: p[5] };
+        }
+        return {
+          ts: p[0],
+          min: num(p[1], 0),
+          med: num(p[2], 0),
+          avg: num(p[3], 0),
+          cnt: num(p[5], 0),
+          stk: p[6],
+        };
+      }
+
       function buildTrendChart(container, itemName) {
-        const H = state.history;
+        const H = getItemHistorySource(itemName);
         if (!H) {
-          container.innerHTML = '<div class="empty" style="padding:18px">⏳ 正在后台载入历史走势数据，稍候自动显示...</div>';
-          ensureHistoryLoaded().catch(() => {
+          container.innerHTML = '<div class="empty" style="padding:18px">⏳ 正在载入历史走势分片数据...</div>';
+          ensureItemHistoryLoaded(itemName).catch(() => {
             if (state.activeItem === itemName) {
               container.innerHTML = '<div class="empty" style="padding:18px">⚠️ 历史走势加载超时，可关闭弹窗稍后重试。</div>';
             }
           });
           return;
         }
-        const pts = (H.items && H.items[itemName]) || [];
-        if (!pts.length) {
+        const rawPts = (H.items && H.items[itemName]) || [];
+        if (!rawPts.length) {
           container.innerHTML = '<div class="empty" style="padding:18px">该物品暂无近期价格趋势。</div>';
           return;
         }
-        const tsLabels = H.timestamps;
+        const pts = rawPts.map(expandHistPoint);
+        const tsLabels = H.timestamps || [];
         const fullTs = H.full_timestamps || tsLabels;
 
         const W = 680;
@@ -4353,16 +4966,15 @@
         const showMin = state.chartSeries.min;
         const showMed = state.chartSeries.med;
         const showAvg = state.chartSeries.avg;
-        const showStk = state.chartSeries.stk && pts.some((p) => p[6] !== null && p[6] !== undefined);
+        const showStk = state.chartSeries.stk && pts.some((p) => p.stk !== null && p.stk !== undefined);
 
-        // Compute Y domain from enabled price series
         const vals = [];
         pts.forEach((p) => {
-          if (showMin) vals.push(p[1]);
-          if (showMed) vals.push(p[2]);
-          if (showAvg) vals.push(p[3]);
+          if (showMin) vals.push(p.min);
+          if (showMed) vals.push(p.med);
+          if (showAvg) vals.push(p.avg);
         });
-        if (!vals.length) pts.forEach((p) => vals.push(p[1]));
+        if (!vals.length) pts.forEach((p) => vals.push(p.min));
         let yMin = Math.min(...vals);
         let yMax = Math.max(...vals);
         if (yMin === yMax) {
@@ -4373,56 +4985,52 @@
           yMin = Math.max(0, yMin - pad);
           yMax = yMax + pad;
         }
-        const maxStk = showStk ? Math.max(...pts.map((p) => p[6] || 0), 1) : 1;
+        const maxStk = showStk ? Math.max(...pts.map((p) => num(p.stk, 0)), 1) : 1;
 
         const xAt = (idx) => (pts.length === 1 ? padL + plotW / 2 : padL + (idx / (pts.length - 1)) * plotW);
         const yAt = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
-        // Gridlines (4 levels)
         let gridSvg = "";
         for (let i = 0; i <= 3; i++) {
           const frac = i / 3;
           const y = padT + frac * plotH;
           const v = yMax - frac * (yMax - yMin);
           gridSvg += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
-          gridSvg += `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${fmtMeso(v)}</text>`;
+          gridSvg += `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#526071">${fmtMeso(v)}</text>`;
         }
 
-        // Right Y axis labels for stock
         if (showStk) {
-          gridSvg += `<text x="${W - padR + 6}" y="${padT + 4}" text-anchor="start" font-size="10" fill="#3b82f6">${fmtExact(maxStk)}件</text>`;
-          gridSvg += `<text x="${W - padR + 6}" y="${padT + plotH + 4}" text-anchor="start" font-size="10" fill="#94a3b8">0</text>`;
+          gridSvg += `<text x="${W - padR + 6}" y="${padT + 4}" text-anchor="start" font-size="10" fill="#2563eb">${fmtExact(maxStk)}件</text>`;
+          gridSvg += `<text x="${W - padR + 6}" y="${padT + plotH + 4}" text-anchor="start" font-size="10" fill="#526071">0</text>`;
         }
 
-        // X axis labels (up to 6 evenly spaced; avoid colliding the last two ticks!)
         const step = Math.max(1, Math.ceil((pts.length - 1) / 5));
         let xSvg = "";
         pts.forEach((p, i) => {
           const isLast = i === pts.length - 1;
-          const farFromLast = pts.length - 1 - i >= Math.max(2, Math.ceil(step * 0.6));
-          if (isLast || (i % step === 0 && farFromLast)) {
+          const farFromLast = pts.length <= 2 || pts.length - 1 - i >= Math.max(2, Math.ceil(step * 0.6));
+          if (isLast || i === 0 || (i % step === 0 && farFromLast)) {
             const x = xAt(i);
-            const lbl = tsLabels[p[0]] || "";
-            xSvg += `<text x="${x.toFixed(1)}" y="${Ht - 10}" text-anchor="middle" font-size="10.5" fill="#64748b">${esc(lbl)}</text>`;
+            const lbl = tsLabels[p.ts] || "";
+            xSvg += `<text x="${x.toFixed(1)}" y="${Ht - 10}" text-anchor="middle" font-size="10.5" fill="#526071">${esc(lbl)}</text>`;
           }
         });
 
-        // Stock bars
         let barsSvg = "";
         if (showStk) {
           const barW = Math.min(28, Math.max(8, (plotW / Math.max(pts.length, 3)) * 0.42));
           pts.forEach((p, i) => {
-            if (p[6] != null) {
-              const bh = Math.max(2, (p[6] / maxStk) * (plotH * 0.48));
+            if (p.stk != null) {
+              const bh = Math.max(2, (num(p.stk, 0) / maxStk) * (plotH * 0.48));
               const x = xAt(i) - barW / 2;
               const y = padT + plotH - bh;
-              barsSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="rgba(59,130,246,0.18)" stroke="rgba(59,130,246,0.35)" stroke-width="1" />`;
+              barsSvg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="rgba(37,99,235,0.18)" stroke="rgba(37,99,235,0.38)" stroke-width="1" />`;
             }
           });
         }
 
-        function linePath(colIdx, color, dash, width) {
-          const coords = pts.map((p, i) => [xAt(i), yAt(p[colIdx])]);
+        function linePath(key, color, dash, width) {
+          const coords = pts.map((p, i) => [xAt(i), yAt(p[key])]);
           const poly =
             coords.length >= 2
               ? `<polyline fill="none" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linecap="round" stroke-linejoin="round" points="${coords.map((c) => c[0].toFixed(1) + "," + c[1].toFixed(1)).join(" ")}" />`
@@ -4434,9 +5042,9 @@
         }
 
         const linesSvg =
-          (showAvg ? linePath(3, "#6366f1", "3,3", 2) : "") +
-          (showMed ? linePath(2, "#d97706", "6,3", 2.2) : "") +
-          (showMin ? linePath(1, "#0f766e", "", 2.8) : "");
+          (showAvg ? linePath("avg", "#4f46e5", "3,3", 2) : "") +
+          (showMed ? linePath("med", "#b45309", "6,3", 2.2) : "") +
+          (showMin ? linePath("min", "#0f766e", "", 2.8) : "");
 
         container.innerHTML = `
           <div class="chart-tooltip" id="chartTip"></div>
@@ -4456,48 +5064,56 @@
 
         function selectPoint(idx) {
           const p = pts[idx];
-          const ts = fullTs[p[0]] || tsLabels[p[0]];
+          const ts = fullTs[p.ts] || tsLabels[p.ts] || "";
           const x = xAt(idx);
           ch.setAttribute("x1", x.toFixed(1));
           ch.setAttribute("x2", x.toFixed(1));
           ch.style.display = "block";
           tip.innerHTML = `
             <span>🕒 <b>${esc(ts)}</b></span>
-            <span>最低 <b>${fmtMeso(p[1])}</b> (${fmtExact(p[1])})</span>
-            <span>中位 <b>${fmtMeso(p[2])}</b></span>
-            <span>均价 <b>${fmtMeso(p[3])}</b></span>
-            <span>挂单 <b>${p[5]}</b> 摊${p[6] != null ? ` · 库存 <b>${fmtExact(p[6])}</b> 件` : ""}</span>`;
+            <span>最低 <b>${fmtMeso(p.min)}</b> (${fmtExact(p.min)})</span>
+            <span>中位 <b>${fmtMeso(p.med)}</b></span>
+            <span>均价 <b>${fmtMeso(p.avg)}</b></span>
+            <span>挂单 <b>${p.cnt}</b> 摊${p.stk != null ? ` · 库存 <b>${fmtExact(p.stk)}</b> 件` : ""}</span>`;
         }
 
         selectPoint(pts.length - 1);
-
-        function onPointer(clientX) {
-          const rect = svg.getBoundingClientRect();
-          const relX = ((clientX - rect.left) / rect.width) * W;
-          let bestIdx = 0;
-          let bestDist = Infinity;
-          pts.forEach((_p, i) => {
-            const d = Math.abs(xAt(i) - relX);
-            if (d < bestDist) {
-              bestDist = d;
-              bestIdx = i;
-            }
-          });
-          selectPoint(bestIdx);
-        }
-
-        svg.addEventListener("mousemove", (e) => onPointer(e.clientX));
-        svg.addEventListener("touchstart", (e) => { if (e.touches[0]) onPointer(e.touches[0].clientX); }, { passive: true });
-        svg.addEventListener("touchmove", (e) => { if (e.touches[0]) onPointer(e.touches[0].clientX); }, { passive: true });
+        attachChartPointer(svg, W, xAt, pts.length, selectPoint);
       }
 
-      function openItemModal(itemName) {
+      function wireModalMatButtons(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll(".info-mat-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mat = btn.dataset.mat || "";
+            if (!mat) return;
+            closeModal();
+            clearAllFilters(true);
+            $("searchInput").value = mat;
+            state.query = mat;
+            $("clearBtn").classList.add("show");
+            state.tab = "summary";
+            state.limit = 60;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+      }
+
+      function openItemModal(itemName, isRefresh) {
+        if (!state.latest || !itemName) return;
+        if (!isRefresh) {
+          state.lastOpener = document.activeElement;
+          reportMarketEvent("click", itemName);
+        }
         state.activeItem = itemName;
         $("modalSheet").classList.remove("dash-modal");
-        reportMarketEvent("click", itemName);
-        const sum = state.latest.summary.find((x) => x.n === itemName);
+        if (!state.listingsLoaded) ensureListingsLoaded();
+        if (!state.detailLoaded) ensureDetailLoaded();
+
+        const sum = state.summaryByName.get(itemName) || (state.latest.summary || []).find((x) => x.n === itemName);
         const attrRank = isAttrRankSort(state.sort);
-        const stalls = state.latest.listings
+        const stalls = (state.latest.listings || [])
           .filter((r) => r[3] === itemName)
           .sort((a, b) => {
             if (attrRank) {
@@ -4509,106 +5125,112 @@
         const stallOrderDesc = attrRank
           ? `按${state.sort === "atk_desc" ? "攻击力" : state.sort === "matk_desc" ? "魔攻" : state.sort === "up_desc" ? "强化等级" : "主属性"}从高到低`
           : "按单价从低到高";
-        const sold = state.latest.sold_out
+        const sold = (state.latest.sold_out || [])
           .filter((r) => r[3] === itemName)
           .sort((a, b) => (a[5] == null ? 1e18 : a[5]) - (b[5] == null ? 1e18 : b[5]));
-        const histPts = (state.history && state.history.items && state.history.items[itemName]) || [];
 
         const catHint = sum ? sum.c : (stalls[0] ? stalls[0][4] : (sold[0] ? sold[0][4] : ""));
         const meta = getItemMeta(itemName);
-        const oosHasSale = Boolean(sum && ((sum.so || 0) > 0 || (sum.hso || 0) > 0));
+        const oosHasSale = Boolean(sum && (num(sum.so, 0) > 0 || num(sum.hso, 0) > 0));
+        const noRef = Boolean(sum && sum.noref);
         $("mIcon").innerHTML = renderItemIcon(itemName, catHint, "lg");
         $("mTitle").textContent = itemName;
         $("mSub").innerHTML = sum && sum.oos
           ? `
           <span class="tag oos">当前无货</span>
           <span class="tag">${esc(sum.c)}</span>
-          ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
-          <span>${sum.so > 0 && sum.best ? `近期售空：<b>${esc(sum.best)}</b>` : oosHasSale ? `最近售出：<b>${esc(sum.last || "近期")}</b>` : `最近挂单：<b>${esc(sum.last || "近期")}</b>`}</span>`
+          ${meta && meta.lv != null ? `<span class="tag lv">Lv.${num(meta.lv, 0)}</span>` : ""}
+          <span>${num(sum.so, 0) > 0 && sum.best ? `近期售空：<b>${esc(sum.best)}</b>` : oosHasSale ? `最近售出：<b>${esc(sum.last || "近期")}</b>` : `最近挂单：<b>${esc(sum.last || "近期")}</b>`}</span>`
           : `
           ${sum ? `<span class="tag">${esc(sum.c)}</span> ${chgBadge(sum.chg)}` : ""}
-          ${meta && meta.lv != null ? `<span class="tag lv">Lv.${meta.lv}</span>` : ""}
+          ${meta && meta.lv != null ? `<span class="tag lv">Lv.${num(meta.lv, 0)}</span>` : ""}
           ${sum ? `<span>最便宜：<b>${esc(sum.best)}</b></span>` : ""}`;
 
         const refSubParts = [];
-        if (sum && sum.sc) refSubParts.push(`${sum.sc}位卖家去重`);
-        if (sum && sum.tc) refSubParts.push("成交加权");
+        if (sum && num(sum.sc, 0)) refSubParts.push(`${num(sum.sc, 0)}位卖家去重`);
+        if (sum && num(sum.tc, 0)) refSubParts.push("成交加权");
         const statsHtml = sum
           ? sum.oos
             ? `<div class="stat-strip">
-                <div class="stat-pill"><div class="lbl">当前状态</div><div class="val" style="color:#64748b">暂无在售</div><div class="sub">0 摊在售</div></div>
+                <div class="stat-pill"><div class="lbl">当前状态</div><div class="val" style="color:#526071">暂无在售</div><div class="sub">0 摊在售</div></div>
                 ${
-                  oosHasSale
-                    ? `<div class="stat-pill"><div class="lbl">历史成交参考</div><div class="val amber">${fmtMeso(sum.tmed != null ? sum.tmed : sum.med)}</div><div class="sub">${sum.hso ? `历史售出 ${sum.hso} 次` : "近期售空参考"}</div></div>`
-                    : `<div class="stat-pill"><div class="lbl">历史挂单参考</div><div class="val" style="color:#475569">${fmtMeso(sum.ref != null ? sum.ref : sum.med)}</div><div class="sub">暂无确认成交</div></div>`
+                  noRef
+                    ? `<div class="stat-pill"><div class="lbl">参考价格</div><div class="val" style="color:#526071;font-size:15px">暂无参考价</div><div class="sub">历史样本不足 / 装备按属性定价</div></div>`
+                    : oosHasSale
+                      ? `<div class="stat-pill"><div class="lbl">历史成交参考</div><div class="val amber">${fmtMeso(sum.tmed != null ? sum.tmed : sum.med)}</div><div class="sub">${num(sum.hso, 0) ? `历史售出 ${num(sum.hso, 0)} 次` : "近期售空参考"}</div></div>`
+                      : `<div class="stat-pill"><div class="lbl">历史挂单参考</div><div class="val" style="color:#475569">${fmtMeso(sum.ref != null ? sum.ref : sum.med)}</div><div class="sub">暂无确认成交</div></div>`
                 }
                 ${
-                  sum.ref != null && oosHasSale
+                  !noRef && sum.ref != null && oosHasSale
                     ? `<div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>`
-                    : `<div class="stat-pill"><div class="lbl">${oosHasSale ? "历史售出区间" : "历史挂价区间"}</div><div class="val">${fmtMeso(sum.lo != null ? sum.lo : sum.min)}${sum.max > (sum.lo != null ? sum.lo : sum.min) ? " ~ " + fmtMeso(sum.max) : ""}</div><div class="sub">${sum.sc ? `${sum.sc}位卖家曾挂售` : "仅供参考"}</div></div>`
+                    : !noRef
+                      ? `<div class="stat-pill"><div class="lbl">${oosHasSale ? "历史售出区间" : "历史挂价区间"}</div><div class="val">${fmtMeso(sum.lo != null ? sum.lo : sum.min)}${num(sum.max, 0) > num(sum.lo != null ? sum.lo : sum.min, 0) ? " ~ " + fmtMeso(sum.max) : ""}</div><div class="sub">${num(sum.sc, 0) ? `${num(sum.sc, 0)}位卖家曾挂售` : "仅供参考"}</div></div>`
+                      : `<div class="stat-pill"><div class="lbl">历史活跃卖家</div><div class="val navy">${num(sum.sc, 1)} 位</div><div class="sub">暂无确认成交</div></div>`
                 }
-                <div class="stat-pill"><div class="lbl">最近活跃</div><div class="val navy" style="font-size:15px">${esc(sum.last || "近期")}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so} 摊</div>` : oosHasSale ? `<div class="sub">历史有成交</div>` : `<div class="sub">历史曾挂售</div>`}</div>
+                <div class="stat-pill"><div class="lbl">最近活跃</div><div class="val navy" style="font-size:15px">${esc(sum.last || "近期")}</div>${num(sum.so, 0) > 0 ? `<div class="sub">本期售空 ${num(sum.so, 0)} 摊</div>` : oosHasSale ? `<div class="sub">历史有成交</div>` : `<div class="sub">历史曾挂售</div>`}</div>
               </div>`
             : sum.ref != null
               ? `<div class="stat-strip">
-                  <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div><div class="sub">共 ${sum.cnt} 摊在售</div></div>
+                  <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div><div class="sub">共 ${num(sum.cnt, 0)} 摊在售</div></div>
                   <div class="stat-pill"><div class="lbl">综合参考价</div><div class="val">${fmtMeso(sum.ref)}</div>${refSubParts.length ? `<div class="sub">${refSubParts.join(" · ")}</div>` : ""}</div>
                   ${
                     sum.tmed != null
-                      ? `<div class="stat-pill"><div class="lbl">近期成交参考</div><div class="val amber">${fmtMeso(sum.tmed)}</div><div class="sub">含 ${sum.tc} 笔成交</div></div>`
+                      ? `<div class="stat-pill"><div class="lbl">近期成交参考</div><div class="val amber">${fmtMeso(sum.tmed)}</div><div class="sub">含 ${num(sum.tc, 0)} 笔成交</div></div>`
                       : `<div class="stat-pill"><div class="lbl">当前挂单中位</div><div class="val">${fmtMeso(sum.med)}</div><div class="sub">暂无近期成交</div></div>`
                   }
-                  <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div>${sum.so > 0 ? `<div class="sub">本期售空 ${sum.so}</div>` : ""}</div>
+                  <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : num(sum.cnt, 0) + "摊"}</div>${num(sum.so, 0) > 0 ? `<div class="sub">本期售空 ${num(sum.so, 0)}</div>` : ""}</div>
                 </div>`
               : `<div class="stat-strip">
                   <div class="stat-pill"><div class="lbl">当前最低</div><div class="val">${fmtMeso(sum.min)}</div></div>
                   <div class="stat-pill"><div class="lbl">当前中位</div><div class="val">${fmtMeso(sum.med)}</div></div>
                   <div class="stat-pill"><div class="lbl">当前均价</div><div class="val">${fmtMeso(sum.avg)}</div></div>
-                  <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : sum.cnt + "摊"}</div></div>
+                  <div class="stat-pill"><div class="lbl">在售总库存</div><div class="val navy">${sum.stk != null ? fmtExact(sum.stk) + "件" : num(sum.cnt, 0) + "摊"}</div></div>
                 </div>`
           : "";
 
         const chartSection = `
           <div class="section-box">
             <div class="sec-head">
-              <div class="sec-title">📈 近期价格与库存走势（点击/滑动查看各时段）</div>
+              <div class="sec-title">📈 近期价格与库存走势（点击/横滑查看各时段）</div>
               <div class="legend" id="chartLegend">
                 <button class="leg-btn ${state.chartSeries.min ? "on" : ""}" data-s="min"><span class="dot" style="background:#0f766e"></span>最低价</button>
-                <button class="leg-btn ${state.chartSeries.med ? "on" : ""}" data-s="med"><span class="dot" style="background:#d97706"></span>中位价</button>
-                <button class="leg-btn ${state.chartSeries.avg ? "on" : ""}" data-s="avg"><span class="dot" style="background:#6366f1"></span>均价</button>
-                <button class="leg-btn ${state.chartSeries.stk ? "on" : ""}" data-s="stk"><span class="dot" style="background:#3b82f6"></span>总库存</button>
+                <button class="leg-btn ${state.chartSeries.med ? "on" : ""}" data-s="med"><span class="dot" style="background:#b45309"></span>中位价</button>
+                <button class="leg-btn ${state.chartSeries.avg ? "on" : ""}" data-s="avg"><span class="dot" style="background:#4f46e5"></span>均价</button>
+                <button class="leg-btn ${state.chartSeries.stk ? "on" : ""}" data-s="stk"><span class="dot" style="background:#2563eb"></span>总库存</button>
               </div>
             </div>
             <div id="chartArea"></div>
           </div>`;
 
+        const stallsBody = !state.listingsLoaded
+          ? '<div style="color:#526071;font-size:12.5px">⏳ 正在载入当前在售摊位明细...</div>'
+          : stalls.length
+            ? `<div style="overflow-x:auto"><table class="stall-table">
+                <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">装备属性 / 说明</th></tr></thead>
+                <tbody>${stalls
+                  .map((r, idx) => {
+                    const dBadge = renderCleanDeltaBadge(r[3], listingEquipData(r));
+                    const isHi =
+                      (countActiveEquipFilters() > 0 && matchesEquipFilter(r)) ||
+                      (attrRank && idx === 0 && equipSortScore(listingEquipData(r), state.sort, r[3]) > 0);
+                    return `<tr class="${isHi ? "eq-match-row" : ""}">
+                      <td style="white-space:nowrap"><b>${esc(r[0])} ${esc(r[1])}</b></td>
+                      <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#526071">${esc(r[8])}</div>` : ""}${r[9] ? `<div class="eq-pill mobile-eq">✨ ${esc(r[9])} ${dBadge}</div>` : ""}</td>
+                      <td class="num" style="white-space:nowrap"><b style="color:#0f766e">${fmtMeso(r[5])}</b><div style="font-size:10.5px;color:#526071">${fmtExact(r[5])}</div></td>
+                      <td class="ctr"><span class="tag stock">${r[6] != null ? fmtExact(r[6]) : "-"}</span></td>
+                      <td class="col-note" style="font-size:11.5px;color:#475569">${r[9] ? `<span class="eq-pill" style="margin-top:0">✨ ${esc(r[9])}</span> ${dBadge}` : esc(r[7])}</td>
+                    </tr>`;
+                  })
+                  .join("")}</tbody>
+              </table></div>`
+            : '<div style="color:#526071;font-size:12.5px">本期暂无在售挂单（可能已被抢购一空）。</div>';
+
         const stallsSection = `
           <div class="section-box">
             <div class="sec-head">
-              <div class="sec-title">🏪 当前在售摊位（共 ${stalls.length} 条，${stallOrderDesc}）</div>
+              <div class="sec-title">🏪 当前在售摊位（${state.listingsLoaded ? `共 ${stalls.length} 条，${stallOrderDesc}` : "载入中..."}）</div>
             </div>
-            ${
-              stalls.length
-                ? `<div style="overflow-x:auto"><table class="stall-table">
-                    <thead><tr><th>位置</th><th>商人</th><th class="num">单价</th><th class="ctr">剩余</th><th class="col-note">装备属性 / 说明</th></tr></thead>
-                    <tbody>${stalls
-                      .map((r, idx) => {
-                        const dBadge = renderCleanDeltaBadge(r[3], listingEquipData(r));
-                        const isHi =
-                          (countActiveEquipFilters() > 0 && matchesEquipFilter(r)) ||
-                          (attrRank && idx === 0 && equipSortScore(listingEquipData(r), state.sort, r[3]) > 0);
-                        return `<tr class="${isHi ? "eq-match-row" : ""}">
-                          <td style="white-space:nowrap"><b>${esc(r[0])} ${esc(r[1])}</b></td>
-                          <td>${esc(r[2])}${r[8] ? `<div style="font-size:11px;color:#64748b">${esc(r[8])}</div>` : ""}${r[9] ? `<div class="eq-pill mobile-eq">✨ ${esc(r[9])} ${dBadge}</div>` : ""}</td>
-                          <td class="num" style="white-space:nowrap"><b style="color:#0f766e">${fmtMeso(r[5])}</b><div style="font-size:10.5px;color:#64748b">${fmtExact(r[5])}</div></td>
-                          <td class="ctr"><span class="tag stock">${r[6] != null ? fmtExact(r[6]) : "-"}</span></td>
-                          <td class="col-note" style="font-size:11.5px;color:#475569">${r[9] ? `<span class="eq-pill" style="margin-top:0">✨ ${esc(r[9])}</span> ${dBadge}` : esc(r[7])}</td>
-                        </tr>`;
-                      })
-                      .join("")}</tbody>
-                  </table></div>`
-                : '<div style="color:#64748b;font-size:12.5px">本期暂无在售挂单（可能已被抢购一空）。</div>'
-            }
+            ${stallsBody}
           </div>`;
 
         const soldSection = sold.length
@@ -4622,7 +5244,7 @@
                       <td style="white-space:nowrap">${esc(r[0])} ${esc(r[1])}</td>
                       <td>${esc(r[2])}</td>
                       <td class="num" style="white-space:nowrap"><b style="color:#b45309">${fmtMeso(r[5])}</b></td>
-                      <td class="col-note" style="font-size:11.5px;color:#64748b">${esc(r[6])}</td>
+                      <td class="col-note" style="font-size:11.5px;color:#526071">${esc(r[6])}</td>
                     </tr>`
                   )
                   .join("")}</tbody>
@@ -4630,24 +5252,11 @@
             </div>`
           : "";
 
-        const infoSection = renderItemEncyclopediaBox(itemName);
+        const infoSection = `<div id="infoEncycWrap">${renderItemEncyclopediaBox(itemName)}</div>`;
+        const prevScroll = isRefresh ? $("modalBody").scrollTop : 0;
         $("modalBody").innerHTML = statsHtml + infoSection + chartSection + stallsSection + soldSection;
-        $("modalBody").querySelectorAll(".info-mat-btn").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const mat = btn.dataset.mat || "";
-            if (!mat) return;
-            closeModal();
-            $("searchInput").value = mat;
-            state.query = mat;
-            state.cat = "";
-            $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
-            $("clearBtn").classList.add("show");
-            state.tab = "summary";
-            state.limit = 60;
-            render();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          });
-        });
+        $("modalBody").scrollTop = prevScroll;
+        wireModalMatButtons($("modalBody"));
         const chartArea = $("chartArea");
         buildTrendChart(chartArea, itemName);
 
@@ -4655,7 +5264,6 @@
           btn.addEventListener("click", () => {
             const k = btn.dataset.s;
             state.chartSeries[k] = !state.chartSeries[k];
-            // Keep at least one price curve enabled
             if (!state.chartSeries.min && !state.chartSeries.med && !state.chartSeries.avg) {
               state.chartSeries.min = true;
             }
@@ -4667,13 +5275,23 @@
         });
 
         $("modalMask").classList.add("open");
+        $("modalBody").scrollTop = prevScroll;
         document.body.style.overflow = "hidden";
+        if (!isRefresh) {
+          setTimeout(() => { try { $("modalClose").focus(); } catch (_e) {} }, 0);
+        }
       }
 
       function closeModal() {
+        $("modalBody").scrollTop = 0;
         $("modalMask").classList.remove("open");
         $("modalSheet").classList.remove("dash-modal");
+        state.activeItem = null;
         document.body.style.overflow = "";
+        if (state.lastOpener && typeof state.lastOpener.focus === "function") {
+          try { state.lastOpener.focus(); } catch (_e) {}
+          state.lastOpener = null;
+        }
       }
 
       /* ===================== Event Wiring ===================== */
@@ -4695,7 +5313,7 @@
           if (kw.length >= 2) {
             recTimer = setTimeout(() => {
               if (state.query.trim() === kw && state.latest) {
-                const matched = getFilteredSummary();
+                const matched = state.tab === "summary" ? state.currentList : getFilteredSummary();
                 if (matched.length > 0) recordRecent(kw, matched);
               }
             }, 1100);
@@ -4703,7 +5321,11 @@
         });
         inp.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
+            clearTimeout(timer);
             clearTimeout(recTimer);
+            state.query = inp.value;
+            state.limit = 60;
+            render();
             const kw = inp.value.trim();
             if (kw.length >= 2 && state.latest) {
               const matched = getFilteredSummary();
@@ -4720,16 +5342,54 @@
           inp.focus();
         });
 
+        // Delegated clicks for viewRoot (item cards, listing rows, mover tabs, load more, OOS jump)
+        $("viewRoot").addEventListener("click", (e) => {
+          const moreBtn = e.target.closest("#loadMoreBtn");
+          if (moreBtn) {
+            if (state.tab === "summary") appendMoreSummary();
+            else if (state.tab === "listings") appendMoreListings();
+            return;
+          }
+          const oosBtn = e.target.closest("#goOosSummaryBtn");
+          if (oosBtn) {
+            clearAllFilters(true);
+            state.tab = "summary";
+            state.limit = 60;
+            render();
+            return;
+          }
+          const stab = e.target.closest(".stab");
+          if (stab && stab.dataset.m) {
+            state.moverTab = stab.dataset.m;
+            renderMovers();
+            return;
+          }
+          const itemEl = e.target.closest("[data-item]");
+          if (itemEl && itemEl.dataset.item) {
+            openItemModal(itemEl.dataset.item);
+          }
+        });
+
+        // Global keyboard activation for role="button" cards/rows/pulse bar
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeModal();
+            return;
+          }
+          if (e.key === "Enter" || e.key === " ") {
+            const el = document.activeElement;
+            if (el && el.getAttribute && el.getAttribute("role") === "button" && el.tagName !== "BUTTON" && el.tagName !== "A") {
+              e.preventDefault();
+              el.click();
+            }
+          }
+        });
+
         $("bentoSpotlight").addEventListener("click", (e) => {
           if (e.target.closest("#goBargainsBtn")) {
             state.tab = "movers";
             state.moverTab = "bargains";
             render();
-            return;
-          }
-          if (e.target.closest("#clearRecentBtn")) {
-            try { localStorage.removeItem(CACHE_KEY_RECENT); } catch (_e) {}
-            renderBentoSpotlight();
             return;
           }
           const presetEl = e.target.closest("[data-preset]");
@@ -4742,6 +5402,7 @@
               return;
             }
             if (p === "scrolls") {
+              clearAllFilters(true);
               state.cat = "📜 卷轴";
               $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
               render();
@@ -4753,6 +5414,7 @@
               state.sort = p === "atk_eq" ? "atk_desc" : "matk_desc";
               $("sortSelect").value = state.sort;
               $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.cat));
+              ensureListingsLoaded();
               render();
               return;
             }
@@ -4761,10 +5423,9 @@
           if (chipEl) {
             const q = chipEl.dataset.q || "";
             if (!q) return;
+            clearAllFilters(true);
             inp.value = q;
             state.query = q;
-            state.cat = "";
-            $("catStrip").querySelectorAll(".chip").forEach((b) => b.classList.toggle("active", b.dataset.cat === ""));
             clr.classList.add("show");
             state.limit = 60;
             render();
@@ -4779,6 +5440,7 @@
         $("sortSelect").addEventListener("change", (e) => {
           state.sort = e.target.value;
           state.limit = 60;
+          if (isEquipSort(state.sort)) ensureListingsLoaded();
           render();
         });
         $("roomSelect").addEventListener("change", (e) => {
@@ -4795,17 +5457,20 @@
         // Equipment attribute filter controls
         $("eqToggleBtn").addEventListener("click", () => {
           state.eqOpen = !state.eqOpen;
+          if (state.eqOpen) ensureListingsLoaded();
           updateEquipFilterUI();
         });
         $("eqGoListingsBtn").addEventListener("click", () => {
           state.tab = "listings";
           state.limit = 80;
+          ensureListingsLoaded();
           render();
         });
 
         function onEquipFilterChanged() {
           if (state.tab === "movers") state.tab = "listings";
           state.limit = 80;
+          ensureListingsLoaded();
           render();
         }
         $("eqJobSelect").addEventListener("change", (e) => {
@@ -4858,36 +5523,8 @@
         bindEqNum("eqExtraVal", "extraVal");
 
         $("eqResetBtn").addEventListener("click", () => {
-          state.eq = {
-            job: "",
-            jobOnly: false,
-            sub: "",
-            up: "",
-            slot: "",
-            lvMin: null,
-            lvMax: null,
-            atk: null,
-            matk: null,
-            str: null,
-            dex: null,
-            int: null,
-            luk: null,
-            extraKey: "wdef",
-            extraVal: null,
-          };
-          $("eqJobSelect").value = "";
-          $("eqJobOnly").checked = false;
-          $("eqSubSelect").value = "";
-          $("eqUpSelect").value = "";
-          $("eqSlotSelect").value = "";
-          $("eqExtraKey").value = "wdef";
-          for (const id of ["eqLvMin", "eqLvMax", "eqAtk", "eqMatk", "eqStr", "eqDex", "eqInt", "eqLuk", "eqExtraVal"]) {
-            $(id).value = "";
-          }
-          if (isEquipSort(state.sort)) {
-            state.sort = "cnt_desc";
-            $("sortSelect").value = "cnt_desc";
-          }
+          clearAllFilters(true);
+          state.eqOpen = true;
           state.limit = 60;
           render();
         });
@@ -4896,6 +5533,7 @@
           btn.addEventListener("click", () => {
             state.tab = btn.dataset.tab;
             state.limit = 60;
+            if (state.tab === "listings") ensureListingsLoaded();
             render();
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
@@ -4904,9 +5542,6 @@
         $("modalClose").addEventListener("click", closeModal);
         $("modalMask").addEventListener("click", (e) => {
           if (e.target === $("modalMask")) closeModal();
-        });
-        document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape") closeModal();
         });
 
         // Festive New Year's Day Easter Egg
@@ -4990,8 +5625,9 @@
       if (location.protocol === "file:") {
         loadLocalBundle()
           .then(([latest, history]) => {
-            state.latest = latest;
+            if (!isValidLatestPayload(latest)) throw new Error("本地数据格式异常");
             state.history = history;
+            hydrateLatest(latest);
             initMeta();
             render();
           })
@@ -4999,21 +5635,25 @@
             $("viewRoot").innerHTML = `<div class="empty">⚠️ 数据加载失败：${esc(err.message)}</div>`;
           });
       } else {
-        // 1. Instant paint from localStorage cache if available (0.05s repeat open on slow mobile!)
+        // 1. Instant paint from lightweight localStorage cache (~185KB core only; history never stored in LS!)
         const cachedLatest = readCache(CACHE_KEY_LATEST);
-        const cachedHist = readCache(CACHE_KEY_HIST);
-        if (cachedHist) state.history = cachedHist;
-        if (cachedLatest && cachedLatest.meta && cachedLatest.summary) {
-          state.latest = cachedLatest;
-          initMeta();
-          render();
-          setSyncNotice("🔄 同步中", false);
+        if (isValidLatestPayload(cachedLatest)) {
+          try {
+            hydrateLatest(cachedLatest);
+            initMeta();
+            render();
+            setSyncNotice("🔄 同步中", false);
+          } catch (_e) {
+            state.latest = null;
+            state.allSummary = [];
+            try { localStorage.removeItem(CACHE_KEY_LATEST); } catch (_e2) {}
+          }
         }
 
-        // 2. Fetch fresh latest.json first (~48KB gzipped), then lazy-load history.json in background
-        const bust = "?v=" + Math.floor(Date.now() / 60000);
-        fetchJsonWithRetry(DATA_BASE + "/latest.json" + bust, 10000, 2)
+        // 2. Fetch fresh latest.json via ETag/304 conditional validation (ZERO cache-busting query!)
+        fetchJsonWithRetry(DATA_BASE + "/latest.json", 10000, 2, { cache: "no-cache" })
           .then((freshLatest) => {
+            if (!isValidLatestPayload(freshLatest)) throw new Error("行情数据格式异常");
             const prevRev = state.latest && state.latest.meta ? (state.latest.meta.rev || state.latest.meta.scanned_at) : null;
             const freshRev = freshLatest && freshLatest.meta ? (freshLatest.meta.rev || freshLatest.meta.scanned_at) : null;
             const sheetSig = (obj) =>
@@ -5022,28 +5662,17 @@
                 : "";
             const prevSheetSig = sheetSig(state.latest);
             const freshSheetSig = sheetSig(freshLatest);
-            state.latest = freshLatest;
-            writeCache(CACHE_KEY_LATEST, freshLatest);
-            initIconSheets();
-            if (!prevRev || prevRev !== freshRev || prevSheetSig !== freshSheetSig) {
+            const changed = !prevRev || prevRev !== freshRev || prevSheetSig !== freshSheetSig;
+            if (changed) {
+              writeCache(CACHE_KEY_LATEST, freshLatest);
+              hydrateLatest(freshLatest);
               initMeta();
               render();
             }
             setSyncNotice("");
+            scheduleIdlePrefetch();
             scheduleCloudHotRefresh();
             reportMarketEvent("visit", "");
-            // Refresh history silently in background (overwrite cached history with latest!)
-            state.historyPromise = null;
-            fetchJsonWithRetry(DATA_BASE + "/history.json" + bust, 12000, 2)
-              .then((freshHist) => {
-                state.history = freshHist;
-                writeCache(CACHE_KEY_HIST, freshHist);
-                if (state.activeItem && $("modalMask").classList.contains("open")) {
-                  const ca = $("chartArea");
-                  if (ca) buildTrendChart(ca, state.activeItem);
-                }
-              })
-              .catch(() => { /* keep cached history if background refresh times out */ });
           })
           .catch((err) => {
             if (state.latest) {

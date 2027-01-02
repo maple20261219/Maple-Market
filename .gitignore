@@ -1,2 +1,3 @@
-# Local file:// offline preview bundle (online hosting fetches latest.json + history.json directly)
+# Local file:// offline preview bundle & publish lockfile
 data/bundle.js
+.publish.lock
